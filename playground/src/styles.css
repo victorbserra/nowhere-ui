@@ -1,0 +1,15 @@
+@import "@fontsource-variable/fraunces/index.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/manrope/index.css";
+@import "@fontsource-variable/source-serif-4/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "../../catalog/src/styles/theme.css";
+@source "../../catalog/src";
+
+:root {
+  --brand: #1f6c9f;
+  --brand-foreground: #ffffff;
+  --brand-dark: #4c89b2;
+  --brand-dark-foreground: #000000;
+  --radius: 8px;
+}

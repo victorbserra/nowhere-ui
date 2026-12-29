@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "kind": "site",
+  "name": "Alder & Stone",
+  "theme": {
+    "primary": "#2F5D50",
+    "radius": 6,
+    "mode": "system",
+    "font": "editorial"
+  },
+  "format": {
+    "locale": "en-US",
+    "currency": "USD"
+  },
+  "site": {
+    "description": "A sample company that restores old houses. Replace every text with yours.",
+    "action": {
+      "text": "Book a visit",
+      "href": "/contact"
+    },
+    "footer": [
+      {
+        "title": "Company",
+        "links": [
+          {
+            "text": "About",
+            "href": "/about"
+          },
+          {
+            "text": "Journal",
+            "href": "/journal"
+          }
+        ]
+      },
+      {
+        "title": "Services",
+        "links": [
+          {
+            "text": "Restoration",
+            "href": "/services#restoration"
+          },
+          {
+            "text": "Prices",
+            "href": "/services#prices"
+          }
+        ]
+      }
+    ],
+    "note": "Alder & Stone is an example made with Nowhere UI.",
+    "themeToggle": true
+  },
+  "screens": {
+    "home": {
+      "title": "Alder & Stone, house restoration",
+      "menu": "Home",
+      "description": "We restore old houses with the people who live in them.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "look": "split",
+            "eyebrow": "House restoration",
+            "title": "Old houses, ready for the next hundred years",
+            "description": "We repair what can be saved, replace only what cannot, and tell you the price before we start.",
+            "actions": [
+              {
+                "use": "button",
+                "text": "Book a visit",
+                "href": "/contact",
+                "tone": "primary",
+                "size": "lg"
+              },
+              {
+                "use": "button",
+                "text": "See the services",
+                "href": "/services",
+                "size": "lg"
+              }
+            ],
+            "media": [
+              {
+                "use": "image",
+                "alt": "A restored stone house with green shutters",
+                "ratio": "portrait",
+                "priority": true
+              }
+            ],
+            "backdrop": "grid"
+          },
+          {
+            "use": "features",
+            "look": "mosaic",
+            "tone": "subtle",
+            "title": "One team, from the roof to the garden",
+            "items": [
+              {
+                "title": "Restoration",
+                "text": "Stone, wood and lime plaster, repaired with the methods of the time the house was built.",
+                "icon": "house",
+                "href": "/services",
+                "linkText": "How we restore"
+              },
+              {
+                "title": "Insulation",
+                "text": "Warmer rooms without hiding the old walls.",
+                "icon": "flame"
+              },
+              {
+                "title": "Roofs",
+                "text": "New structure under the original tiles.",
+                "icon": "hammer"
+              },
+              {
+                "title": "Gardens",
+                "text": "Paths, walls and trees that suit the house.",
+                "icon": "tree"
+              },
+              {
+                "title": "Permits",
+                "text": "We talk to the city, and bring you the papers.",
+                "icon": "clipboard-text"
+              }
+            ]
+          },
+          {
+            "use": "story",
+            "eyebrow": "How we work",
+            "title": "You always know what comes next",
+            "description": "One person looks after your house from the first visit to the last coat of paint. Every Friday they send you pictures, what was done, and what it cost.",
+            "media": [
+              {
+                "use": "layer",
+                "place": "bottom-start",
+                "base": [
+                  {
+                    "use": "image",
+                    "alt": "A carpenter fitting a window",
+                    "ratio": "landscape"
+                  }
+                ],
+                "children": [
+                  {
+                    "use": "box",
+                    "padding": "small",
+                    "children": [
+                      {
+                        "use": "progress",
+                        "label": "Windows",
+                        "value": 80
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "use": "list",
+                "marker": "check",
+                "items": [
+                  "A fixed price before we start",
+                  "Pictures every week",
+                  "Two years of free repairs"
+                ]
+              }
+            ]
+          },
+          {
+            "use": "process",
+            "title": "From the first call to the key",
+            "items": [
+              {
+                "title": "Visit",
+                "text": "We walk through the house with you and listen."
+              },
+              {
+                "title": "Plan",
+                "text": "Drawings, dates and a fixed price."
+              },
+              {
+                "title": "Work",
+                "text": "The same team, every day, until it is done."
+              }
+            ]
+          },
+          {
+            "use": "faq",
+            "tone": "subtle",
+            "title": "Before you call",
+            "items": [
+              {
+                "question": "Can we live in the house during the work?",
+                "answer": "In most cases, yes. We close one part at a time."
+              },
+              {
+                "question": "Do you work on listed buildings?",
+                "answer": "Yes. We prepare the documents and talk to the city."
+              },
+              {
+                "question": "How long does it take?",
+                "answer": "A roof takes about a month. A whole house, from six months to a year."
+              }
+            ]
+          },
+          {
+            "use": "call-to-action",
+            "title": "Tell us about your house",
+            "description": "The first visit is free, and takes one hour.",
+            "actions": [
+              {
+                "use": "button",
+                "text": "Book a visit",
+                "href": "/contact",
+                "tone": "primary",
+                "size": "lg"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "services": {
+      "title": "Services",
+      "description": "What we do, what it includes and what it costs.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "title": "What we do",
+            "description": "Three ways to work with us. All of them start with a free visit."
+          },
+          {
+            "use": "story",
+            "id": "restoration",
+            "title": "Restoration",
+            "description": "We look at every beam, stone and window, and write down what each one needs.",
+            "media": [
+              {
+                "use": "image",
+                "alt": "An old wooden stair, sanded and waxed"
+              }
+            ],
+            "children": [
+              {
+                "use": "accordion",
+                "items": [
+                  {
+                    "title": "Walls",
+                    "text": "Stone cleaning, joints and lime plaster."
+                  },
+                  {
+                    "title": "Wood",
+                    "text": "Beams, floors, doors and windows."
+                  },
+                  {
+                    "title": "Roofs",
+                    "text": "Structure, insulation and original tiles."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "use": "pricing",
+            "id": "prices",
+            "tone": "subtle",
+            "align": "center",
+            "title": "Sample prices",
+            "items": [
+              {
+                "name": "Survey",
+                "price": "$900",
+                "period": "per house",
+                "includes": [
+                  "Visit of a day",
+                  "Report with pictures",
+                  "List of repairs by urgency"
+                ],
+                "action": "Book a survey",
+                "href": "/contact"
+              },
+              {
+                "name": "Repair",
+                "price": "$180",
+                "period": "per square meter",
+                "includes": [
+                  "Everything in the survey",
+                  "Fixed price",
+                  "Two years of free repairs"
+                ],
+                "action": "Ask for a price",
+                "href": "/contact",
+                "highlight": "Most chosen"
+              },
+              {
+                "name": "Whole house",
+                "price": "On request",
+                "includes": [
+                  "Drawings and permits",
+                  "One person in charge",
+                  "Garden included"
+                ],
+                "action": "Talk to us",
+                "href": "/contact"
+              }
+            ]
+          },
+          {
+            "use": "comparison",
+            "title": "What each one includes",
+            "columns": [
+              "Survey",
+              "Repair",
+              "Whole house"
+            ],
+            "rows": [
+              {
+                "name": "Report with pictures",
+                "values": [
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "name": "Fixed price",
+                "values": [
+                  false,
+                  true,
+                  true
+                ]
+              },
+              {
+                "name": "Permits",
+                "values": [
+                  false,
+                  false,
+                  true
+                ]
+              },
+              {
+                "name": "Time",
+                "values": [
+                  "1 week",
+                  "1 to 3 months",
+                  "6 to 12 months"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "about": {
+      "title": "About",
+      "description": "Who we are and how the company began.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "look": "cover",
+            "title": "Carpenters first",
+            "description": "We began by repairing windows. The houses asked for the rest.",
+            "media": [
+              {
+                "use": "image",
+                "alt": "",
+                "ratio": "wide",
+                "priority": true
+              }
+            ]
+          },
+          {
+            "use": "section",
+            "title": "How we got here",
+            "children": [
+              {
+                "use": "split",
+                "ratio": "3:2",
+                "align": "start",
+                "start": [
+                  {
+                    "use": "timeline",
+                    "items": [
+                      {
+                        "when": "2009",
+                        "title": "A window workshop",
+                        "text": "Two carpenters and one van."
+                      },
+                      {
+                        "when": "2015",
+                        "title": "The first whole house"
+                      },
+                      {
+                        "when": "2023",
+                        "title": "A school for apprentices",
+                        "text": "Six people learn with us every year."
+                      }
+                    ]
+                  }
+                ],
+                "end": [
+                  {
+                    "use": "box",
+                    "tone": "inverse",
+                    "padding": "large",
+                    "children": [
+                      {
+                        "use": "stack",
+                        "children": [
+                          {
+                            "use": "icon",
+                            "icon": "leaf",
+                            "size": "large"
+                          },
+                          {
+                            "use": "heading",
+                            "text": "We buy old wood before new wood",
+                            "level": 3
+                          },
+                          {
+                            "use": "text",
+                            "text": "Beams from houses that could not be saved find a place in houses that can.",
+                            "tone": "muted"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "use": "team",
+            "tone": "subtle",
+            "title": "Who you will meet",
+            "items": [
+              {
+                "name": "Marta Alder",
+                "role": "Carpenter and founder"
+              },
+              {
+                "name": "Tom Stone",
+                "role": "Stonemason and founder"
+              },
+              {
+                "name": "Ines Rocha",
+                "role": "Architect"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "journal": {
+      "title": "Journal",
+      "description": "Short texts about caring for old houses.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "title": "Journal",
+            "description": "What we learn from old houses."
+          },
+          {
+            "use": "articles",
+            "items": [
+              {
+                "title": "Why lime plaster lets a wall breathe",
+                "href": "/journal/lime-plaster",
+                "text": "And what happens when cement does not.",
+                "date": "2026-11-12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "lime-plaster": {
+      "title": "Why lime plaster lets a wall breathe",
+      "description": "Old walls need to dry. Cement stops them, and lime does not.",
+      "structure": "page",
+      "path": "/journal/lime-plaster",
+      "menu": false,
+      "zones": {
+        "content": [
+          {
+            "use": "section",
+            "width": "narrow",
+            "children": [
+              {
+                "use": "stack",
+                "gap": "large",
+                "children": [
+                  {
+                    "use": "breadcrumb",
+                    "label": "You are here",
+                    "items": [
+                      {
+                        "text": "Journal",
+                        "href": "/journal"
+                      },
+                      {
+                        "text": "Lime plaster"
+                      }
+                    ]
+                  },
+                  {
+                    "use": "heading",
+                    "level": 1,
+                    "size": "large",
+                    "text": "Why lime plaster lets a wall breathe"
+                  },
+                  {
+                    "use": "prose",
+                    "text": "Old stone walls take in water from the ground and from the rain. That is normal, as long as the water can leave.\n\n## Cement closes the door\n\nCement is hard and dense. Behind it, the water stays, and the stone starts to break.\n\n## Lime leaves it open\n\nLime plaster is softer. Water passes through it and dries in the air.\n\n- It moves a little with the house\n- It can be repaired in small patches\n- It ages well"
+                  },
+                  {
+                    "use": "alert",
+                    "title": "Is your wall already covered with cement?",
+                    "children": [
+                      {
+                        "use": "text",
+                        "size": "small",
+                        "text": "Do not remove it all at once. Ask someone to look at the stone first."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Write, call or visit the workshop.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "title": "Tell us about your house",
+            "description": "We answer in two working days."
+          },
+          {
+            "use": "contact",
+            "space": "small",
+            "title": "Talk to us",
+            "email": "hello@example.com",
+            "phone": "+1 555 010 0199",
+            "address": "12 Mill Lane\nSpringfield",
+            "hours": "Monday to Friday, 8 to 17",
+            "children": [
+              {
+                "use": "send-form",
+                "endpoint": "/api/contact",
+                "fields": {
+                  "name": {
+                    "type": "text",
+                    "label": "Name",
+                    "required": true
+                  },
+                  "email": {
+                    "type": "text",
+                    "input": "email",
+                    "label": "Email",
+                    "required": true
+                  },
+                  "need": {
+                    "type": "text",
+                    "input": "radio",
+                    "label": "What do you need?",
+                    "options": [
+                      "A survey",
+                      "A repair",
+                      "A whole house"
+                    ]
+                  },
+                  "message": {
+                    "type": "text",
+                    "input": "long",
+                    "label": "Tell us about the house",
+                    "required": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "title": "A team updates records all day",
+  "situation": "Several people keep the same list up to date: orders, tickets, bookings, visits. They change a status dozens of times a day, and need to see what the others changed.",
+  "words": [
+    "orders",
+    "tickets",
+    "status",
+    "back office",
+    "internal system",
+    "admin",
+    "crud",
+    "operations",
+    "pedidos",
+    "chamados",
+    "equipe",
+    "sistema interno",
+    "cadastro",
+    "atualizar"
+  ],
+  "model": {
+    "version": 1,
+    "name": "Orders",
+    "theme": {
+      "primary": "#1F6C9F",
+      "radius": 8,
+      "density": "compact",
+      "mode": "system"
+    },
+    "features": [
+      "toast",
+      "command"
+    ],
+    "format": {
+      "locale": "en-US",
+      "currency": "USD"
+    },
+    "data": {
+      "orders": {
+        "url": "/api/orders",
+        "refresh": 30,
+        "fields": {
+          "number": {
+            "type": "text",
+            "label": "Number",
+            "required": true
+          },
+          "date": {
+            "type": "date",
+            "label": "Date",
+            "required": true
+          },
+          "customer": {
+            "type": "text",
+            "label": "Customer",
+            "required": true
+          },
+          "total": {
+            "type": "number",
+            "label": "Total",
+            "format": "currency"
+          },
+          "status": {
+            "type": "text",
+            "label": "Status",
+            "options": [
+              "New",
+              "Paid",
+              "Sent",
+              "Delivered",
+              "Canceled"
+            ],
+            "required": true
+          },
+          "notes": {
+            "type": "text",
+            "label": "Notes",
+            "input": "long"
+          }
+        }
+      }
+    },
+    "screens": {
+      "orders": {
+        "title": "Orders",
+        "description": "What came in, and where each one is",
+        "structure": "list-detail",
+        "data": "orders",
+        "zones": {
+          "filters": [
+            {
+              "use": "filter-bar",
+              "choices": [
+                "status"
+              ]
+            }
+          ],
+          "list": [
+            {
+              "use": "data-list",
+              "title": "All orders",
+              "columns": [
+                "number",
+                "date",
+                "customer",
+                "total",
+                "status"
+              ],
+              "features": [
+                "filter",
+                "sort",
+                "select",
+                "paginate",
+                "columns",
+                "export"
+              ]
+            }
+          ],
+          "detail": [
+            {
+              "use": "record-form",
+              "title": "Order",
+              "fields": [
+                "number",
+                "date",
+                "customer",
+                "total",
+                "status",
+                "notes"
+              ]
+            }
+          ]
+        }
+      },
+      "today": {
+        "title": "Numbers",
+        "structure": "dashboard",
+        "data": "orders",
+        "zones": {
+          "filters": [
+            {
+              "use": "filter-bar",
+              "period": "date",
+              "choices": [
+                "status"
+              ]
+            }
+          ],
+          "metrics": [
+            {
+              "use": "metric-row",
+              "metrics": [
+                {
+                  "label": "Orders",
+                  "count": true
+                },
+                {
+                  "label": "Total",
+                  "sum": "total",
+                  "format": "currency"
+                }
+              ]
+            }
+          ],
+          "charts": [
+            {
+              "use": "chart-card",
+              "title": "Orders by status",
+              "form": "bar",
+              "group": "status",
+              "measure": {
+                "label": "Orders",
+                "count": true
+              }
+            }
+          ]
+        }
+      },
+      "sign-in": {
+        "title": "Sign in",
+        "structure": "auth",
+        "zones": {
+          "form": [
+            {
+              "use": "sign-in",
+              "title": "Sign in",
+              "description": "Use your work email"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "why": [
+    {
+      "choice": "The list comes first, and the record opens beside it",
+      "because": "People compare one record with the next. A page for each record makes them go back dozens of times a day"
+    },
+    {
+      "choice": "The data has a url, so a change shows at once and goes back if the server refuses it",
+      "because": "Waiting for each click adds up. A status is cheap to correct, so being fast is worth more than being sure"
+    },
+    {
+      "choice": "refresh is 30 seconds",
+      "because": "Others change the same list. Less than that costs requests, and more shows old work"
+    },
+    {
+      "choice": "select is on, with toast",
+      "because": "The same status goes to many records at once, and a mistake there needs an undo"
+    },
+    {
+      "choice": "The numbers are another screen",
+      "because": "Who updates and who follows look at different moments. Charts above the list push the work down"
+    },
+    {
+      "choice": "compact density",
+      "because": "More rows without scrolling, for people who are here all day"
+    }
+  ],
+  "varies": [
+    {
+      "when": "Fewer than about 50 records",
+      "then": "Drop the pages and the choice of columns. Everything fits, and one look finds it",
+      "changes": [
+        {
+          "op": "remove",
+          "path": "screens.orders.zones.list[0].features[4]"
+        },
+        {
+          "op": "remove",
+          "path": "screens.orders.zones.list[0].features[3]"
+        }
+      ]
+    },
+    {
+      "when": "A wrong change costs money or cannot be undone, like approving a payment",
+      "then": "Register it in steps: the wizard only ends when the server confirms. Take the field out of the quick form, which also makes new records without it. Correcting it later needs a part of your own",
+      "changes": [
+        {
+          "op": "set",
+          "path": "screens.register",
+          "value": {
+            "title": "Register order",
+            "structure": "wizard",
+            "data": "orders",
+            "zones": {
+              "task": [
+                {
+                  "use": "step-form",
+                  "steps": [
+                    {
+                      "title": "Order",
+                      "fields": [
+                        "number",
+                        "date",
+                        "customer"
+                      ]
+                    },
+                    {
+                      "title": "Payment",
+                      "fields": [
+                        "total",
+                        "status"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "remove",
+          "path": "screens.orders.zones.detail[0].fields[3]"
+        }
+      ]
+    },
+    {
+      "when": "There is no server yet",
+      "then": "Use a file. Changes stay in the browser of each person, so it only serves to try the screens",
+      "changes": [
+        {
+          "op": "remove",
+          "path": "data.orders.url"
+        },
+        {
+          "op": "remove",
+          "path": "data.orders.refresh"
+        },
+        {
+          "op": "set",
+          "path": "data.orders.file",
+          "value": "orders.csv"
+        }
+      ]
+    },
+    {
+      "when": "Thousands of records",
+      "then": "Draw only the rows in sight, in place of pages. Past some tens of thousands the server has to filter, which this model does not do",
+      "changes": [
+        {
+          "op": "set",
+          "path": "screens.orders.zones.list[0].features[3]",
+          "value": "virtualize"
+        }
+      ]
+    }
+  ],
+  "avoid": [
+    {
+      "when": "People only read, and nobody changes anything",
+      "use": "The kit sales-dashboard: a dashboard without the list"
+    },
+    {
+      "when": "The customer follows their own order",
+      "use": "shop-inside-company-site, with a portal area. A list of everyone must never reach a customer"
+    }
+  ],
+  "check": [
+    "Make the server refuse a change with status 422 and a message. The row goes back, the message shows, and Try again sends the same values",
+    "Open it in two windows. A change in one shows in the other within 30 seconds",
+    "Ask the server for the list without signing in. It must refuse: the screen protects nothing"
+  ],
+  "near": [
+    "shop-inside-company-site"
+  ]
+}

@@ -1,0 +1,361 @@
+date,customer,product,region,amount
+2026-12-27,Birch & Co,Support pack,West,1382.40
+2026-12-26,Granite Works,Team plan,West,1146.24
+2026-12-24,Cobalt Labs,Onboarding,North,936.00
+2026-12-24,Granite Works,Team plan,West,573.12
+2026-12-22,Harbor Clinic,Team plan,North,1432.80
+2026-12-21,Fjord Outdoor,Support pack,North,460.80
+2026-12-21,Harbor Clinic,Starter plan,West,70.56
+2026-12-21,Elm Street Books,Starter plan,East,211.68
+2026-12-19,Granite Works,Team plan,North,1432.80
+2026-12-16,Birch & Co,Team plan,North,1432.80
+2026-12-16,Acme Foods,Starter plan,South,211.68
+2026-12-16,Harbor Clinic,Team plan,East,1146.24
+2026-12-15,Acme Foods,Support pack,South,1843.20
+2026-12-13,Birch & Co,Starter plan,North,211.68
+2026-12-11,Fjord Outdoor,Support pack,East,1843.20
+2026-12-11,Acme Foods,Starter plan,West,282.24
+2026-12-11,Cobalt Labs,Support pack,North,1382.40
+2026-12-11,Granite Works,Onboarding,South,936.00
+2026-12-09,Fjord Outdoor,Team plan,East,286.56
+2026-12-08,Granite Works,Support pack,North,1382.40
+2026-12-07,Fjord Outdoor,Support pack,North,921.60
+2026-12-07,Cobalt Labs,Onboarding,East,936.00
+2026-12-06,Elm Street Books,Starter plan,North,352.80
+2026-12-06,Harbor Clinic,Support pack,East,1843.20
+2026-12-05,Fjord Outdoor,Team plan,West,286.56
+2026-12-04,Delta Print,Team plan,South,286.56
+2026-12-04,Harbor Clinic,Support pack,North,460.80
+2026-12-04,Delta Print,Onboarding,West,936.00
+2026-12-03,Granite Works,Team plan,East,1146.24
+2026-12-02,Acme Foods,Team plan,South,859.68
+2026-11-30,Fjord Outdoor,Onboarding,North,910.00
+2026-11-30,Cobalt Labs,Support pack,East,2240.00
+2026-11-25,Granite Works,Support pack,East,2240.00
+2026-11-25,Harbor Clinic,Starter plan,West,343.00
+2026-11-24,Granite Works,Onboarding,North,3640.00
+2026-11-23,Fjord Outdoor,Support pack,North,1344.00
+2026-11-23,Birch & Co,Starter plan,West,343.00
+2026-11-21,Fjord Outdoor,Team plan,West,1114.40
+2026-11-21,Delta Print,Team plan,East,1114.40
+2026-11-20,Delta Print,Team plan,West,557.20
+2026-11-19,Birch & Co,Onboarding,North,910.00
+2026-11-19,Cobalt Labs,Team plan,South,557.20
+2026-11-19,Delta Print,Onboarding,West,2730.00
+2026-11-15,Delta Print,Onboarding,North,1820.00
+2026-11-15,Cobalt Labs,Support pack,North,448.00
+2026-11-15,Granite Works,Support pack,West,1344.00
+2026-11-14,Delta Print,Onboarding,West,1820.00
+2026-11-14,Fjord Outdoor,Onboarding,East,4550.00
+2026-11-14,Granite Works,Team plan,West,1393.00
+2026-11-14,Cobalt Labs,Onboarding,West,910.00
+2026-11-12,Elm Street Books,Onboarding,South,3640.00
+2026-11-10,Fjord Outdoor,Team plan,West,1114.40
+2026-11-07,Birch & Co,Starter plan,North,205.80
+2026-11-06,Cobalt Labs,Onboarding,North,1820.00
+2026-11-05,Elm Street Books,Support pack,North,2240.00
+2026-11-02,Harbor Clinic,Team plan,East,1114.40
+2026-11-01,Elm Street Books,Onboarding,North,1820.00
+2026-10-31,Birch & Co,Team plan,South,1353.20
+2026-10-31,Harbor Clinic,Starter plan,West,333.20
+2026-10-31,Granite Works,Starter plan,South,199.92
+2026-10-31,Acme Foods,Starter plan,West,133.28
+2026-10-28,Cobalt Labs,Support pack,West,435.20
+2026-10-27,Harbor Clinic,Team plan,East,811.92
+2026-10-26,Birch & Co,Support pack,North,1740.80
+2026-10-26,Fjord Outdoor,Support pack,South,870.40
+2026-10-25,Elm Street Books,Team plan,South,270.64
+2026-10-24,Granite Works,Team plan,South,811.92
+2026-10-24,Harbor Clinic,Team plan,East,541.28
+2026-10-19,Acme Foods,Onboarding,North,1768.00
+2026-10-18,Acme Foods,Team plan,East,1082.56
+2026-10-18,Harbor Clinic,Starter plan,West,66.64
+2026-10-17,Harbor Clinic,Onboarding,South,884.00
+2026-10-16,Granite Works,Team plan,North,1082.56
+2026-10-15,Granite Works,Onboarding,West,884.00
+2026-10-15,Delta Print,Onboarding,West,1768.00
+2026-10-12,Harbor Clinic,Support pack,South,435.20
+2026-10-11,Fjord Outdoor,Team plan,South,1082.56
+2026-10-11,Fjord Outdoor,Team plan,North,811.92
+2026-10-09,Harbor Clinic,Team plan,East,1082.56
+2026-10-07,Granite Works,Onboarding,South,2652.00
+2026-10-07,Harbor Clinic,Support pack,West,1740.80
+2026-10-05,Birch & Co,Team plan,North,811.92
+2026-10-05,Birch & Co,Starter plan,East,66.64
+2026-10-03,Acme Foods,Team plan,West,270.64
+2026-10-02,Harbor Clinic,Support pack,East,2176.00
+2026-10-02,Elm Street Books,Support pack,West,1305.60
+2026-10-01,Granite Works,Starter plan,South,266.56
+2026-10-01,Cobalt Labs,Support pack,West,870.40
+2026-09-28,Acme Foods,Support pack,West,844.80
+2026-09-28,Birch & Co,Onboarding,West,858.00
+2026-09-27,Cobalt Labs,Support pack,South,1267.20
+2026-09-27,Acme Foods,Support pack,North,1267.20
+2026-09-26,Elm Street Books,Support pack,East,422.40
+2026-09-26,Birch & Co,Starter plan,West,258.72
+2026-09-26,Granite Works,Team plan,South,262.68
+2026-09-25,Delta Print,Starter plan,West,129.36
+2026-09-23,Fjord Outdoor,Support pack,North,1267.20
+2026-09-22,Granite Works,Onboarding,North,858.00
+2026-09-20,Birch & Co,Support pack,East,1267.20
+2026-09-20,Elm Street Books,Support pack,North,1267.20
+2026-09-18,Birch & Co,Team plan,West,788.04
+2026-09-17,Acme Foods,Team plan,North,262.68
+2026-09-14,Delta Print,Starter plan,South,129.36
+2026-09-12,Elm Street Books,Onboarding,South,4290.00
+2026-09-09,Birch & Co,Onboarding,South,4290.00
+2026-09-09,Cobalt Labs,Starter plan,East,129.36
+2026-09-08,Delta Print,Starter plan,South,258.72
+2026-09-07,Harbor Clinic,Support pack,North,844.80
+2026-09-07,Harbor Clinic,Onboarding,North,1716.00
+2026-09-06,Elm Street Books,Support pack,West,2112.00
+2026-09-06,Birch & Co,Onboarding,East,1716.00
+2026-09-05,Delta Print,Starter plan,West,258.72
+2026-09-05,Granite Works,Team plan,North,1050.72
+2026-09-05,Cobalt Labs,Starter plan,South,323.40
+2026-09-04,Granite Works,Support pack,South,422.40
+2026-09-03,Cobalt Labs,Support pack,North,1689.60
+2026-09-02,Acme Foods,Starter plan,West,194.04
+2026-09-01,Elm Street Books,Starter plan,West,323.40
+2026-09-01,Elm Street Books,Starter plan,North,64.68
+2026-08-30,Harbor Clinic,Support pack,North,409.60
+2026-08-30,Elm Street Books,Team plan,South,1273.60
+2026-08-28,Elm Street Books,Onboarding,East,1664.00
+2026-08-27,Cobalt Labs,Onboarding,East,4160.00
+2026-08-25,Fjord Outdoor,Team plan,West,1273.60
+2026-08-22,Granite Works,Team plan,West,1018.88
+2026-08-21,Cobalt Labs,Onboarding,South,2496.00
+2026-08-20,Birch & Co,Team plan,East,1018.88
+2026-08-16,Fjord Outdoor,Onboarding,North,4160.00
+2026-08-13,Granite Works,Starter plan,South,250.88
+2026-08-13,Fjord Outdoor,Support pack,North,819.20
+2026-08-12,Harbor Clinic,Support pack,South,2048.00
+2026-08-11,Birch & Co,Onboarding,South,832.00
+2026-08-11,Harbor Clinic,Support pack,North,819.20
+2026-08-11,Fjord Outdoor,Team plan,South,1018.88
+2026-08-10,Birch & Co,Support pack,North,409.60
+2026-08-09,Fjord Outdoor,Starter plan,West,62.72
+2026-08-06,Elm Street Books,Support pack,South,409.60
+2026-08-05,Elm Street Books,Support pack,East,1638.40
+2026-08-03,Cobalt Labs,Onboarding,North,4160.00
+2026-08-03,Delta Print,Support pack,South,1228.80
+2026-08-02,Fjord Outdoor,Support pack,South,1228.80
+2026-08-02,Cobalt Labs,Team plan,South,509.44
+2026-07-31,Delta Print,Onboarding,East,806.00
+2026-07-27,Harbor Clinic,Team plan,South,493.52
+2026-07-26,Fjord Outdoor,Starter plan,East,60.76
+2026-07-25,Cobalt Labs,Support pack,West,793.60
+2026-07-25,Cobalt Labs,Support pack,West,1190.40
+2026-07-25,Birch & Co,Onboarding,East,3224.00
+2026-07-19,Granite Works,Support pack,North,396.80
+2026-07-17,Delta Print,Support pack,East,1190.40
+2026-07-17,Birch & Co,Team plan,West,493.52
+2026-07-16,Delta Print,Onboarding,East,4030.00
+2026-07-15,Fjord Outdoor,Starter plan,West,121.52
+2026-07-14,Fjord Outdoor,Starter plan,East,60.76
+2026-07-13,Cobalt Labs,Starter plan,South,303.80
+2026-07-13,Birch & Co,Starter plan,West,182.28
+2026-07-13,Fjord Outdoor,Support pack,West,1190.40
+2026-07-12,Harbor Clinic,Team plan,South,987.04
+2026-07-12,Birch & Co,Onboarding,South,1612.00
+2026-07-11,Birch & Co,Onboarding,South,4030.00
+2026-07-07,Birch & Co,Onboarding,East,3224.00
+2026-07-07,Granite Works,Onboarding,North,806.00
+2026-07-07,Acme Foods,Team plan,North,1233.80
+2026-07-05,Birch & Co,Starter plan,South,60.76
+2026-07-04,Fjord Outdoor,Onboarding,North,806.00
+2026-07-04,Harbor Clinic,Support pack,South,793.60
+2026-07-03,Fjord Outdoor,Starter plan,East,303.80
+2026-07-03,Cobalt Labs,Support pack,North,396.80
+2026-07-02,Acme Foods,Onboarding,South,1612.00
+2026-07-01,Cobalt Labs,Support pack,East,396.80
+2026-07-01,Cobalt Labs,Support pack,East,396.80
+2026-06-29,Fjord Outdoor,Onboarding,East,780.00
+2026-06-29,Granite Works,Onboarding,East,1560.00
+2026-06-28,Cobalt Labs,Onboarding,South,1560.00
+2026-06-28,Cobalt Labs,Starter plan,East,294.00
+2026-06-27,Acme Foods,Team plan,South,477.60
+2026-06-27,Acme Foods,Onboarding,East,1560.00
+2026-06-25,Acme Foods,Starter plan,West,235.20
+2026-06-24,Fjord Outdoor,Team plan,East,955.20
+2026-06-24,Elm Street Books,Support pack,South,768.00
+2026-06-21,Fjord Outdoor,Support pack,West,384.00
+2026-06-21,Birch & Co,Team plan,West,238.80
+2026-06-21,Granite Works,Support pack,North,1920.00
+2026-06-21,Fjord Outdoor,Onboarding,North,3900.00
+2026-06-20,Harbor Clinic,Team plan,West,238.80
+2026-06-18,Birch & Co,Support pack,South,1152.00
+2026-06-18,Cobalt Labs,Team plan,West,716.40
+2026-06-17,Delta Print,Starter plan,North,58.80
+2026-06-16,Birch & Co,Starter plan,East,176.40
+2026-06-15,Harbor Clinic,Support pack,West,384.00
+2026-06-13,Fjord Outdoor,Team plan,North,477.60
+2026-06-13,Elm Street Books,Onboarding,North,3900.00
+2026-06-11,Cobalt Labs,Team plan,South,955.20
+2026-06-11,Granite Works,Support pack,East,768.00
+2026-06-11,Birch & Co,Onboarding,South,3900.00
+2026-06-09,Harbor Clinic,Support pack,North,384.00
+2026-06-07,Harbor Clinic,Support pack,South,768.00
+2026-06-06,Acme Foods,Onboarding,North,1560.00
+2026-06-06,Delta Print,Support pack,West,1536.00
+2026-06-06,Birch & Co,Starter plan,West,117.60
+2026-06-06,Elm Street Books,Team plan,West,477.60
+2026-06-05,Delta Print,Onboarding,East,3900.00
+2026-06-04,Birch & Co,Team plan,North,238.80
+2026-06-02,Birch & Co,Support pack,South,384.00
+2026-06-01,Fjord Outdoor,Team plan,East,477.60
+2026-05-31,Harbor Clinic,Team plan,North,923.36
+2026-05-31,Fjord Outdoor,Starter plan,East,56.84
+2026-05-30,Fjord Outdoor,Support pack,South,1856.00
+2026-05-30,Fjord Outdoor,Support pack,East,1856.00
+2026-05-26,Fjord Outdoor,Support pack,North,742.40
+2026-05-26,Delta Print,Team plan,West,692.52
+2026-05-24,Fjord Outdoor,Support pack,North,371.20
+2026-05-23,Harbor Clinic,Team plan,South,461.68
+2026-05-22,Harbor Clinic,Onboarding,West,2262.00
+2026-05-21,Delta Print,Support pack,North,371.20
+2026-05-21,Fjord Outdoor,Support pack,North,742.40
+2026-05-20,Granite Works,Starter plan,South,56.84
+2026-05-19,Birch & Co,Onboarding,North,1508.00
+2026-05-19,Delta Print,Team plan,West,461.68
+2026-05-19,Delta Print,Starter plan,West,170.52
+2026-05-17,Birch & Co,Onboarding,South,1508.00
+2026-05-17,Cobalt Labs,Starter plan,East,170.52
+2026-05-17,Acme Foods,Starter plan,West,227.36
+2026-05-17,Birch & Co,Support pack,South,1113.60
+2026-05-15,Acme Foods,Team plan,East,1154.20
+2026-05-15,Elm Street Books,Starter plan,North,284.20
+2026-05-14,Acme Foods,Support pack,South,1484.80
+2026-05-14,Birch & Co,Support pack,West,1856.00
+2026-05-13,Cobalt Labs,Onboarding,North,2262.00
+2026-05-13,Acme Foods,Onboarding,East,2262.00
+2026-05-13,Birch & Co,Support pack,East,1484.80
+2026-05-13,Birch & Co,Onboarding,South,3016.00
+2026-05-12,Acme Foods,Starter plan,East,56.84
+2026-05-11,Cobalt Labs,Starter plan,North,284.20
+2026-05-11,Acme Foods,Starter plan,North,170.52
+2026-05-09,Fjord Outdoor,Starter plan,South,284.20
+2026-05-09,Delta Print,Starter plan,West,284.20
+2026-05-09,Elm Street Books,Onboarding,South,1508.00
+2026-05-08,Harbor Clinic,Onboarding,East,754.00
+2026-05-07,Birch & Co,Team plan,South,461.68
+2026-05-07,Cobalt Labs,Starter plan,North,170.52
+2026-05-05,Fjord Outdoor,Support pack,East,371.20
+2026-05-03,Elm Street Books,Support pack,North,371.20
+2026-05-01,Granite Works,Support pack,South,1113.60
+2026-05-01,Granite Works,Support pack,East,1113.60
+2026-04-30,Fjord Outdoor,Onboarding,East,2184.00
+2026-04-29,Birch & Co,Starter plan,West,109.76
+2026-04-29,Fjord Outdoor,Support pack,East,1792.00
+2026-04-28,Fjord Outdoor,Support pack,West,716.80
+2026-04-27,Fjord Outdoor,Starter plan,West,274.40
+2026-04-27,Birch & Co,Starter plan,South,54.88
+2026-04-25,Elm Street Books,Onboarding,North,3640.00
+2026-04-22,Granite Works,Team plan,West,1114.40
+2026-04-22,Acme Foods,Support pack,East,1433.60
+2026-04-21,Birch & Co,Support pack,North,358.40
+2026-04-19,Acme Foods,Support pack,South,1792.00
+2026-04-17,Harbor Clinic,Onboarding,West,1456.00
+2026-04-17,Birch & Co,Support pack,North,716.80
+2026-04-16,Acme Foods,Starter plan,East,109.76
+2026-04-15,Acme Foods,Starter plan,West,54.88
+2026-04-15,Cobalt Labs,Onboarding,South,2912.00
+2026-04-12,Granite Works,Onboarding,West,2184.00
+2026-04-12,Cobalt Labs,Onboarding,West,2912.00
+2026-04-11,Cobalt Labs,Starter plan,East,274.40
+2026-04-10,Fjord Outdoor,Starter plan,North,219.52
+2026-04-07,Elm Street Books,Onboarding,South,728.00
+2026-04-07,Harbor Clinic,Team plan,West,445.76
+2026-04-05,Acme Foods,Starter plan,West,164.64
+2026-04-03,Acme Foods,Starter plan,South,164.64
+2026-04-02,Delta Print,Support pack,South,1792.00
+2026-04-02,Granite Works,Team plan,North,445.76
+2026-04-01,Acme Foods,Onboarding,South,1456.00
+2026-03-30,Birch & Co,Team plan,North,859.68
+2026-03-30,Birch & Co,Team plan,West,859.68
+2026-03-30,Birch & Co,Onboarding,North,2808.00
+2026-03-30,Acme Foods,Team plan,South,429.84
+2026-03-29,Cobalt Labs,Starter plan,East,52.92
+2026-03-29,Harbor Clinic,Onboarding,West,2106.00
+2026-03-28,Cobalt Labs,Starter plan,South,264.60
+2026-03-27,Elm Street Books,Team plan,West,429.84
+2026-03-27,Acme Foods,Support pack,East,691.20
+2026-03-27,Birch & Co,Onboarding,East,2106.00
+2026-03-26,Granite Works,Support pack,East,1036.80
+2026-03-24,Elm Street Books,Team plan,South,644.76
+2026-03-24,Granite Works,Onboarding,North,3510.00
+2026-03-23,Cobalt Labs,Onboarding,East,2808.00
+2026-03-21,Birch & Co,Team plan,East,859.68
+2026-03-19,Fjord Outdoor,Support pack,East,1728.00
+2026-03-19,Delta Print,Starter plan,East,211.68
+2026-03-19,Fjord Outdoor,Support pack,South,1036.80
+2026-03-18,Granite Works,Onboarding,South,702.00
+2026-03-17,Delta Print,Onboarding,North,702.00
+2026-03-15,Harbor Clinic,Onboarding,West,2808.00
+2026-03-13,Fjord Outdoor,Team plan,West,859.68
+2026-03-13,Fjord Outdoor,Support pack,North,1036.80
+2026-03-12,Birch & Co,Starter plan,East,211.68
+2026-03-11,Elm Street Books,Team plan,North,1074.60
+2026-03-11,Delta Print,Support pack,East,691.20
+2026-03-11,Fjord Outdoor,Starter plan,West,158.76
+2026-03-10,Elm Street Books,Support pack,East,691.20
+2026-03-10,Elm Street Books,Team plan,West,1074.60
+2026-03-10,Birch & Co,Onboarding,North,2808.00
+2026-03-07,Fjord Outdoor,Support pack,North,1382.40
+2026-03-07,Fjord Outdoor,Starter plan,East,211.68
+2026-03-06,Delta Print,Onboarding,North,702.00
+2026-03-05,Acme Foods,Onboarding,South,1404.00
+2026-03-04,Harbor Clinic,Starter plan,South,52.92
+2026-03-03,Delta Print,Onboarding,West,1404.00
+2026-03-02,Delta Print,Support pack,East,1036.80
+2026-03-01,Cobalt Labs,Support pack,South,1382.40
+2026-02-24,Birch & Co,Starter plan,West,254.80
+2026-02-23,Granite Works,Starter plan,West,50.96
+2026-02-22,Harbor Clinic,Team plan,North,413.92
+2026-02-20,Granite Works,Support pack,North,1664.00
+2026-02-19,Elm Street Books,Starter plan,East,50.96
+2026-02-19,Harbor Clinic,Support pack,East,665.60
+2026-02-19,Delta Print,Team plan,North,413.92
+2026-02-18,Delta Print,Onboarding,North,676.00
+2026-02-17,Harbor Clinic,Team plan,South,827.84
+2026-02-16,Granite Works,Starter plan,South,50.96
+2026-02-14,Birch & Co,Team plan,South,620.88
+2026-02-12,Harbor Clinic,Starter plan,East,50.96
+2026-02-10,Fjord Outdoor,Team plan,North,827.84
+2026-02-08,Delta Print,Starter plan,South,152.88
+2026-02-07,Elm Street Books,Support pack,West,1331.20
+2026-02-07,Birch & Co,Team plan,East,1034.80
+2026-02-06,Acme Foods,Onboarding,North,2704.00
+2026-02-06,Cobalt Labs,Team plan,North,827.84
+2026-02-05,Fjord Outdoor,Support pack,North,332.80
+2026-02-04,Acme Foods,Onboarding,West,3380.00
+2026-02-02,Delta Print,Support pack,East,1331.20
+2026-02-02,Elm Street Books,Support pack,East,998.40
+2026-02-01,Delta Print,Starter plan,North,152.88
+2026-01-31,Birch & Co,Starter plan,North,245.00
+2026-01-27,Birch & Co,Team plan,East,796.00
+2026-01-24,Fjord Outdoor,Onboarding,East,1300.00
+2026-01-23,Acme Foods,Support pack,West,320.00
+2026-01-22,Harbor Clinic,Starter plan,West,49.00
+2026-01-21,Granite Works,Starter plan,South,147.00
+2026-01-21,Harbor Clinic,Onboarding,North,3250.00
+2026-01-20,Cobalt Labs,Onboarding,South,2600.00
+2026-01-20,Elm Street Books,Team plan,South,398.00
+2026-01-19,Harbor Clinic,Onboarding,East,1300.00
+2026-01-18,Cobalt Labs,Onboarding,West,1950.00
+2026-01-15,Birch & Co,Team plan,West,995.00
+2026-01-14,Delta Print,Starter plan,East,147.00
+2026-01-14,Delta Print,Onboarding,North,650.00
+2026-01-13,Birch & Co,Team plan,North,398.00
+2026-01-13,Acme Foods,Team plan,East,796.00
+2026-01-12,Elm Street Books,Starter plan,South,49.00
+2026-01-12,Birch & Co,Starter plan,West,98.00
+2026-01-06,Elm Street Books,Support pack,South,320.00
+2026-01-06,Elm Street Books,Onboarding,East,1300.00
+2026-01-05,Harbor Clinic,Support pack,North,960.00
+2026-01-05,Delta Print,Support pack,West,1280.00
+2026-01-04,Cobalt Labs,Onboarding,North,3250.00
+2026-01-03,Granite Works,Starter plan,North,49.00
+2026-01-02,Harbor Clinic,Support pack,North,640.00
+2026-01-02,Birch & Co,Onboarding,South,3250.00
+2026-01-01,Delta Print,Starter plan,West,98.00

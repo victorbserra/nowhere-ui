@@ -1,0 +1,124 @@
+{
+  "title": "A shop inside the site of a company",
+  "situation": "A company has a site that explains who it is, and wants to sell a few products there. The team follows the orders in a part visitors do not see.",
+  "words": [
+    "shop",
+    "store",
+    "ecommerce",
+    "company",
+    "institutional",
+    "catalog",
+    "products",
+    "sell",
+    "loja",
+    "institucional",
+    "empresa",
+    "vender",
+    "produtos",
+    "vitrine"
+  ],
+  "kit": "company-with-shop",
+  "why": [
+    {
+      "choice": "The shop is an area of the site, not the site",
+      "because": "Most visitors want to know who the company is before they buy. The home page answers that, and the shop has its own menu and address"
+    },
+    {
+      "choice": "Each product is a page of its own",
+      "because": "It gets its own address, title and description, so search engines, AI agents and shared links reach the product and not a list"
+    },
+    {
+      "choice": "The office is an area with frame app, out of the menu",
+      "because": "It is a tool, with other needs: density, tables, no search engines. Being out of the menu does not protect it: the server does"
+    },
+    {
+      "choice": "There is a page about delivery",
+      "because": "It is what people ask before paying, and it is cheaper to answer there than by message"
+    },
+    {
+      "choice": "The products ask for contact and do not charge",
+      "because": "Selling needs stock, payment and returns decided first. A shop that takes requests works on the first day"
+    }
+  ],
+  "varies": [
+    {
+      "when": "They will charge on the site",
+      "then": "Add the modules cart and then orders. The server looks up each price again, checks the stock and starts the payment. Never show a payment as done before the provider confirms it",
+      "module": "cart"
+    },
+    {
+      "when": "One person sells, and there is no team",
+      "then": "Take the office out. Requests arrive by the contact form",
+      "changes": [
+        {
+          "op": "remove",
+          "path": "screens.sales"
+        },
+        {
+          "op": "remove",
+          "path": "screens.orders"
+        },
+        {
+          "op": "remove",
+          "path": "data.orders"
+        },
+        {
+          "op": "remove",
+          "path": "areas.office"
+        },
+        {
+          "op": "remove",
+          "path": "site.footer[0].links[2]"
+        },
+        {
+          "op": "remove",
+          "path": "features"
+        }
+      ]
+    },
+    {
+      "when": "The shop is the business, and the company matters less",
+      "then": "The main button and the first section already point to the shop. Put the products right after the title and shorten the rest",
+      "changes": [
+        {
+          "op": "remove",
+          "path": "screens.home.zones.content[2]"
+        }
+      ]
+    },
+    {
+      "when": "The team changes orders on a server",
+      "then": "Give the orders a url. The list then works like team-updates-records",
+      "changes": [
+        {
+          "op": "remove",
+          "path": "data.orders.file"
+        },
+        {
+          "op": "set",
+          "path": "data.orders.url",
+          "value": "/api/orders"
+        }
+      ]
+    }
+  ],
+  "avoid": [
+    {
+      "when": "Hundreds of products that change every week",
+      "use": "A shop platform with an API for the products. Here each product is written in the spec"
+    },
+    {
+      "when": "There is no shop",
+      "use": "The kit company-site"
+    }
+  ],
+  "check": [
+    "Turn scripts off and open a product. The name, the price and the text are there",
+    "Look for the office in sitemap.xml and llms.txt. It is not there",
+    "Open the office address without signing in. The server must refuse the data"
+  ],
+  "near": [
+    "team-updates-records",
+    "public-ai-tool"
+  ]
+}

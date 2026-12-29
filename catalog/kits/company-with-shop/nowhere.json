@@ -1,0 +1,687 @@
+{
+  "version": 1,
+  "kind": "site",
+  "name": "Alder Workshop",
+  "theme": {
+    "primary": "#7A4B2A",
+    "radius": 4,
+    "mode": "system",
+    "font": "editorial"
+  },
+  "format": {
+    "locale": "en-US",
+    "currency": "USD"
+  },
+  "features": [
+    "command",
+    "toast"
+  ],
+  "site": {
+    "description": "A sample furniture workshop with a shop. Replace every text with yours.",
+    "action": {
+      "text": "See the shop",
+      "href": "/shop"
+    },
+    "footer": [
+      {
+        "title": "Workshop",
+        "links": [
+          {
+            "text": "About",
+            "href": "/about"
+          },
+          {
+            "text": "Contact",
+            "href": "/contact"
+          },
+          {
+            "text": "For the team",
+            "href": "/office"
+          }
+        ]
+      },
+      {
+        "title": "Shop",
+        "links": [
+          {
+            "text": "All furniture",
+            "href": "/shop"
+          },
+          {
+            "text": "Delivery",
+            "href": "/shop/delivery"
+          }
+        ]
+      }
+    ],
+    "note": "Alder Workshop is an example made with Nowhere UI.",
+    "themeToggle": true
+  },
+  "areas": {
+    "shop": {
+      "title": "Shop",
+      "frame": "site"
+    },
+    "office": {
+      "title": "Office",
+      "frame": "app",
+      "menu": false
+    }
+  },
+  "data": {
+    "orders": {
+      "file": "orders.csv",
+      "fields": {
+        "number": {
+          "type": "text",
+          "label": "Number",
+          "required": true
+        },
+        "date": {
+          "type": "date",
+          "label": "Date",
+          "required": true
+        },
+        "customer": {
+          "type": "text",
+          "label": "Customer",
+          "required": true
+        },
+        "product": {
+          "type": "text",
+          "label": "Product",
+          "options": [
+            "Oak chair",
+            "Oak table",
+            "Pine bench",
+            "Walnut shelf",
+            "Ash stool"
+          ]
+        },
+        "quantity": {
+          "type": "number",
+          "label": "Quantity"
+        },
+        "total": {
+          "type": "number",
+          "label": "Total",
+          "format": "currency"
+        },
+        "status": {
+          "type": "text",
+          "label": "Status",
+          "options": [
+            "New",
+            "Paid",
+            "Sent",
+            "Delivered",
+            "Canceled"
+          ],
+          "required": true
+        }
+      }
+    }
+  },
+  "screens": {
+    "home": {
+      "title": "Alder Workshop, furniture made to order",
+      "menu": "Home",
+      "description": "Solid wood furniture, made to order in our own workshop.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "look": "split",
+            "title": "Furniture that outlives the house",
+            "description": "Solid wood, made to order by the people who will repair it.",
+            "actions": [
+              {
+                "use": "button",
+                "text": "See the shop",
+                "href": "/shop",
+                "tone": "primary",
+                "size": "lg"
+              },
+              {
+                "use": "button",
+                "text": "About us",
+                "href": "/about",
+                "size": "lg"
+              }
+            ],
+            "media": [
+              {
+                "use": "image",
+                "alt": "An oak table in a bright room",
+                "ratio": "square",
+                "priority": true
+              }
+            ],
+            "backdrop": "glow"
+          },
+          {
+            "use": "products",
+            "tone": "subtle",
+            "title": "Made most often",
+            "items": [
+              {
+                "name": "Oak chair",
+                "price": 240,
+                "href": "/shop/oak-chair"
+              },
+              {
+                "name": "Oak table",
+                "price": 980,
+                "href": "/shop/oak-table"
+              }
+            ],
+            "look": "cards"
+          },
+          {
+            "use": "process",
+            "title": "How an order works",
+            "items": [
+              {
+                "title": "Choose",
+                "text": "Pick a piece and tell us the size."
+              },
+              {
+                "title": "Wait",
+                "text": "We make it in four to six weeks."
+              },
+              {
+                "title": "Receive",
+                "text": "We bring it and put it in place."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "about": {
+      "title": "About",
+      "description": "Who makes the furniture, and with which wood.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "title": "Six people and a lot of wood",
+            "description": "We work with oak, ash and walnut from forests less than a day away."
+          },
+          {
+            "use": "stats",
+            "tone": "subtle",
+            "items": [
+              {
+                "value": "6",
+                "label": "carpenters"
+              },
+              {
+                "value": "4 weeks",
+                "label": "to make a chair"
+              },
+              {
+                "value": "10 years",
+                "label": "of free repairs"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Ask for a piece, a size or a repair.",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "hero",
+            "title": "Ask for a piece",
+            "description": "Tell us the room, the size and the wood."
+          },
+          {
+            "use": "contact",
+            "space": "small",
+            "title": "Talk to us",
+            "email": "hello@example.com",
+            "hours": "Monday to Friday, 8 to 17",
+            "children": [
+              {
+                "use": "send-form",
+                "endpoint": "/api/contact",
+                "fields": {
+                  "name": {
+                    "type": "text",
+                    "label": "Name",
+                    "required": true
+                  },
+                  "email": {
+                    "type": "text",
+                    "input": "email",
+                    "label": "Email",
+                    "required": true
+                  },
+                  "message": {
+                    "type": "text",
+                    "input": "long",
+                    "label": "What do you need?",
+                    "required": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "shop": {
+      "title": "Shop",
+      "menu": "All furniture",
+      "description": "Every piece we make, with its price.",
+      "area": "shop",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "section",
+            "space": "small",
+            "children": [
+              {
+                "use": "stack",
+                "children": [
+                  {
+                    "use": "heading",
+                    "level": 1,
+                    "size": "large",
+                    "text": "All furniture"
+                  },
+                  {
+                    "use": "text",
+                    "text": "Every piece is made after you ask for it.",
+                    "tone": "muted"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "use": "products",
+            "space": "none",
+            "items": [
+              {
+                "name": "Oak chair",
+                "price": 240,
+                "href": "/shop/oak-chair"
+              },
+              {
+                "name": "Oak table",
+                "price": 980,
+                "href": "/shop/oak-table"
+              }
+            ],
+            "look": "cards"
+          },
+          {
+            "use": "section",
+            "space": "small",
+            "children": [
+              {
+                "use": "alert",
+                "title": "This shop shows and takes requests. It does not charge yet."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "oak-chair": {
+      "title": "Oak chair",
+      "menu": false,
+      "description": "A light chair in solid oak, made to order.",
+      "area": "shop",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "section",
+            "space": "small",
+            "children": [
+              {
+                "use": "split",
+                "ratio": "1:1",
+                "align": "start",
+                "start": [
+                  {
+                    "use": "image",
+                    "alt": "Oak chair",
+                    "ratio": "square",
+                    "priority": true
+                  }
+                ],
+                "end": [
+                  {
+                    "use": "stack",
+                    "children": [
+                      {
+                        "use": "breadcrumb",
+                        "label": "You are here",
+                        "items": [
+                          {
+                            "text": "Shop",
+                            "href": "/shop"
+                          },
+                          {
+                            "text": "Oak chair"
+                          }
+                        ]
+                      },
+                      {
+                        "use": "heading",
+                        "level": 1,
+                        "size": "large",
+                        "text": "Oak chair"
+                      },
+                      {
+                        "use": "text",
+                        "text": "$240",
+                        "size": "large"
+                      },
+                      {
+                        "use": "text",
+                        "text": "Four legs, no screws, and a seat shaped by hand.",
+                        "tone": "muted"
+                      },
+                      {
+                        "use": "description-list",
+                        "items": [
+                          {
+                            "name": "Wood",
+                            "value": "Oak"
+                          },
+                          {
+                            "name": "Height",
+                            "value": "82 cm"
+                          },
+                          {
+                            "name": "Ready in",
+                            "value": "4 weeks"
+                          }
+                        ]
+                      },
+                      {
+                        "use": "button",
+                        "text": "Ask for this piece",
+                        "href": "/contact",
+                        "tone": "primary",
+                        "size": "lg"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "oak-table": {
+      "title": "Oak table",
+      "menu": false,
+      "description": "A table for six in solid oak, made to order.",
+      "area": "shop",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "section",
+            "space": "small",
+            "children": [
+              {
+                "use": "split",
+                "ratio": "1:1",
+                "align": "start",
+                "start": [
+                  {
+                    "use": "image",
+                    "alt": "Oak table",
+                    "ratio": "square",
+                    "priority": true
+                  }
+                ],
+                "end": [
+                  {
+                    "use": "stack",
+                    "children": [
+                      {
+                        "use": "breadcrumb",
+                        "label": "You are here",
+                        "items": [
+                          {
+                            "text": "Shop",
+                            "href": "/shop"
+                          },
+                          {
+                            "text": "Oak table"
+                          }
+                        ]
+                      },
+                      {
+                        "use": "heading",
+                        "level": 1,
+                        "size": "large",
+                        "text": "Oak table"
+                      },
+                      {
+                        "use": "text",
+                        "text": "$980",
+                        "size": "large"
+                      },
+                      {
+                        "use": "text",
+                        "text": "A single top, from one tree.",
+                        "tone": "muted"
+                      },
+                      {
+                        "use": "description-list",
+                        "items": [
+                          {
+                            "name": "Wood",
+                            "value": "Oak"
+                          },
+                          {
+                            "name": "Size",
+                            "value": "180 by 90 cm"
+                          },
+                          {
+                            "name": "Ready in",
+                            "value": "6 weeks"
+                          }
+                        ]
+                      },
+                      {
+                        "use": "button",
+                        "text": "Ask for this piece",
+                        "href": "/contact",
+                        "tone": "primary",
+                        "size": "lg"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "delivery": {
+      "title": "Delivery",
+      "description": "How far we go, and what it costs.",
+      "area": "shop",
+      "structure": "page",
+      "zones": {
+        "content": [
+          {
+            "use": "section",
+            "width": "narrow",
+            "children": [
+              {
+                "use": "stack",
+                "gap": "large",
+                "children": [
+                  {
+                    "use": "heading",
+                    "level": 1,
+                    "size": "large",
+                    "text": "Delivery"
+                  },
+                  {
+                    "use": "simple-table",
+                    "label": "Prices of delivery",
+                    "columns": [
+                      "Distance",
+                      "Price"
+                    ],
+                    "rows": [
+                      [
+                        "Up to 50 km",
+                        "Free"
+                      ],
+                      [
+                        "Up to 200 km",
+                        "$60"
+                      ],
+                      [
+                        "Farther",
+                        "Ask us"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sales": {
+      "title": "Sales",
+      "area": "office",
+      "structure": "dashboard",
+      "data": "orders",
+      "zones": {
+        "filters": [
+          {
+            "use": "filter-bar",
+            "period": "date",
+            "choices": [
+              "product",
+              "status"
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "use": "metric-row",
+            "metrics": [
+              {
+                "label": "Sold",
+                "sum": "total",
+                "format": "currency"
+              },
+              {
+                "label": "Orders",
+                "count": true
+              },
+              {
+                "label": "Average order",
+                "average": "total",
+                "format": "currency"
+              }
+            ]
+          }
+        ],
+        "charts": [
+          {
+            "use": "chart-card",
+            "title": "Sold per month",
+            "form": "line",
+            "measure": {
+              "label": "Sold",
+              "sum": "total",
+              "format": "currency"
+            },
+            "group": "date"
+          },
+          {
+            "use": "chart-card",
+            "title": "Sold per product",
+            "form": "bar",
+            "group": "product",
+            "measure": {
+              "label": "Sold",
+              "sum": "total",
+              "format": "currency"
+            }
+          }
+        ]
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "area": "office",
+      "structure": "list-detail",
+      "data": "orders",
+      "zones": {
+        "filters": [
+          {
+            "use": "filter-bar",
+            "choices": [
+              "status",
+              "product"
+            ]
+          }
+        ],
+        "list": [
+          {
+            "use": "data-list",
+            "title": "All orders",
+            "columns": [
+              "number",
+              "date",
+              "customer",
+              "product",
+              "total",
+              "status"
+            ],
+            "features": [
+              "filter",
+              "sort",
+              "select",
+              "paginate",
+              "export"
+            ]
+          }
+        ],
+        "detail": [
+          {
+            "use": "record-form",
+            "title": "Order",
+            "fields": [
+              "number",
+              "date",
+              "customer",
+              "product",
+              "quantity",
+              "total",
+              "status"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

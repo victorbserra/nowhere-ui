@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "Order assistant",
+  "theme": { "primary": "#1F6C9F", "radius": 8, "density": "comfortable", "mode": "system" },
+  "features": ["resize", "motion"],
+  "format": { "locale": "en-US", "currency": "USD" },
+  "screens": {
+    "assistant": {
+      "title": "Assistant",
+      "description": "Ask about orders, and approve what goes out",
+      "structure": "assistant",
+      "zones": {
+        "conversation": [
+          {
+            "use": "conversation",
+            "greeting": "What do you want to know about your orders?",
+            "suggestions": ["Which orders are late?", "Send a reminder to Acme Foods"],
+            "features": ["markdown"]
+          }
+        ],
+        "result": [{ "use": "tool-result", "title": "Result" }]
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+import { ChartLineUpIcon, ChatCircleDotsIcon, GlobeIcon, MagicWandIcon, PlusIcon, StorefrontIcon, TableIcon, TrashIcon, type Icon } from "@phosphor-icons/react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { Badge } from "@/ui/badge/badge";
+import { Button } from "@/ui/button/button";
+import { Checkbox } from "@/ui/checkbox/checkbox";
+import { Field } from "@/ui/field/field";
+import { FileUpload } from "@/ui/file-upload/file-upload";
+import { Input } from "@/ui/input/input";
+import { Select } from "@/ui/select/select";
+import { cn } from "@/lib/cn";
+import { validate } from "../../composer/compose.mjs";
+import { readCsv } from "../../composer/csv.mjs";
+import { modules, MODULES } from "../../composer/modules.mjs";
+import { LOCALES, plan, TYPES, type Column, type FieldKind } from "../../composer/plan.mjs";
+import { slug } from "../../composer/validate.mjs";
+import { catalog, KITS, type Spec } from "./catalog";
+import { ThemeFields, type Theme } from "./controls";
+import { useWords } from "./i18n";
+import { deleteDraft, readDraft, written, type Project } from "./project";
+import { LANGUAGE_NAMES, type Language } from "./words";
+
+const CARDS: Record<string, { label: string; icon: Icon }> = {
+  site: { label: "Public site", icon: GlobeIcon }, shop: { label: "Shop", icon: StorefrontIcon }, tool: { label: "Tool with AI", icon: MagicWandIcon },
+  system: { label: "Work system", icon: TableIcon }, dashboard: { label: "Dashboard", icon: ChartLineUpIcon }, assistant: { label: "Assistant", icon: ChatCircleDotsIcon },
+};
+const KINDS: Record<FieldKind, string> = { text: "Text", long: "Long text", number: "Number", money: "Money", percent: "Percentage", date: "Date", options: "List of options", email: "Email", phone: "Phone", link: "Link" };
+const CURRENCIES = ["USD", "EUR", "BRL", "GBP", "MXN", "ARS", "CLP", "COP", "CAD", "AUD", "CHF", "JPY"];
+
+type Row = { key: number; label: string; type: FieldKind; options: string; required: boolean };
+type Order = "dmy" | "mdy";
+type Csv = ReturnType<typeof readCsv>;
+type Source = { key: number; name: string; rows: Row[]; csv?: undefined } | { key: number; bytes: Uint8Array; filename: string; dates?: Order; csv: Csv; twoWays: boolean };
+
+let keys = 0;
+const newRow = (): Row => ({ key: ++keys, label: "", type: "text", options: "", required: false });
+const optionsOf = (text: string) => text.split(",").map((one) => one.trim()).filter(Boolean);
+
+function Step({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="flex flex-col gap-4"><h2 className="text-lg font-semibold">{title}</h2>{children}</section>;
+}
+
+function Columns({ source, onChange }: { source: Extract<Source, { rows: Row[] }>; onChange: (source: Source) => void }) {
+  const { t } = useWords();
+  const set = (key: number, change: Partial<Row>) => onChange({ ...source, rows: source.rows.map((row) => (row.key === key ? { ...row, ...change } : row)) });
+  return (
+    <>
+      <Field label={t("Name of the records")}>{(control) => <Input {...control} maxLength={60} placeholder={t("Such as Patients")} value={source.name} onChange={(event) => onChange({ ...source, name: event.target.value })} />}</Field>
+      <ul className="flex flex-col gap-3">
+        {source.rows.map((row, index) => {
+          const n = index + 1;
+          return (
+            <li key={row.key} className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              <div className="min-w-40 flex-1"><Input aria-label={t("Column {n}", { n })} placeholder={t("Column {n}", { n })} maxLength={60} value={row.label} onChange={(event) => set(row.key, { label: event.target.value })} /></div>
+              <div className="w-44"><Select className="w-full" aria-label={t("Kind of column {n}", { n })} value={row.type} onValueChange={(type) => set(row.key, { type: type as FieldKind })} options={Object.entries(KINDS).map(([value, label]) => ({ value, label: t(label) }))} /></div>
+              <Checkbox label={t("Required")} checked={row.required} onCheckedChange={(on) => set(row.key, { required: on === true })} />
+              <Button size="icon" tone="quiet" aria-label={t("Remove column {n}", { n })} disabled={source.rows.length === 1} onClick={() => onChange({ ...source, rows: source.rows.filter(({ key }) => key !== row.key) })}><TrashIcon aria-hidden /></Button>
+              {row.type === "options" && <div className="w-full"><Input aria-label={t("Options of column {n}", { n })} placeholder={t("Options, with commas between them")} value={row.options} onChange={(event) => set(row.key, { options: event.target.value })} /></div>}
+            </li>
+          );
+        })}
+      </ul>
+      <div><Button size="sm" disabled={source.rows.length >= 40} onClick={() => onChange({ ...source, rows: [...source.rows, newRow()] })}><PlusIcon aria-hidden />{t("Add column")}</Button></div>
+    </>
+  );
+}
+
+function CsvSummary({ source, onChange }: { source: Extract<Source, { bytes: Uint8Array }>; onChange: (source: Source) => void }) {
+  const { t } = useWords();
+  const { csv } = source;
+  const fields = Object.entries(csv.source.fields) as [string, { label?: string; type: string }][];
+  return (
+    <>
+      <p className="text-sm text-muted-foreground">{t("{rows} rows, {columns} columns", { rows: csv.rows, columns: fields.length })}</p>
+      <ul className="flex flex-wrap gap-2">{fields.map(([id, { label = id }]) => <li key={id}><Badge>{label}</Badge></li>)}</ul>
+      {source.twoWays && (
+        <Field label={t("How the dates are written")}>
+          {(control) => <Select {...control} value={source.dates ?? ""} emptyLabel={t("As text")} onValueChange={(value) => { const dates = (value || undefined) as Order | undefined; onChange({ ...source, dates, csv: readCsv(source.bytes, source.filename, { dates }) }); }} options={[{ value: "dmy", label: t("Day, month, year") }, { value: "mdy", label: t("Month, day, year") }]} />}
+        </Field>
+      )}
+      {csv.notes.some((note) => note.includes("decimal mark")) && <p className="text-sm">{t("Some numbers can be read in two ways. Check them in the preview.")}</p>}
+    </>
+  );
+}
+
+/** From a few choices to a project. Nothing here asks an AI. */
+export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
+  const { t, name: named, say, language: shown } = useWords();
+  const [type, setType] = useState("");
+  const [name, setName] = useState("");
+  const [language, setLanguage] = useState<Language>();
+  const [currency, setCurrency] = useState<string>();
+  const [picked, setPicked] = useState<string[]>();
+  const [sources, setSources] = useState<Source[]>([]);
+  const [theme, setTheme] = useState<Theme>();
+  const [tried, setTried] = useState(false);
+  const [refused, setRefused] = useState<string>();
+  const [opened, setOpened] = useState<string>();
+  const [draft, setDraft] = useState(readDraft);
+  const file = useRef<HTMLInputElement>(null);
+
+  const speaks = language ?? shown;
+  const money = currency ?? sources.find((one) => one.csv?.currency)?.csv?.currency ?? LOCALES[speaks][1];
+  const chosen = picked ?? TYPES[type]?.modules ?? [];
+  const keeps = chosen.some((id) => MODULES[id].data);
+
+  /** What stops the project, in the words of the person. */
+  const problem = useMemo(() => {
+    if (!type) return t("Choose a type to begin.");
+    if (!name.trim()) return t("Give the project a name.");
+    if (!keeps) return undefined;
+    const seen = new Set<string>();
+    for (const source of sources) {
+      if (source.csv) { if (seen.has(source.csv.id)) return t("\"{name}\" appears twice.", { name: source.csv.id }); seen.add(source.csv.id); continue; }
+      const label = source.name.trim();
+      if (!label) return t("Give a name to each set of records.");
+      if (seen.has(slug(label))) return t("\"{name}\" appears twice.", { name: label });
+      seen.add(slug(label));
+      const rows = source.rows.filter((row) => row.label.trim());
+      if (!rows.length) return t("\"{name}\" needs at least one column.", { name: label });
+      const columns = new Set<string>();
+      for (const row of rows) {
+        if (columns.has(slug(row.label))) return t("\"{name}\" appears twice.", { name: row.label });
+        columns.add(slug(row.label));
+        if (row.type === "options" && !optionsOf(row.options).length) return t("\"{name}\" needs its options.", { name: row.label });
+      }
+    }
+    return undefined;
+  }, [type, name, keeps, sources, t]);
+
+  const made = useMemo(() => {
+    if (problem) return undefined;
+    try {
+      const data = keeps ? sources.map((source) => (source.csv ? { id: source.csv.id, source: source.csv.source } : { name: source.name, columns: source.rows.filter((row) => row.label.trim()).map(({ label, type: kind, options, required }): Column => ({ label, type: kind, required, ...(kind === "options" ? { options: optionsOf(options) } : {}) })) })) : [];
+      return { ...plan({ type, name, language: speaks, currency: money, modules: chosen, theme, data }, catalog), error: undefined };
+    } catch (error) { return { error: (error as Error).message }; }
+  }, [problem, type, name, speaks, money, chosen, keeps, theme, sources]);
+
+  function build() {
+    setTried(true);
+    if (!made || made.error !== undefined) return;
+    onBuild({ text: written(made.spec), base: made.spec, assumed: made.assumed, data: Object.fromEntries(keeps ? sources.flatMap((source) => (source.csv ? [[source.csv.file, source.csv.text]] : [])) : []) });
+  }
+  async function addCsv(given: File) {
+    try {
+      const bytes = new Uint8Array(await given.arrayBuffer());
+      const csv = readCsv(bytes, given.name);
+      setSources((all) => [...all, { key: ++keys, bytes, filename: given.name, csv, twoWays: csv.notes.some((note) => note.startsWith("Dates")) }]);
+      setRefused(undefined);
+    } catch { setRefused(t("This file is not a table with a header and rows.")); }
+  }
+  async function openSpec(given: File | undefined) {
+    if (!given) return;
+    try {
+      const spec = JSON.parse(await given.text()) as Spec;
+      const [first] = validate(spec, catalog);
+      if (first) throw new Error(`${first.path}: ${first.message}`);
+      onBuild({ text: written(spec), base: spec, assumed: [], data: {} });
+    } catch (error) { setOpened(t("This file is not a valid nowhere.json: {problem}", { problem: (error as Error).message })); }
+  }
+  const change = (next: Source) => setSources((all) => all.map((one) => (one.key === next.key ? next : one)));
+  const stop = problem ?? made?.error;
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight text-balance">{t("What do you want to build?")}</h1>
+      <p className="mt-3 max-w-2xl text-muted-foreground">{t("Choose, and get a project that works. No AI is involved here: the same choices always give the same code.")}</p>
+      {draft && (
+        <div className="panel mt-6 flex flex-wrap items-center gap-3 rounded-lg p-4 text-sm">
+          <p className="min-w-0 flex-1 basis-60"><strong className="block font-medium">{draft.base.name}</strong><span className="text-muted-foreground">{t("Your draft is kept only in this browser.")}</span></p>
+          <Button tone="primary" onClick={() => onBuild(draft)}>{t("Continue your draft")}</Button>
+          <Button onClick={() => { deleteDraft(); setDraft(undefined); }}>{t("Delete draft")}</Button>
+        </div>
+      )}
+      <form className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]" onSubmit={(event) => { event.preventDefault(); build(); }}>
+        <div className="flex min-w-0 flex-col gap-12">
+          <fieldset>
+            <legend className="mb-4 text-lg font-semibold">{t("Type of project")}</legend>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {Object.entries(CARDS).map(([id, { label, icon: Picture }]) => (
+                <label key={id} className={cn("panel flex cursor-pointer flex-col gap-2 rounded-lg p-4 has-focus-visible:ring-3 has-focus-visible:ring-primary/40", type === id ? "outline-2 outline-primary" : "hover:bg-subtle")}>
+                  <input type="radio" name="type" value={id} checked={type === id} onChange={() => { setType(id); setPicked(undefined); }} className="sr-only" />
+                  <Picture aria-hidden className="size-6 text-primary" />
+                  <span className="font-medium">{t(label)}</span>
+                  <span className="text-sm text-muted-foreground">{t(TYPES[id].purpose)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {type && (
+            <>
+              <Step title={t("The basics")}>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Field label={t("Name of the project")}>{(control) => <Input {...control} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
+                  <Field label={t("Language of the project")}>{(control) => <Select {...control} value={speaks} onValueChange={(value) => setLanguage(value as Language)} options={Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label }))} />}</Field>
+                  <Field label={t("Currency")}>{(control) => <Select {...control} value={money} onValueChange={setCurrency} options={[...new Set([...CURRENCIES, money])].map((value) => ({ value, label: value }))} />}</Field>
+                </div>
+              </Step>
+              <Step title={t("What it does")}>
+                {TYPES[type].kind === "site" && <p className="-mt-2 text-sm text-muted-foreground">{t("The screens of the team go inside the site, in an area of their own.")}</p>}
+                <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                  {modules(catalog).filter(({ only }) => TYPES[type].kind === "site" || only !== "site").map(({ id, purpose, needs }) => (
+                    <li key={id}>
+                      <Checkbox label={named(id)} description={t(purpose)} checked={chosen.includes(id)} onCheckedChange={(on) => setPicked(on === true ? [...chosen, id] : chosen.filter((other) => other !== id))} />
+                      <p className="mt-1 ps-7.5 text-xs text-muted-foreground">{needs ? `${t("Needs")}: ${t(needs)}` : t("Works as it is")}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Step>
+              {keeps && (
+                <Step title={t("What it keeps")}>
+                  <p className="-mt-2 text-sm text-muted-foreground">{t("Patients, properties, orders: whatever your project keeps. Without it, customers are used as a sample.")}</p>
+                  {sources.map((source) => {
+                    const label = source.csv ? source.filename : source.name || t("Records");
+                    return (
+                      <section key={source.key} aria-label={label} className="panel flex flex-col gap-4 rounded-lg p-4">
+                        <div className="flex items-center justify-between gap-3"><h3 className="truncate font-medium">{label}</h3><Button size="sm" onClick={() => setSources((all) => all.filter(({ key }) => key !== source.key))} aria-label={t("Remove {name}", { name: label })}><TrashIcon aria-hidden /></Button></div>
+                        {source.csv ? <CsvSummary source={source} onChange={change} /> : <Columns source={source} onChange={change} />}
+                      </section>
+                    );
+                  })}
+                  {sources.length < 6 && (
+                    <>
+                      <div><Button onClick={() => setSources((all) => [...all, { key: ++keys, name: "", rows: [newRow()] }])}><PlusIcon aria-hidden />{t("Write the columns")}</Button></div>
+                      <FileUpload label={t("Read a CSV file")} accept={[".csv"]} maxMegabytes={5} onFile={addCsv} error={refused} />
+                      <p className="text-xs text-muted-foreground">{t("The file stays in this browser.")}</p>
+                    </>
+                  )}
+                </Step>
+              )}
+              <Step title={t("How it looks")}><div className="grid gap-4 sm:grid-cols-3"><ThemeFields theme={theme} onChange={setTheme} /></div></Step>
+            </>
+          )}
+        </div>
+        <aside aria-label={t("Your project")} className="panel flex flex-col gap-5 rounded-lg p-5 lg:sticky lg:top-6">
+          <h2 className="font-semibold">{name.trim() || t("Your project")}</h2>
+          {made && made.error === undefined ? (
+            <>
+              <div><h3 className="mb-2 text-sm font-medium">{t("Screens")}</h3><ul className="flex flex-col gap-1 text-sm text-muted-foreground">{(Object.entries(made.spec.screens) as [string, { title: string }][]).map(([id, screen]) => <li key={id}>{screen.title}</li>)}</ul></div>
+              {made.assumed.length > 0 && <div><h3 className="mb-2 text-sm font-medium">{t("Decided for you")}</h3><ul className="flex flex-col gap-3 text-sm">{made.assumed.map((one) => { const { what, why } = say(one); return <li key={one.code + one.what}>{what}<span className="block text-muted-foreground">{why}</span></li>; })}</ul></div>}
+            </>
+          ) : !tried && <p className="text-sm text-muted-foreground">{stop}</p>}
+          <Button type="submit" tone="primary" full>{t("Build project")}</Button>
+          <p role="alert" className="text-sm text-danger empty:hidden">{tried && stop}</p>
+        </aside>
+      </form>
+      <section className="mt-14 border-t border-border pt-8">
+        <h2 className="text-lg font-semibold">{t("Other ways to begin")}</h2>
+        <div className="mt-4 flex flex-wrap items-end gap-4">
+          <input ref={file} type="file" accept=".json" hidden onChange={(event) => { void openSpec(event.target.files?.[0]); event.target.value = ""; }} />
+          <Button onClick={() => file.current?.click()}>{t("Open a nowhere.json")}</Button>
+          <Field label={t("See an example")} className="w-64">{(control) => <Select {...control} value="" placeholder="…" onValueChange={(id) => { const spec = KITS[id]; if (spec) onBuild({ text: written(spec), base: spec, example: true, assumed: [], data: {} }); }} options={Object.entries(KITS).map(([value, { name: label }]) => ({ value, label }))} />}</Field>
+        </div>
+        <p role="alert" className="mt-3 text-sm text-danger empty:hidden">{opened}</p>
+      </section>
+    </main>
+  );
+}

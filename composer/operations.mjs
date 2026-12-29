@@ -1,0 +1,87 @@
+import { z } from "zod";
+import { combo, comboCards, combos, DEFAULT_KIT, kit, kits, loadCatalog } from "./catalog.mjs";
+import { compose, SpecError, validate } from "./compose.mjs";
+import { edit, explain, findCombos, search } from "./edit.mjs";
+import { addModule, missing, MODULES, modules } from "./modules.mjs";
+import { FIELDS, plan, TYPES } from "./plan.mjs";
+import { schemaOf } from "./schema.mjs";
+import { LANGUAGES } from "./texts.mjs";
+
+export const spec = z.record(z.string(), z.unknown()).describe("The content of nowhere.json");
+export const change = z.object({
+  op: z.enum(["set", "remove", "insert", "move"]).describe("insert adds to a list, at [n] or at the end. move changes the place in a list"),
+  path: z.string().describe("For example theme.primary or screens.sales.zones.charts[0].form"),
+  value: z.unknown().optional().describe("For set and insert"),
+  to: z.number().int().min(0).optional().describe("For move: the new position"),
+});
+
+const checked = (value, catalog) => {
+  const problems = validate(value, catalog);
+  if (problems.length) throw new SpecError(problems);
+  return value;
+};
+
+/**
+ * What the library knows and works out, without reading or writing any project: the same question always has the same answer.
+ * The MCP of the computer, the API and the public MCP are made from this list. `api: true` is too long for a conversation.
+ */
+export const operations = (catalog = loadCatalog()) => [
+  { name: "find_combos", description: "Start here. Finds the solved situations closest to what the person needs, best first, each with what can vary and when not to use it. Compare them, then read the best one or two with get_combo. None close: start from get_kit and list_modules.", input: { situation: z.string().min(1).max(2000).describe("Who uses it, for what, how often, how much data") },
+    run: ({ situation }) => { const found = findCombos(situation, comboCards()); return found.length ? { combos: found } : { combos: [], others: comboCards().map(({ id, title }) => ({ id, title })) }; } },
+  { name: "get_combo", description: "A solved situation: a complete spec that works (model), the reason of each choice (why), what changes when the need is another (varies), when not to use it (avoid) and how to check the result (check). Reason from it, do not copy it: keep the choices whose reason is still true, and change the others. apply gives the model with some variations already made, by their position in varies.",
+    input: { id: z.enum(combos()), apply: z.array(z.number().int().min(0)).max(10).optional() },
+    run({ id, apply = [] }) {
+      const found = combo(id);
+      const model = apply.reduce((current, at) => {
+        const one = found.varies[at];
+        if (!one) throw new Error(`"${id}" has variations 0 to ${found.varies.length - 1}`);
+        return one.module ? addModule(current, one.module, catalog).spec : edit(current, one.changes);
+      }, found.model);
+      return { ...found, model: checked(model, catalog) };
+    } },
+  { name: "plan_project", description: "From a few choices to a complete spec that works, in the language of the project. Use it when no combo is close. Leave modules out to take the usual ones of the type. Its texts are samples. Answers with the spec, what it decided alone (assumed: confirm it with the person) and what is missing.",
+    input: {
+      type: z.enum(Object.keys(TYPES)).describe(Object.entries(TYPES).map(([id, { purpose }]) => `${id}: ${purpose}`).join(". ")),
+      name: z.string().min(1).max(100), language: z.enum(LANGUAGES).default("en"), currency: z.string().regex(/^[A-Z]{3}$/).optional().describe("Such as USD. Without it, the usual one of the language"),
+      modules: z.array(z.enum(Object.keys(MODULES))).max(20).optional().describe("Replaces the usual ones. list_modules says what each one does"),
+      data: z.array(z.object({ name: z.string().min(1).max(60), columns: z.array(z.object({ label: z.string().min(1).max(60), type: z.enum(Object.keys(FIELDS)).default("text"), options: z.array(z.string().min(1).max(60)).max(50).optional(), required: z.boolean().optional() })).min(1).max(40) })).max(6).optional().describe("What the project keeps, such as Patients, with its columns"),
+      theme: z.record(z.string(), z.unknown()).optional().describe("Such as { primary: \"#0A7A5A\", font: \"editorial\", look: \"line\" }"),
+    },
+    run: (choices) => { const { spec: made, assumed, missing: lacks } = plan(choices, catalog); return { spec: checked(made, catalog), assumed, missing: lacks }; } },
+  { name: "search_parts", description: "Finds parts by what they do, best first. Without a query, lists all of them. level: layout (grid, layer), element (button, table), section (a band of a site), block (a piece with data), structure (a whole screen) or own (made by the project). anywhere: true means it can go in any page.", input: { query: z.string().max(500).optional(), level: z.enum(["layout", "element", "section", "block", "structure", "own"]).optional() },
+    run: ({ query, level }) => search(query, catalog, { level }) },
+  { name: "describe_part", description: "When to use a part, its features and conflicts, every option it takes in the spec, a valid example, files and packages.", input: { id: z.string().max(100), source: z.boolean().default(false).describe("Also returns the source code") },
+    run: ({ id, source }) => ({ ...explain(id, catalog, kits().map(kit)), options: schemaOf(id, catalog), ...(source ? { source: catalog.files[catalog.items[id].file] } : {}) }) },
+  { name: "get_kit", description: "A complete spec to start from. company-site is a public site with five pages. company-with-shop is a site with two areas: a public shop and an office that works as an app. sales-dashboard follows results. customers creates, imports and changes records, with settings and sign-in. assistant talks to an AI agent, with approvals.", input: { id: z.enum(kits()).default(DEFAULT_KIT) },
+    run: ({ id }) => kit(id) },
+  { name: "check_spec", description: "Checks a spec without writing anything. Returns every problem with its fix, or the files and packages it would create.", input: { spec },
+    run({ spec: value }) {
+      const problems = validate(value, catalog);
+      if (problems.length) return { valid: false, problems };
+      const { files, packages, warnings } = compose(value, catalog);
+      return { valid: true, warnings, files: Object.keys(files), packages: Object.entries(packages).map(([name, { version, license }]) => `${name}@${version} (${license})`) };
+    } },
+  { name: "change_spec", description: "Makes small changes to a spec and gives it back, checked.", input: { spec, changes: z.array(change).min(1).max(100) },
+    run: ({ spec: value, changes }) => ({ spec: checked(edit(value, changes), catalog) }) },
+  { name: "list_modules", description: "What a project can do, such as a blog, a cart or an account. level ready: works as it is, once the texts are written. level base: the screens work and need a server, described in needs.", input: {},
+    run: () => modules(catalog) },
+  { name: "add_module", description: "Adds something the project does, with every screen it takes, and what it depends on. Its texts are samples to replace. Gives the new spec back.", input: { spec, module: z.enum(Object.keys(MODULES)), data: z.string().optional().describe("For records, import and dashboard: which data, when there is more than one"), area: z.string().optional().describe("In a site: the area where the team works") },
+    run({ spec: value, module, ...options }) {
+      // A spec without screens is a fair place to start.
+      const problems = validate(value, catalog);
+      if (problems.some(({ path }) => path !== "spec.screens")) return { problems };
+      const made = addModule(value, module, catalog, options);
+      return { ...made, missing: missing(made.spec, catalog) };
+    } },
+  { name: "what_is_missing", description: "What a project still needs, worked out from what it has. weight blocks: it does not work without this. soon: somebody will miss it. idea: it gets better. who: owner is a question for the person, builder is work for you. fix.module goes to add_module, and fix.change to change_spec.", input: { spec },
+    run({ spec: value }) { const problems = validate(value, catalog); return problems.length ? { problems } : { missing: missing(value, catalog) }; } },
+  { name: "preview_file", description: "The code that one file of the project would have. check_spec lists the files.", input: { spec, path: z.string().max(300) },
+    run({ spec: value, path }) {
+      const { files, once } = compose(checked(value, catalog), catalog);
+      const all = { ...once, ...files };
+      if (!Object.hasOwn(all, path)) throw new Error(`This project has no file "${path}"`);
+      return { path, text: all[path] };
+    } },
+  { name: "make_project", api: true, description: "Every file of the project, as text, by path. Write them in an empty folder, then run npm install and npm run build. Data starts empty, with only the names of the columns.", input: { spec, samples: z.boolean().default(false).describe("Fills the data of a kit with its invented records") },
+    run({ spec: value, samples }) { const { files, once, warnings } = compose(checked(value, catalog), catalog, { samples }); return { files: { ...once, ...files }, warnings }; } },
+];

@@ -1,0 +1,264 @@
+{
+  "title": "A public tool with an AI inside",
+  "situation": "Anyone can open the site, understand what the tool does and talk to an AI that answers from real data and asks before doing something.",
+  "words": [
+    "assistant",
+    "chat",
+    "agent",
+    "ai",
+    "tool",
+    "chatbot",
+    "public",
+    "saas",
+    "ferramenta",
+    "assistente",
+    "agente",
+    "ia",
+    "conversa"
+  ],
+  "model": {
+    "version": 1,
+    "kind": "site",
+    "name": "Contract Reader",
+    "theme": {
+      "primary": "#3B4CCA",
+      "radius": 10,
+      "mode": "system",
+      "font": "modern"
+    },
+    "format": {
+      "locale": "en-US",
+      "currency": "USD"
+    },
+    "site": {
+      "description": "A sample tool that explains contracts. Replace every text with yours.",
+      "action": {
+        "text": "Open the tool",
+        "href": "/tool"
+      },
+      "themeToggle": true
+    },
+    "areas": {
+      "tool": {
+        "title": "Tool",
+        "frame": "app",
+        "menu": false
+      }
+    },
+    "screens": {
+      "home": {
+        "title": "Contract Reader, contracts in plain words",
+        "menu": "Home",
+        "description": "Paste a contract and ask what it means.",
+        "structure": "page",
+        "zones": {
+          "content": [
+            {
+              "use": "hero",
+              "title": "Know what you are signing",
+              "description": "Paste a contract, ask in your own words, and see the clause behind each answer.",
+              "actions": [
+                {
+                  "use": "button",
+                  "text": "Open the tool",
+                  "href": "/tool",
+                  "tone": "primary",
+                  "size": "lg"
+                },
+                {
+                  "use": "button",
+                  "text": "What it does not do",
+                  "href": "/limits",
+                  "size": "lg"
+                }
+              ]
+            },
+            {
+              "use": "process",
+              "title": "How it works",
+              "items": [
+                {
+                  "title": "Paste",
+                  "text": "The text of the contract."
+                },
+                {
+                  "title": "Ask",
+                  "text": "What worries you, in your own words."
+                },
+                {
+                  "title": "Check",
+                  "text": "Each answer shows the clause it came from."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "limits": {
+        "title": "What it does not do",
+        "description": "What the tool can get wrong, and what happens to your text.",
+        "structure": "page",
+        "zones": {
+          "content": [
+            {
+              "use": "faq",
+              "title": "Before you trust an answer",
+              "items": [
+                {
+                  "question": "Can it be wrong?",
+                  "answer": "Yes. Read the clause it shows before you decide."
+                },
+                {
+                  "question": "Is it a lawyer?",
+                  "answer": "No. It explains the text, and does not say what you should do."
+                },
+                {
+                  "question": "Do you keep my contract?",
+                  "answer": "Write here what your server really does."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "tool": {
+        "title": "Tool",
+        "area": "tool",
+        "description": "Paste the text and ask",
+        "structure": "assistant",
+        "zones": {
+          "conversation": [
+            {
+              "use": "conversation",
+              "greeting": "Paste a contract, or ask about a clause",
+              "suggestions": [
+                "Can they raise the price?",
+                "How do I cancel?"
+              ],
+              "endpoint": "/api/agent",
+              "features": [
+                "markdown"
+              ]
+            }
+          ],
+          "result": [
+            {
+              "use": "tool-result",
+              "title": "Clause"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "why": [
+    {
+      "choice": "The first page is written HTML, and the tool is another area",
+      "because": "Search engines and AI agents read the page without scripts, and nobody downloads the code of a chat to read a paragraph"
+    },
+    {
+      "choice": "There is a page that says what it gets wrong",
+      "because": "People trust an AI too much or not at all. Saying the limits before they start is honest, and answers what they ask support"
+    },
+    {
+      "choice": "The answer has a result beside it",
+      "because": "Showing the source lets the person check. An answer without a source is an opinion"
+    },
+    {
+      "choice": "The endpoint is on your server",
+      "because": "A key in the page belongs to whoever opens it. The server also limits how much each person uses, which is what you pay for"
+    },
+    {
+      "choice": "Two suggestions, from real questions",
+      "because": "An empty box makes people leave. Two good examples teach what to ask"
+    },
+    {
+      "choice": "The page about limits leaves blank what you keep",
+      "because": "What happens to the text is a promise. Only write it after the server does it, and ask the owner when it is not decided"
+    }
+  ],
+  "varies": [
+    {
+      "when": "The result is one number or one text, with no conversation",
+      "then": "A form is faster and cheaper than a chat. ask-form sends the text, shows the answer in the same place and keeps your warning beside it, also when it is copied",
+      "changes": [
+        {
+          "op": "remove",
+          "path": "screens.tool"
+        },
+        {
+          "op": "remove",
+          "path": "areas.tool"
+        },
+        {
+          "op": "set",
+          "path": "screens.tool",
+          "value": {
+            "title": "Tool",
+            "description": "Paste the text and get the summary",
+            "structure": "page",
+            "zones": {
+              "content": [
+                {
+                  "use": "section",
+                  "width": "narrow",
+                  "children": [
+                    {
+                      "use": "ask-form",
+                      "endpoint": "/api/summary",
+                      "answer": "summary",
+                      "note": "Made by an AI. Check each clause in the contract",
+                      "submitLabel": "Summarize",
+                      "fields": {
+                        "text": {
+                          "type": "text",
+                          "input": "long",
+                          "label": "Contract",
+                          "required": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": "There is no agent yet",
+      "then": "Leave the endpoint out. The screen gives written sample answers and says so",
+      "changes": [
+        {
+          "op": "remove",
+          "path": "screens.tool.zones.conversation[0].endpoint"
+        }
+      ]
+    },
+    {
+      "when": "People need an account to keep what they did",
+      "then": "Add the module account. The first use stays open: ask for an account when there is something to keep",
+      "module": "account"
+    }
+  ],
+  "avoid": [
+    {
+      "when": "Only the team uses it",
+      "use": "The kit assistant: the same screen, without the public pages"
+    },
+    {
+      "when": "A rule always gives the right answer, like a tax or a date",
+      "use": "Plain code behind a form. An AI there is slower, costs more and can be wrong"
+    }
+  ],
+  "check": [
+    "Turn scripts off and open the home page. The text is there",
+    "Search the built files for your model key. It must not be there",
+    "Ask for something that changes data. It waits for approval, and the server checks the approval again",
+    "Give it a text without the information asked for. It says it did not find it, and does not make it up"
+  ],
+  "near": [
+    "shop-inside-company-site"
+  ]
+}

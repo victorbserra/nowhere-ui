@@ -1,0 +1,6 @@
+/* Only the Playground itself: fields stay pure in both themes, and the preview keeps the colors of each project. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --card: #111111;
+  }
+}

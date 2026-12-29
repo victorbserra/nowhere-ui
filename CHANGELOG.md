@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.1.0 (not released)
+
+- Catalog of layouts, elements, sections, blocks and structures, with five kits: `company-site`, `company-with-shop`, `sales-dashboard`, `customers` and `assistant`.
+- Free pages, parts of the project and code slots.
+- Public sites written as HTML, with what search engines and AI agents read.
+- Areas: a shop or an app inside a site, each one with its address and menu.
+- Pages and screens that load on their own, a moment before the click, and a limit for their weight (`npm run size`).
+- Combos: three situations solved from end to end, with reasons and variations that are tested.
+- Records changed on your server, with an immediate answer that goes back when the server refuses. An open form follows what others change, and only sends what the person changed.
+- `ask-form`: sends a text and shows the answer of your server.
+- API and stateless MCP (`serve`), to plan and check from outside.
+- Data from an API, with new tries, shared requests and refresh.
+- Public reference for agents: `llms.txt`, catalog, schema, a page for each part and a shadcn registry.
+- Composer that checks a spec and writes only what it uses.
+- Command line: `create` from a CSV file, a kit or a spec, `search`, `explain`, `schema`, `modules`, `add-module`, `missing`, `add-screen`, `new-part`, `take-apart`, `set`, `unset`, `insert`, `add`, `remove`, `apply` and `check`, with `--json` and `--preview`.
+- Twelve modules, from a blog to a cart and an account, and rules that say what a project is missing.
+- Fields, lists, menus, dialogs, cards and steps with many more options, and tables with fourteen features: each one only enters when it is used.
+- Generated projects accept parts of shadcn/ui and of its registries, in the colors of the project.
+- A long list of options in a form becomes a search by itself.
+- Three looks, neutrals tinted by the brand, backdrops, and drawings in place of missing pictures.
+- MCP server with seventeen tools, the schema and the kits as resources, and a prompt.
+- A planner: from a type of project, a name and the columns of your data to a complete spec, with what it decided alone and what is missing. On screen, with `create --type` and as the tool `plan_project`.
+- Projects and Playground in English, Portuguese, Italian and Spanish.
+- Playground that starts from your choices, with undo, a draft in the browser and the steps to go on with your AI. Storybook.

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "Sales dashboard",
+  "theme": { "primary": "#1F6C9F", "radius": 8, "density": "comfortable", "mode": "system" },
+  "format": { "locale": "en-US", "currency": "USD" },
+  "data": {
+    "sales": {
+      "file": "sales.csv",
+      "fields": {
+        "date": { "type": "date", "label": "Date" },
+        "customer": { "type": "text", "label": "Customer" },
+        "product": { "type": "text", "label": "Product" },
+        "region": { "type": "text", "label": "Region" },
+        "amount": { "type": "number", "label": "Amount", "format": "currency" }
+      }
+    }
+  },
+  "screens": {
+    "sales": {
+      "title": "Sales",
+      "description": "Revenue and orders from the sales file",
+      "structure": "dashboard",
+      "data": "sales",
+      "zones": {
+        "filters": [{ "use": "filter-bar", "period": "date", "choices": ["region", "product"] }],
+        "metrics": [{ "use": "metric-row", "metrics": [
+          { "label": "Revenue", "sum": "amount", "format": "currency" },
+          { "label": "Orders", "count": true },
+          { "label": "Average order", "average": "amount", "format": "currency" }
+        ] }],
+        "charts": [
+          { "use": "chart-card", "title": "Revenue by month", "form": "column", "group": "date", "measure": { "label": "Revenue", "sum": "amount", "format": "currency" } },
+          { "use": "chart-card", "title": "Revenue by product", "form": "bar", "group": "product", "measure": { "label": "Revenue", "sum": "amount", "format": "currency" } }
+        ],
+        "table": [{ "use": "data-list", "title": "Orders", "columns": ["date", "customer", "product", "region", "amount"], "features": ["filter", "sort", "paginate", "columns", "summary", "stack", "export"] }]
+      }
+    }
+  }
+}

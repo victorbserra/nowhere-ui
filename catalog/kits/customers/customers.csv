@@ -1,0 +1,41 @@
+name,email,phone,status,since,credit,notes
+Acme Foods,hello@acme-foods.example,+1 555 0100,Active,2026-02-08,2500,Prefers contact by email
+Birch Foods,hello@birch-foods.example,+1 555 0101,Lead,2025-09-08,10000,
+Cobalt Foods,hello@cobalt-foods.example,+1 555 0102,Lead,2023-06-17,4000,
+Delta Foods,hello@delta-foods.example,+1 555 0103,Active,2023-10-09,8000,
+Elm Foods,hello@elm-foods.example,+1 555 0104,Paused,2024-10-25,1000,
+Fjord Foods,hello@fjord-foods.example,+1 555 0105,Active,2023-02-06,2500,Prefers contact by email
+Granite Foods,hello@granite-foods.example,+1 555 0106,Lead,2025-02-14,6000,
+Harbor Foods,hello@harbor-foods.example,+1 555 0107,Paused,2025-08-15,4500,
+Acme Labs,hello@acme-labs.example,+1 555 0108,Lead,2025-11-04,2000,
+Birch Labs,hello@birch-labs.example,+1 555 0109,Active,2023-07-22,8500,
+Cobalt Labs,hello@cobalt-labs.example,+1 555 0110,Active,2026-10-16,8500,Prefers contact by email
+Delta Labs,hello@delta-labs.example,+1 555 0111,Paused,2025-06-27,1000,
+Elm Labs,hello@elm-labs.example,+1 555 0112,Paused,2023-11-13,8000,
+Fjord Labs,hello@fjord-labs.example,+1 555 0113,Lead,2023-01-01,7500,
+Granite Labs,hello@granite-labs.example,+1 555 0114,Paused,2023-07-24,9000,
+Harbor Labs,hello@harbor-labs.example,+1 555 0115,Active,2024-11-12,7500,Prefers contact by email
+Acme Print,hello@acme-print.example,+1 555 0116,Active,2023-10-12,4000,
+Birch Print,hello@birch-print.example,+1 555 0117,Active,2024-09-05,4000,
+Cobalt Print,hello@cobalt-print.example,+1 555 0118,Lead,2023-05-25,8500,
+Delta Print,hello@delta-print.example,+1 555 0119,Active,2023-02-28,9000,
+Elm Print,hello@elm-print.example,+1 555 0120,Lead,2026-08-25,8500,Prefers contact by email
+Fjord Print,hello@fjord-print.example,+1 555 0121,Lead,2024-11-04,6000,
+Granite Print,hello@granite-print.example,+1 555 0122,Paused,2024-05-17,2000,
+Harbor Print,hello@harbor-print.example,+1 555 0123,Lead,2024-08-24,5000,
+Acme Works,hello@acme-works.example,+1 555 0124,Lead,2026-08-01,500,
+Birch Works,hello@birch-works.example,+1 555 0125,Lead,2024-02-23,4500,Prefers contact by email
+Cobalt Works,hello@cobalt-works.example,+1 555 0126,Paused,2026-03-09,5000,
+Delta Works,hello@delta-works.example,+1 555 0127,Active,2023-09-28,4000,
+Elm Works,hello@elm-works.example,+1 555 0128,Active,2026-07-31,1000,
+Fjord Works,hello@fjord-works.example,+1 555 0129,Paused,2023-04-14,4500,
+Granite Works,hello@granite-works.example,+1 555 0130,Active,2024-03-28,5000,Prefers contact by email
+Harbor Works,hello@harbor-works.example,+1 555 0131,Lead,2025-07-01,9000,
+Acme Clinic,hello@acme-clinic.example,+1 555 0132,Active,2023-05-12,10000,
+Birch Clinic,hello@birch-clinic.example,+1 555 0133,Paused,2025-04-22,3500,
+Cobalt Clinic,hello@cobalt-clinic.example,+1 555 0134,Active,2023-04-24,2500,
+Delta Clinic,hello@delta-clinic.example,+1 555 0135,Lead,2023-11-03,7000,Prefers contact by email
+Elm Clinic,hello@elm-clinic.example,+1 555 0136,Active,2026-07-04,8000,
+Fjord Clinic,hello@fjord-clinic.example,+1 555 0137,Active,2026-05-02,8000,
+Granite Clinic,hello@granite-clinic.example,+1 555 0138,Active,2023-11-23,5500,
+Harbor Clinic,hello@harbor-clinic.example,+1 555 0139,Active,2025-09-05,500,

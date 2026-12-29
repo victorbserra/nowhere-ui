@@ -1,0 +1,41 @@
+import type { Meta } from "@storybook/react-vite";
+import { Alert as AlertPart } from "@/ui/alert/alert";
+import { Badge as BadgePart } from "@/ui/badge/badge";
+import { Button } from "@/ui/button/button";
+import { Card as CardPart } from "@/ui/card/card";
+import { bar } from "@/ui/chart/bar";
+import { Chart as ChartPart } from "@/ui/chart/chart";
+import { column } from "@/ui/chart/column";
+import { line } from "@/ui/chart/line";
+import { EmptyState as EmptyStatePart } from "@/ui/empty-state/empty-state";
+import { markdown } from "@/ui/message/markdown";
+import { Message as MessagePart } from "@/ui/message/message";
+import { Metric as MetricPart } from "@/ui/metric/metric";
+import { Skeleton as SkeletonPart } from "@/ui/skeleton/skeleton";
+import { Stepper as StepperPart } from "@/ui/stepper/stepper";
+import { exportCsv } from "@/ui/table/export";
+import { filter } from "@/ui/table/filter";
+import { paginate } from "@/ui/table/paginate";
+import { select } from "@/ui/table/select";
+import { sort } from "@/ui/table/sort";
+import { Table as TablePart, type TableColumn } from "@/ui/table/table";
+import { ToolCall as ToolCallPart } from "@/ui/tool-call/tool-call";
+
+export default { title: "Elements/Display" } satisfies Meta;
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((label, i) => ({ label, value: [42, 38, 55, 61, 48, 70][i] * 1000 }));
+const COLUMNS: TableColumn[] = [{ id: "name", label: "Name" }, { id: "city", label: "City" }, { id: "limit", label: "Limit", format: "currency" }];
+const ROWS = Array.from({ length: 24 }, (_, i) => ({ id: String(i), name: `Customer ${i + 1}`, city: ["Lisbon", "Recife", "Turin"][i % 3], limit: (i + 1) * 250 }));
+const FEATURES = [filter, sort, select, exportCsv, paginate];
+
+export const Alert = () => <div className="grid gap-3">{(["info", "success", "warning", "danger"] as const).map((tone) => <AlertPart key={tone} tone={tone} title={`A message with the ${tone} tone`} action={<Button size="sm">Open</Button>}>What happened, and what to do now.</AlertPart>)}</div>;
+export const Badge = () => <div className="flex gap-2"><BadgePart>Draft</BadgePart><BadgePart tone="success">Paid</BadgePart><BadgePart tone="danger">Late</BadgePart></div>;
+export const Card = () => <CardPart title="Orders" description="Last 30 days" actions={<Button size="sm">Open</Button>}><p className="text-sm">Content</p></CardPart>;
+export const Chart = () => <div className="grid gap-10">{[column, line, bar].map((form) => <ChartPart key={form.name} form={form} data={MONTHS} measure="Revenue" format="currency" />)}</div>;
+export const EmptyState = () => <EmptyStatePart title="No customers yet" description="Create the first one, or import a file" action={<Button tone="primary">New customer</Button>} />;
+export const Message = () => <div className="grid gap-4"><MessagePart role="user" text="Which orders are late?" /><MessagePart role="assistant" format={markdown} text={"**Three** orders:\n\n| Order | Customer |\n|---|---|\n| 1041 | Acme |\n\n- Call `Acme`\n- Wait"} /></div>;
+export const Metric = () => <dl className="grid gap-4 sm:grid-cols-3"><MetricPart label="Revenue" value={48200} format="currency" previous={41000} /><MetricPart label="Refunds" value={12} previous={8} better="down" /><MetricPart label="Rating" value={null} /></dl>;
+export const Skeleton = () => <SkeletonPart className="h-24 w-full" />;
+export const Stepper = () => <StepperPart steps={["Company", "Contact", "Review"]} current={1} />;
+export const Table = () => <TablePart label="Customers" columns={COLUMNS} rows={ROWS} getRowId={(row) => String(row.id)} features={FEATURES} />;
+export const ToolCall = () => <div className="grid gap-3">{(["running", "waiting", "done", "stopped"] as const).map((status) => <ToolCallPart key={status} name="find_orders" args='{"status":"late"}' result={status === "done" ? '[{"order":1041}]' : undefined} status={status} onOpen={() => {}} />)}</div>;

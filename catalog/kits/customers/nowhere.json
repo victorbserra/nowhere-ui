@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "name": "Customers",
+  "theme": {
+    "primary": "#1F6C9F",
+    "radius": 8,
+    "density": "comfortable",
+    "mode": "system"
+  },
+  "features": ["command", "toast", "resize", "motion"],
+  "format": {
+    "locale": "en-US",
+    "currency": "USD"
+  },
+  "data": {
+    "customers": {
+      "file": "customers.csv",
+      "fields": {
+        "name": {
+          "type": "text",
+          "label": "Name",
+          "required": true
+        },
+        "email": {
+          "type": "text",
+          "label": "Email",
+          "input": "email",
+          "required": true
+        },
+        "phone": {
+          "type": "text",
+          "label": "Phone",
+          "input": "tel"
+        },
+        "status": {
+          "type": "text",
+          "label": "Status",
+          "options": [
+            "Lead",
+            "Active",
+            "Paused"
+          ],
+          "required": true
+        },
+        "since": {
+          "type": "date",
+          "label": "Customer since"
+        },
+        "credit": {
+          "type": "number",
+          "label": "Credit limit",
+          "format": "currency"
+        },
+        "notes": {
+          "type": "text",
+          "label": "Notes",
+          "input": "long"
+        }
+      }
+    }
+  },
+  "screens": {
+    "customers": {
+      "title": "Customers",
+      "description": "Everyone you sell to",
+      "structure": "list-detail",
+      "data": "customers",
+      "zones": {
+        "filters": [
+          {
+            "use": "filter-bar",
+            "choices": [
+              "status"
+            ]
+          }
+        ],
+        "list": [
+          {
+            "use": "data-list",
+            "title": "All customers",
+            "columns": [
+              "name",
+              "email",
+              "status",
+              "credit"
+            ],
+            "features": [
+              "filter",
+              "sort",
+              "select",
+              "paginate",
+              "export"
+            ]
+          }
+        ],
+        "detail": [
+          {
+            "use": "record-form",
+            "title": "Customer",
+            "fields": [
+              "name",
+              "email",
+              "phone",
+              "status",
+              "since",
+              "credit",
+              "notes"
+            ]
+          }
+        ]
+      }
+    },
+    "register": {
+      "title": "Register customer",
+      "description": "The same record, in steps",
+      "structure": "wizard",
+      "data": "customers",
+      "zones": {
+        "task": [
+          {
+            "use": "step-form",
+            "steps": [
+              {
+                "title": "Contact",
+                "fields": [
+                  "name",
+                  "email",
+                  "phone"
+                ]
+              },
+              {
+                "title": "Terms",
+                "fields": [
+                  "status",
+                  "since",
+                  "credit",
+                  "notes"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "import": {
+      "title": "Import customers",
+      "description": "Bring customers from a spreadsheet saved as CSV",
+      "structure": "wizard",
+      "data": "customers",
+      "zones": {
+        "task": [
+          {
+            "use": "import-data",
+            "match": "email"
+          }
+        ]
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "structure": "settings",
+      "zones": {
+        "groups": [
+          {
+            "use": "settings-group",
+            "title": "Company",
+            "description": "Shown on documents you send",
+            "fields": {
+              "company": {
+                "type": "text",
+                "label": "Company name",
+                "required": true
+              },
+              "site": {
+                "type": "text",
+                "label": "Website",
+                "input": "url",
+                "help": "Starts with https://"
+              }
+            }
+          },
+          {
+            "use": "settings-group",
+            "title": "Notifications",
+            "description": "What you hear about by email",
+            "fields": {
+              "newCustomers": {
+                "type": "boolean",
+                "label": "New customers",
+                "value": true
+              },
+              "summary": {
+                "type": "text",
+                "label": "Summary",
+                "options": [
+                  "Every day",
+                  "Every week",
+                  "Never"
+                ],
+                "value": "Every week"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sign-in": {
+      "title": "Sign in",
+      "structure": "auth",
+      "zones": {
+        "form": [
+          {
+            "use": "sign-in",
+            "title": "Sign in",
+            "description": "Use your work email"
+          }
+        ]
+      }
+    }
+  }
+}

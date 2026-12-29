@@ -1,0 +1,71 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { afterAll, beforeAll, expect, test } from "vitest";
+
+const root = mkdtempSync(join(tmpdir(), "nowhere-ui-mcp-"));
+const client = new Client({ name: "test", version: "1" });
+const call = async (name: string, args: Record<string, unknown> = {}) => {
+  const result = await client.callTool({ name, arguments: args });
+  const text = (result.content as { text: string }[])[0].text;
+  return { error: Boolean(result.isError), text, data: result.isError ? null : JSON.parse(text) };
+};
+
+// The real server, over the same channel an AI client uses.
+beforeAll(() => client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("../composer/cli.mjs", import.meta.url)), "mcp"], cwd: root })), 60_000);
+afterAll(async () => { await client.close(); rmSync(root, { recursive: true, force: true }); });
+
+test("from a search to a project on disk", async () => {
+  expect((await call("search_parts", { query: "reorder rows" })).data[0].id).toBe("table");
+  expect((await call("describe_part", { id: "table", source: true })).data.source).toContain("export function Table");
+  const { data: spec } = await call("get_kit");
+  spec.screens.sales.zones.table[0].features = ["sort", "drag"];
+  const checked = (await call("check_spec", { spec })).data;
+  expect(checked.valid).toBe(false);
+  expect(checked.problems[0].message).toContain("cannot be used together");
+  spec.screens.sales.zones.table[0].features = ["drag"];
+  expect((await call("check_spec", { spec })).data.valid).toBe(true);
+  expect((await call("create_project", { folder: "shop", spec })).error).toBe(false);
+  expect(existsSync(join(root, "shop/src/ui/table/drag.tsx"))).toBe(true);
+
+  spec.screens.sales.zones.table[0].features = [];
+  expect((await call("apply_project", { folder: "shop", spec, preview: true })).data.removed).toContain("src/ui/table/drag.tsx");
+  expect(existsSync(join(root, "shop/src/ui/table/drag.tsx"))).toBe(true);
+  await call("apply_project", { folder: "shop", spec });
+  expect(existsSync(join(root, "shop/src/ui/table/drag.tsx"))).toBe(false);
+});
+
+test("from a CSV file to a changed project", async () => {
+  writeFileSync(join(root, "orders.csv"), "Day;City;Total\n31/01/2026;Recife;R$ 1.234,50\n01/02/2026;Recife;R$ 10,00\n02/02/2026;Natal;R$ 7,25\n03/02/2026;Natal;R$ 8,00\n");
+  const made = (await call("create_project", { folder: "orders", csv: "orders.csv" })).data;
+  expect(made.spec.data.orders.fields).toMatchObject({ Day: { type: "date" }, City: { options: ["Natal", "Recife"] }, Total: { type: "number", format: "currency" } });
+  expect(readFileSync(join(root, "orders/public/data/orders.csv"), "utf8")).toContain("2026-01-31,Recife,1234.5");
+
+  const wrong = await call("change_project", { folder: "orders", changes: [{ op: "set", path: "screens.orders.zones.charts[0].form", value: "bar" }] });
+  expect(wrong.error).toBe(true);
+  const [{ path }] = JSON.parse(wrong.text).problems;
+  expect((await call("change_project", { folder: "orders", changes: [{ op: "set", path, value: "line" }] })).data.written).toContain("src/ui/chart/line.tsx");
+  expect((await call("add_screen", { folder: "orders", structure: "list-detail" })).data.screen).toBe("orders-registros");
+  const now = (await call("read_project", { folder: "orders" })).data;
+  expect(now.spec.screens.orders.zones.charts[0].form).toBe("line");
+  expect(now.pending.written).toBeUndefined();
+  // The data is still there after two changes.
+  expect(readFileSync(join(root, "orders/public/data/orders.csv"), "utf8")).toContain("1234.5");
+});
+
+test("resources and prompts", async () => {
+  const text = async (uri: string) => JSON.parse(((await client.readResource({ uri })).contents[0] as { text: string }).text);
+  expect((await text("nowhere://schema")).title).toBe("nowhere.json");
+  expect((await client.listResources()).resources.map(({ uri }) => uri)).toContain("nowhere://kits/customers");
+  expect(JSON.stringify(await client.getPrompt({ name: "build-app", arguments: { idea: "Stock" } }))).toContain("Stock");
+});
+
+test("does not write outside its folder", async () => {
+  const { data: spec } = await call("get_kit");
+  expect(await call("create_project", { folder: "x", csv: "../secret.csv" })).toMatchObject({ error: true, text: expect.stringContaining("outside") });
+  expect(await call("create_project", { folder: "x", csv: "orders/package.json" })).toMatchObject({ error: true, text: expect.stringContaining("not a CSV") });
+  for (const folder of ["../escape", tmpdir()]) expect(await call("create_project", { folder, spec })).toMatchObject({ error: true, text: expect.stringContaining("outside") });
+});

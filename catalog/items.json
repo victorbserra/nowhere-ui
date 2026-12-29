@@ -1,0 +1,6251 @@
+{
+  "layouts": {
+    "section": {
+      "file": "layouts/section.tsx",
+      "export": "Section",
+      "purpose": "A full-width band of a page, with its own surface and title",
+      "words": [
+        "band",
+        "area",
+        "block",
+        "background",
+        "container",
+        "seção",
+        "livre"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "width": {
+          "type": "choice",
+          "options": [
+            "narrow",
+            "normal",
+            "wide",
+            "full"
+          ],
+          "default": "wide"
+        },
+        "children": {
+          "type": "parts"
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "section",
+        "title": "Any title",
+        "tone": "subtle",
+        "children": [
+          {
+            "use": "text",
+            "text": "Anything goes in here."
+          }
+        ]
+      }
+    },
+    "stack": {
+      "file": "layouts/stack.tsx",
+      "export": "Stack",
+      "purpose": "One thing below the other",
+      "words": [
+        "column",
+        "vertical",
+        "below",
+        "coluna",
+        "empilhar"
+      ],
+      "props": {
+        "gap": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "default": "stretch"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "stack",
+        "gap": "small",
+        "children": [
+          {
+            "use": "heading",
+            "text": "First"
+          },
+          {
+            "use": "text",
+            "text": "Second"
+          }
+        ]
+      }
+    },
+    "row": {
+      "file": "layouts/row.tsx",
+      "export": "Row",
+      "purpose": "Side by side, going to the next line when there is no room",
+      "words": [
+        "horizontal",
+        "inline",
+        "beside",
+        "linha",
+        "lado"
+      ],
+      "props": {
+        "gap": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "default": "center"
+        },
+        "justify": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ],
+          "default": "start"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "row",
+        "justify": "between",
+        "children": [
+          {
+            "use": "badge",
+            "text": "New"
+          },
+          {
+            "use": "button",
+            "text": "Open",
+            "href": "#"
+          }
+        ]
+      }
+    },
+    "grid": {
+      "file": "layouts/grid.tsx",
+      "export": "Grid",
+      "purpose": "Columns that fold by the width of the place they are in",
+      "words": [
+        "columns",
+        "tiles",
+        "masonry",
+        "bento",
+        "grade",
+        "colunas"
+      ],
+      "props": {
+        "columns": {
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "default": 3
+        },
+        "gap": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "default": "stretch"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "grid",
+        "columns": 2,
+        "children": [
+          {
+            "use": "card",
+            "title": "One",
+            "children": [
+              {
+                "use": "text",
+                "text": "Left"
+              }
+            ]
+          },
+          {
+            "use": "card",
+            "title": "Two",
+            "children": [
+              {
+                "use": "text",
+                "text": "Right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "cell": {
+      "file": "layouts/cell.tsx",
+      "export": "Cell",
+      "purpose": "A place in a grid that takes more than one column or row",
+      "avoid": "Outside a grid",
+      "words": [
+        "span",
+        "merge",
+        "wide",
+        "bento",
+        "célula"
+      ],
+      "props": {
+        "columns": {
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "default": 1
+        },
+        "rows": {
+          "type": "choice",
+          "options": [
+            1,
+            2
+          ],
+          "default": 1
+        },
+        "children": {
+          "type": "parts",
+          "max": 1,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "cell",
+        "columns": 2,
+        "children": [
+          {
+            "use": "box",
+            "children": [
+              {
+                "use": "text",
+                "text": "Wide"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "split": {
+      "file": "layouts/split.tsx",
+      "export": "Split",
+      "purpose": "Two sides. In a narrow place, the second goes below",
+      "words": [
+        "two columns",
+        "half",
+        "beside",
+        "sidebar",
+        "metade"
+      ],
+      "props": {
+        "ratio": {
+          "type": "choice",
+          "options": [
+            "1:1",
+            "2:1",
+            "1:2",
+            "3:2",
+            "2:3"
+          ],
+          "default": "1:1"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "default": "center"
+        },
+        "start": {
+          "type": "parts",
+          "required": true
+        },
+        "end": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "split",
+        "ratio": "2:1",
+        "start": [
+          {
+            "use": "heading",
+            "text": "Main"
+          }
+        ],
+        "end": [
+          {
+            "use": "text",
+            "text": "Aside"
+          }
+        ]
+      }
+    },
+    "layer": {
+      "file": "layouts/layer.tsx",
+      "export": "Layer",
+      "purpose": "Puts content over something else, for example a text over a picture",
+      "words": [
+        "overlay",
+        "over",
+        "on top",
+        "absolute",
+        "camada",
+        "sobrepor"
+      ],
+      "props": {
+        "base": {
+          "type": "parts",
+          "max": 1,
+          "note": "What stays behind",
+          "required": true
+        },
+        "place": {
+          "type": "choice",
+          "options": [
+            "center",
+            "top",
+            "bottom",
+            "start",
+            "end",
+            "top-start",
+            "top-end",
+            "bottom-start",
+            "bottom-end"
+          ],
+          "default": "center"
+        },
+        "shade": {
+          "type": "boolean",
+          "note": "Darkens the base, so the text can be read"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "layer",
+        "place": "bottom-start",
+        "shade": true,
+        "base": [
+          {
+            "use": "image",
+            "alt": "",
+            "ratio": "wide"
+          }
+        ],
+        "children": [
+          {
+            "use": "heading",
+            "text": "Over a picture"
+          }
+        ]
+      }
+    },
+    "box": {
+      "file": "layouts/box.tsx",
+      "export": "Box",
+      "purpose": "A surface around anything",
+      "words": [
+        "panel",
+        "container",
+        "background",
+        "frame",
+        "caixa"
+      ],
+      "props": {
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "card"
+        },
+        "padding": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "box",
+        "tone": "primary",
+        "children": [
+          {
+            "use": "text",
+            "text": "On the brand color"
+          }
+        ]
+      }
+    },
+    "code": {
+      "file": "layouts/code.tsx",
+      "export": "Code",
+      "purpose": "A place for any React code of yours. It has its own file, and nothing else on the screen depends on it",
+      "words": [
+        "custom",
+        "own",
+        "raw",
+        "jsx",
+        "react",
+        "escape",
+        "código",
+        "próprio",
+        "livre"
+      ],
+      "props": {
+        "name": {
+          "type": "file",
+          "required": true,
+          "note": "Name of the file in src/code. It is created once, and then it is yours"
+        }
+      },
+      "example": {
+        "use": "code",
+        "name": "my-idea"
+      }
+    }
+  },
+  "elements": {
+    "alert": {
+      "file": "ui/alert/alert.tsx",
+      "export": "Alert",
+      "purpose": "Tell the reader about a problem or a result that stays on the page",
+      "avoid": "Errors of one form control: use the error of Field",
+      "words": [
+        "error",
+        "warning",
+        "banner",
+        "callout",
+        "message",
+        "problem"
+      ],
+      "props": {
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "default": "info"
+        },
+        "action": {
+          "type": "parts",
+          "max": 1
+        },
+        "children": {
+          "type": "parts"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "soft",
+            "plain"
+          ],
+          "default": "soft"
+        },
+        "closable": {
+          "type": "boolean",
+          "note": "Lets the person close it"
+        }
+      },
+      "example": {
+        "use": "alert",
+        "title": "We are closed on Monday",
+        "tone": "warning"
+      }
+    },
+    "badge": {
+      "file": "ui/badge/badge.tsx",
+      "export": "Badge",
+      "purpose": "Short state or category next to a record",
+      "avoid": "Anything clickable: use Button",
+      "words": [
+        "tag",
+        "chip",
+        "label",
+        "pill",
+        "status"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "as": "children",
+          "required": true
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "neutral",
+            "primary",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "default": "neutral"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "soft",
+            "outline",
+            "solid"
+          ],
+          "default": "soft"
+        },
+        "dot": {
+          "type": "boolean",
+          "note": "A colored point before the text"
+        },
+        "icon": {
+          "type": "icon",
+          "as": "before"
+        }
+      },
+      "example": {
+        "use": "badge",
+        "text": "New",
+        "tone": "success"
+      }
+    },
+    "button": {
+      "file": "ui/button/button.tsx",
+      "export": "Button",
+      "purpose": "Start an action",
+      "avoid": "Plain navigation, unless it is a link through asChild",
+      "words": [
+        "click",
+        "cta",
+        "submit"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "as": "children",
+          "required": true
+        },
+        "href": {
+          "type": "link",
+          "note": "Where it goes. Only a button that opens a dialog, a menu or a drawer has none",
+          "as": "link"
+        },
+        "icon": {
+          "type": "icon",
+          "as": "before"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "primary",
+            "neutral",
+            "soft",
+            "quiet",
+            "danger",
+            "link"
+          ],
+          "default": "neutral",
+          "note": "One primary in each group"
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "default": "md"
+        },
+        "iconEnd": {
+          "type": "icon",
+          "as": "after"
+        },
+        "shape": {
+          "type": "choice",
+          "options": [
+            "normal",
+            "round"
+          ],
+          "default": "normal"
+        },
+        "full": {
+          "type": "boolean",
+          "note": "Takes all the width"
+        }
+      },
+      "example": {
+        "use": "button",
+        "text": "Talk to us",
+        "href": "mailto:hello@example.com",
+        "tone": "primary",
+        "icon": "chat-circle"
+      }
+    },
+    "calendar": {
+      "file": "ui/calendar/calendar.tsx",
+      "export": "Calendar",
+      "purpose": "Month grid, the base of date and period",
+      "avoid": "Using it alone in a form: use date",
+      "words": [
+        "month",
+        "day"
+      ]
+    },
+    "card": {
+      "file": "ui/card/card.tsx",
+      "export": "Card",
+      "purpose": "Group content about one subject, with a title",
+      "avoid": "Cards inside cards",
+      "words": [
+        "box",
+        "panel",
+        "tile",
+        "container"
+      ],
+      "props": {
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "media": {
+          "type": "parts",
+          "max": 1,
+          "note": "A picture, from side to side"
+        },
+        "icon": {
+          "type": "icon"
+        },
+        "actions": {
+          "type": "parts"
+        },
+        "footer": {
+          "type": "parts",
+          "max": 1
+        },
+        "href": {
+          "type": "link",
+          "note": "The whole card leads there. It needs a title, and no other link inside"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "panel",
+            "subtle",
+            "outline"
+          ],
+          "default": "panel"
+        },
+        "children": {
+          "type": "parts"
+        },
+        "mediaAt": {
+          "type": "choice",
+          "options": [
+            "top",
+            "side"
+          ],
+          "default": "top"
+        },
+        "selected": {
+          "type": "boolean",
+          "note": "Marks the one that is chosen or recommended"
+        },
+        "collapsible": {
+          "type": "boolean",
+          "note": "Opens and closes at the title. It needs a title"
+        },
+        "closed": {
+          "type": "boolean",
+          "note": "Starts closed. Needs collapsible"
+        }
+      },
+      "example": {
+        "use": "card",
+        "title": "Opening hours",
+        "children": [
+          {
+            "use": "text",
+            "text": "Monday to Friday, 9 to 18."
+          }
+        ]
+      }
+    },
+    "chart": {
+      "file": "ui/chart/chart.tsx",
+      "export": "Chart",
+      "purpose": "Show one measure as a plot, with the numbers in a table",
+      "avoid": "One number: use metric",
+      "features": {
+        "column": {
+          "file": "ui/chart/column.tsx",
+          "export": "column",
+          "purpose": "Totals over up to about 24 periods"
+        },
+        "bar": {
+          "file": "ui/chart/bar.tsx",
+          "export": "bar",
+          "purpose": "Compare named groups"
+        },
+        "line": {
+          "file": "ui/chart/line.tsx",
+          "export": "line",
+          "purpose": "Change over many periods"
+        },
+        "area": {
+          "file": "ui/chart/area.tsx",
+          "export": "area",
+          "purpose": "Amounts over many periods, with the space below painted"
+        }
+      },
+      "words": [
+        "graph",
+        "plot",
+        "visualization",
+        "trend"
+      ]
+    },
+    "checkbox": {
+      "file": "ui/checkbox/checkbox.tsx",
+      "export": "Checkbox",
+      "purpose": "Turn one option on or off, or select several",
+      "avoid": "One choice among many: use select",
+      "words": [
+        "tick",
+        "multiple"
+      ]
+    },
+    "command": {
+      "file": "ui/command/command.tsx",
+      "export": "Command",
+      "purpose": "Find an action by typing its name",
+      "avoid": "Picking a value in a form: use select",
+      "words": [
+        "palette",
+        "spotlight",
+        "shortcut",
+        "launcher",
+        "shortcut"
+      ]
+    },
+    "date": {
+      "file": "ui/date/date.tsx",
+      "export": "DatePicker",
+      "purpose": "Pick one day",
+      "avoid": "Dates far in the past, such as a birthday: use input with type date",
+      "words": [
+        "datepicker",
+        "day",
+        "calendar"
+      ]
+    },
+    "dialog": {
+      "file": "ui/dialog/dialog.tsx",
+      "export": "Dialog",
+      "purpose": "Ask or show something that must be handled before going on",
+      "avoid": "Long forms: use a screen",
+      "words": [
+        "modal",
+        "popup",
+        "lightbox",
+        "overlay"
+      ]
+    },
+    "drawer": {
+      "file": "ui/drawer/drawer.tsx",
+      "export": "Drawer",
+      "purpose": "Side panel over the page, for filters or details",
+      "avoid": "Short confirmations",
+      "words": [
+        "sheet",
+        "sidebar",
+        "offcanvas",
+        "slide"
+      ],
+      "props": {
+        "trigger": {
+          "type": "parts",
+          "max": 1,
+          "required": true
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "side": {
+          "type": "choice",
+          "options": [
+            "left",
+            "right",
+            "bottom"
+          ],
+          "default": "right"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "normal",
+            "wide"
+          ],
+          "default": "normal"
+        },
+        "description": {
+          "type": "text"
+        }
+      },
+      "example": {
+        "use": "drawer",
+        "title": "Details",
+        "trigger": [
+          {
+            "use": "button",
+            "text": "See details"
+          }
+        ],
+        "children": [
+          {
+            "use": "text",
+            "text": "Anything."
+          }
+        ]
+      }
+    },
+    "empty-state": {
+      "file": "ui/empty-state/empty-state.tsx",
+      "export": "EmptyState",
+      "purpose": "Explain why there is nothing here and what to do",
+      "avoid": "Failures: use alert",
+      "words": [
+        "blank",
+        "placeholder",
+        "nothing"
+      ],
+      "props": {
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "description": {
+          "type": "text"
+        },
+        "action": {
+          "type": "parts",
+          "max": 1
+        }
+      },
+      "example": {
+        "use": "empty-state",
+        "title": "Nothing here yet",
+        "description": "Come back soon."
+      }
+    },
+    "field": {
+      "file": "ui/field/field.tsx",
+      "export": "Field",
+      "purpose": "Tie a label, help and error to a control",
+      "avoid": "Showing read-only text",
+      "words": [
+        "label",
+        "error",
+        "help"
+      ]
+    },
+    "file-upload": {
+      "file": "ui/file-upload/file-upload.tsx",
+      "export": "FileUpload",
+      "purpose": "Choose or drop one file",
+      "words": [
+        "dropzone",
+        "attach",
+        "browse"
+      ]
+    },
+    "form": {
+      "file": "ui/form/form.tsx",
+      "export": "Form",
+      "purpose": "Fields that are checked and saved together",
+      "avoid": "Filters: they apply at once, use filter-bar",
+      "features": {
+        "choice": {
+          "file": "ui/form/choice.tsx",
+          "export": "choice",
+          "purpose": "Pick one of a list"
+        },
+        "date": {
+          "file": "ui/form/date.tsx",
+          "export": "date",
+          "purpose": "Pick a day"
+        },
+        "long": {
+          "file": "ui/form/long.tsx",
+          "export": "long",
+          "purpose": "Text with more than one line"
+        },
+        "toggle": {
+          "file": "ui/form/toggle.tsx",
+          "export": "toggle",
+          "purpose": "On or off"
+        },
+        "radio": {
+          "file": "ui/form/radio.tsx",
+          "export": "radio",
+          "purpose": "Pick one of a few options, all in sight"
+        },
+        "search": {
+          "file": "ui/form/search.tsx",
+          "export": "search",
+          "purpose": "Pick one of many options by typing"
+        }
+      },
+      "words": [
+        "inputs",
+        "validation"
+      ]
+    },
+    "input": {
+      "file": "ui/input/input.tsx",
+      "export": "Input",
+      "purpose": "Type a short text or number",
+      "avoid": "A known list of values: use select",
+      "words": [
+        "textbox",
+        "text",
+        "search",
+        "email",
+        "mask",
+        "phone",
+        "counter",
+        "loading"
+      ],
+      "features": {
+        "mask": {
+          "file": "lib/mask.ts",
+          "export": "mask",
+          "purpose": "Shapes what is typed, such as a phone or a document: `format={mask(\"(##) #####-####\")}`"
+        }
+      }
+    },
+    "message": {
+      "file": "ui/message/message.tsx",
+      "export": "Message",
+      "purpose": "One message of a conversation",
+      "features": {
+        "markdown": {
+          "file": "ui/message/markdown.tsx",
+          "export": "markdown",
+          "purpose": "Show headings, lists, tables and code in the answers"
+        }
+      },
+      "words": [
+        "chat",
+        "bubble"
+      ]
+    },
+    "metric": {
+      "file": "ui/metric/metric.tsx",
+      "export": "Metric",
+      "purpose": "One number that matters, with the change since the previous period",
+      "avoid": "More than 6 side by side. Must be inside a dl element",
+      "words": [
+        "kpi",
+        "stat",
+        "number",
+        "card",
+        "indicator"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "value": {
+          "type": "number",
+          "required": true
+        },
+        "format": {
+          "type": "choice",
+          "options": [
+            "number",
+            "currency",
+            "percent"
+          ],
+          "default": "number"
+        },
+        "previous": {
+          "type": "number",
+          "note": "Shows the change since then"
+        },
+        "better": {
+          "type": "choice",
+          "options": [
+            "up",
+            "down"
+          ],
+          "default": "up"
+        },
+        "icon": {
+          "type": "icon"
+        },
+        "trend": {
+          "type": "list",
+          "of": "number",
+          "min": 2,
+          "max": 60,
+          "note": "The value over time, oldest first"
+        },
+        "goal": {
+          "type": "number",
+          "min": 0,
+          "note": "What you want to reach"
+        }
+      },
+      "example": {
+        "use": "metric",
+        "label": "Orders",
+        "value": 128,
+        "previous": 110
+      },
+      "wrap": "dl"
+    },
+    "pagination": {
+      "file": "ui/pagination/pagination.tsx",
+      "export": "Pagination",
+      "purpose": "Move between pages of a list",
+      "avoid": "Inside a table: use the paginate feature of table",
+      "words": [
+        "pager",
+        "page"
+      ]
+    },
+    "period": {
+      "file": "ui/period/period.tsx",
+      "export": "PeriodPicker",
+      "purpose": "Pick a range of days, with presets",
+      "avoid": "One day: use date",
+      "words": [
+        "range",
+        "daterange",
+        "between"
+      ]
+    },
+    "popover": {
+      "file": "ui/popover/popover.tsx",
+      "export": "Popover",
+      "purpose": "Small panel tied to a button",
+      "avoid": "Text only: use tooltip",
+      "words": [
+        "dropdown",
+        "floating"
+      ],
+      "props": {
+        "trigger": {
+          "type": "parts",
+          "max": 1,
+          "required": true
+        },
+        "label": {
+          "type": "text",
+          "note": "Names the panel for screen readers",
+          "required": true
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        },
+        "side": {
+          "type": "choice",
+          "options": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "default": "bottom"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "start"
+        },
+        "arrow": {
+          "type": "boolean"
+        }
+      },
+      "example": {
+        "use": "popover",
+        "label": "Help",
+        "trigger": [
+          {
+            "use": "button",
+            "text": "Help"
+          }
+        ],
+        "children": [
+          {
+            "use": "text",
+            "text": "Call us."
+          }
+        ]
+      }
+    },
+    "presence": {
+      "file": "ui/presence/presence.tsx",
+      "export": "Presence",
+      "purpose": "Animate content that enters and leaves",
+      "avoid": "Long lists and decoration",
+      "words": [
+        "animation",
+        "transition",
+        "fade",
+        "motion"
+      ]
+    },
+    "prompt": {
+      "file": "ui/prompt/prompt.tsx",
+      "export": "Prompt",
+      "purpose": "Write and send a message, or stop the answer",
+      "words": [
+        "chat",
+        "composer",
+        "textbox"
+      ]
+    },
+    "select": {
+      "file": "ui/select/select.tsx",
+      "export": "Select",
+      "purpose": "Pick one value from a short list",
+      "avoid": "More than about 50 options",
+      "words": [
+        "dropdown",
+        "combobox",
+        "picker",
+        "choose",
+        "list",
+        "option",
+        "groups"
+      ]
+    },
+    "skeleton": {
+      "file": "ui/skeleton/skeleton.tsx",
+      "export": "Skeleton",
+      "purpose": "Hold the space of content that is loading",
+      "avoid": "Actions that take less than a second",
+      "words": [
+        "loader",
+        "loading",
+        "placeholder",
+        "shimmer"
+      ]
+    },
+    "split-panel": {
+      "file": "ui/split-panel/split-panel.tsx",
+      "export": "SplitPanel",
+      "purpose": "Two areas with a divider people can move",
+      "words": [
+        "resizable",
+        "splitter",
+        "divider",
+        "resize"
+      ]
+    },
+    "stepper": {
+      "file": "ui/stepper/stepper.tsx",
+      "export": "Stepper",
+      "purpose": "Show the steps of a task and the open one",
+      "avoid": "Moving between pages: use the navigation",
+      "words": [
+        "steps",
+        "progress",
+        "wizard"
+      ],
+      "props": {
+        "steps": {
+          "type": "list",
+          "of": "text",
+          "min": 2,
+          "max": 8,
+          "required": true
+        },
+        "current": {
+          "type": "number",
+          "min": 0,
+          "max": 7,
+          "note": "The first step is 0",
+          "required": true
+        },
+        "direction": {
+          "type": "choice",
+          "options": [
+            "across",
+            "down"
+          ],
+          "default": "across"
+        }
+      },
+      "example": {
+        "use": "stepper",
+        "steps": [
+          "Order",
+          "Pay",
+          "Receive"
+        ],
+        "current": 1
+      }
+    },
+    "switch": {
+      "file": "ui/switch/switch.tsx",
+      "export": "Switch",
+      "purpose": "Turn one setting on or off",
+      "avoid": "Selecting items of a list: use checkbox",
+      "words": [
+        "toggle"
+      ]
+    },
+    "table": {
+      "file": "ui/table/table.tsx",
+      "export": "Table",
+      "purpose": "Compare records in rows and columns",
+      "avoid": "Fewer than 3 fields per record: use cards",
+      "features": {
+        "sort": {
+          "file": "ui/table/sort.tsx",
+          "export": "sort",
+          "purpose": "Sort by clicking a heading",
+          "conflicts": {
+            "drag": "sorting would undo the order the reader sets by hand"
+          }
+        },
+        "filter": {
+          "file": "ui/table/filter.tsx",
+          "export": "filter",
+          "purpose": "One search box for all columns"
+        },
+        "paginate": {
+          "file": "ui/table/paginate.tsx",
+          "export": "paginate",
+          "purpose": "Split the rows into pages",
+          "conflicts": {
+            "virtualize": "both exist to limit the rows on screen: pick one",
+            "group": "a page would cut a group in two"
+          }
+        },
+        "select": {
+          "file": "ui/table/select.tsx",
+          "export": "select",
+          "purpose": "Checkbox on each row"
+        },
+        "drag": {
+          "file": "ui/table/drag.tsx",
+          "export": "drag",
+          "purpose": "Reorder rows with mouse, touch or keyboard",
+          "conflicts": {
+            "sort": "sorting would undo the order the reader sets by hand",
+            "virtualize": "a dragged row would be removed when it leaves the screen",
+            "expand": "both change how a row is drawn",
+            "group": "moving a row would not change its group"
+          }
+        },
+        "virtualize": {
+          "file": "ui/table/virtualize.tsx",
+          "export": "virtualize",
+          "purpose": "Scroll through thousands of rows",
+          "conflicts": {
+            "paginate": "both exist to limit the rows on screen: pick one",
+            "drag": "a dragged row would be removed when it leaves the screen",
+            "expand": "an open row has another height",
+            "group": "both change how the list is drawn",
+            "stack": "a card has another height"
+          }
+        },
+        "export": {
+          "file": "ui/table/export.tsx",
+          "export": "exportCsv",
+          "purpose": "Download the visible rows as CSV"
+        },
+        "columns": {
+          "file": "ui/table/columns.tsx",
+          "export": "columns",
+          "purpose": "The person chooses which columns to see"
+        },
+        "expand": {
+          "file": "ui/table/expand.tsx",
+          "export": "expand",
+          "purpose": "Open more about a row, under it",
+          "conflicts": {
+            "virtualize": "an open row has another height",
+            "drag": "both change how a row is drawn"
+          }
+        },
+        "group": {
+          "file": "ui/table/group.tsx",
+          "export": "group",
+          "purpose": "The person puts together the rows with the same value",
+          "conflicts": {
+            "virtualize": "both change how the list is drawn",
+            "paginate": "a page would cut a group in two",
+            "drag": "moving a row would not change its group"
+          }
+        },
+        "summary": {
+          "file": "ui/table/summary.tsx",
+          "export": "summary",
+          "purpose": "A last line with totals and averages"
+        },
+        "resize": {
+          "file": "ui/table/resize.tsx",
+          "export": "resize",
+          "purpose": "Change the width of a column with mouse, touch or keyboard"
+        },
+        "pin": {
+          "file": "ui/table/pin.tsx",
+          "export": "pin",
+          "purpose": "The first column stays while the others scroll sideways"
+        },
+        "stack": {
+          "file": "ui/table/stack.tsx",
+          "export": "stack",
+          "purpose": "On a phone, each row becomes a card",
+          "conflicts": {
+            "virtualize": "a card has another height"
+          }
+        }
+      },
+      "words": [
+        "grid",
+        "datagrid",
+        "list",
+        "rows",
+        "spreadsheet",
+        "records"
+      ]
+    },
+    "textarea": {
+      "file": "ui/textarea/textarea.tsx",
+      "export": "Textarea",
+      "purpose": "Type a text with more than one line",
+      "avoid": "Names and short values: use input",
+      "words": [
+        "multiline",
+        "notes",
+        "comment"
+      ]
+    },
+    "toast": {
+      "file": "ui/toast/toast.tsx",
+      "export": "Toaster",
+      "purpose": "Say what just happened, with a way to undo it. `follow` tracks something that takes time",
+      "avoid": "Errors that need an answer: use alert",
+      "words": [
+        "snackbar",
+        "notification",
+        "notify",
+        "undo"
+      ]
+    },
+    "tool-call": {
+      "file": "ui/tool-call/tool-call.tsx",
+      "export": "ToolCall",
+      "purpose": "What an assistant did: tool, input and result",
+      "words": [
+        "agent",
+        "function"
+      ]
+    },
+    "tooltip": {
+      "file": "ui/tooltip/tooltip.tsx",
+      "export": "Tooltip",
+      "purpose": "Extra help on hover or focus",
+      "avoid": "Anything the reader needs: touch screens do not show it",
+      "words": [
+        "hint",
+        "hover"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "required": true
+        },
+        "children": {
+          "type": "parts",
+          "max": 1,
+          "note": "One button or link",
+          "required": true
+        },
+        "side": {
+          "type": "choice",
+          "options": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "default": "top"
+        },
+        "arrow": {
+          "type": "boolean"
+        },
+        "shortcut": {
+          "type": "text",
+          "note": "Keys that do the same"
+        }
+      },
+      "example": {
+        "use": "tooltip",
+        "text": "Opens in a new page",
+        "children": [
+          {
+            "use": "button",
+            "text": "Read more",
+            "href": "#"
+          }
+        ]
+      }
+    },
+    "heading": {
+      "file": "ui/heading/heading.tsx",
+      "export": "Heading",
+      "purpose": "Title of a part of the page",
+      "words": [
+        "title",
+        "h1",
+        "h2",
+        "headline",
+        "título"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "as": "children",
+          "required": true
+        },
+        "level": {
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "default": 2,
+          "note": "Place in the outline of the page"
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "small",
+            "normal",
+            "large",
+            "display"
+          ],
+          "default": "normal",
+          "note": "Only how it looks"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        }
+      },
+      "example": {
+        "use": "heading",
+        "text": "What we do",
+        "size": "large"
+      }
+    },
+    "text": {
+      "file": "ui/text/text.tsx",
+      "export": "Text",
+      "purpose": "One paragraph",
+      "avoid": "Long texts with titles and lists: use prose",
+      "words": [
+        "paragraph",
+        "copy",
+        "body",
+        "parágrafo",
+        "texto"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "long": true,
+          "as": "children",
+          "required": true
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "normal",
+            "muted",
+            "primary",
+            "danger",
+            "success"
+          ],
+          "default": "normal"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "strong": {
+          "type": "boolean"
+        }
+      },
+      "example": {
+        "use": "text",
+        "text": "A paragraph with a comfortable width.",
+        "tone": "muted"
+      }
+    },
+    "link": {
+      "file": "ui/link/link.tsx",
+      "export": "Link",
+      "purpose": "Go to another place",
+      "avoid": "The main action of a page: use button",
+      "words": [
+        "anchor",
+        "url",
+        "href",
+        "âncora"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "as": "children",
+          "required": true
+        },
+        "href": {
+          "type": "link",
+          "required": true
+        },
+        "arrow": {
+          "type": "boolean",
+          "note": "For a link that stands alone"
+        }
+      },
+      "example": {
+        "use": "link",
+        "text": "See the prices",
+        "href": "#",
+        "arrow": true
+      }
+    },
+    "image": {
+      "file": "ui/image/image.tsx",
+      "export": "Image",
+      "purpose": "A picture that holds its space before it loads",
+      "words": [
+        "picture",
+        "photo",
+        "figure",
+        "img",
+        "foto",
+        "imagem"
+      ],
+      "props": {
+        "src": {
+          "type": "image",
+          "note": "Without it, a pattern in the brand colors holds the place"
+        },
+        "alt": {
+          "type": "text",
+          "empty": true,
+          "note": "What the picture shows. Empty only when it is decoration",
+          "required": true
+        },
+        "ratio": {
+          "type": "choice",
+          "options": [
+            "square",
+            "portrait",
+            "landscape",
+            "wide",
+            "banner",
+            "auto"
+          ],
+          "default": "landscape"
+        },
+        "fit": {
+          "type": "choice",
+          "options": [
+            "cover",
+            "contain"
+          ],
+          "default": "cover"
+        },
+        "priority": {
+          "type": "boolean",
+          "note": "For the main picture of the page"
+        },
+        "caption": {
+          "type": "text"
+        },
+        "rounded": {
+          "type": "boolean",
+          "default": true
+        },
+        "zoom": {
+          "type": "boolean",
+          "note": "Grows a little under the mouse"
+        },
+        "seed": {
+          "type": "text",
+          "note": "Without a picture, another text here gives another drawing"
+        }
+      },
+      "example": {
+        "use": "image",
+        "alt": "Our shop, seen from the street",
+        "ratio": "wide"
+      }
+    },
+    "icon": {
+      "file": "ui/icon/icon.tsx",
+      "export": "Icon",
+      "purpose": "An icon on its own",
+      "words": [
+        "symbol",
+        "pictogram",
+        "glyph",
+        "ícone"
+      ],
+      "props": {
+        "icon": {
+          "type": "icon",
+          "required": true
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "framed": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "text",
+          "note": "What it says. Without it, it is decoration"
+        }
+      },
+      "example": {
+        "use": "icon",
+        "icon": "truck",
+        "framed": true
+      }
+    },
+    "list": {
+      "file": "ui/list/list.tsx",
+      "export": "List",
+      "purpose": "Short points, with bullets, numbers or checks",
+      "words": [
+        "bullets",
+        "checklist",
+        "items",
+        "lista"
+      ],
+      "props": {
+        "items": {
+          "type": "list",
+          "of": "text",
+          "min": 1,
+          "max": 24,
+          "required": true
+        },
+        "marker": {
+          "type": "choice",
+          "options": [
+            "bullet",
+            "number",
+            "check",
+            "arrow",
+            "cross",
+            "none"
+          ],
+          "default": "bullet"
+        },
+        "columns": {
+          "type": "choice",
+          "options": [
+            1,
+            2
+          ],
+          "default": 1
+        },
+        "lines": {
+          "type": "boolean",
+          "note": "A line between the items"
+        }
+      },
+      "example": {
+        "use": "list",
+        "marker": "check",
+        "items": [
+          "Free delivery",
+          "Two years of warranty"
+        ]
+      }
+    },
+    "quote": {
+      "file": "ui/quote/quote.tsx",
+      "export": "Quote",
+      "purpose": "What someone said, with who said it",
+      "words": [
+        "citation",
+        "testimonial",
+        "citação"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "long": true,
+          "required": true
+        },
+        "name": {
+          "type": "text",
+          "required": true
+        },
+        "role": {
+          "type": "text"
+        },
+        "image": {
+          "type": "image",
+          "note": "Address of a picture, such as /team.jpg in the public folder"
+        }
+      },
+      "example": {
+        "use": "quote",
+        "text": "They answered in one hour.",
+        "name": "Name of a client",
+        "role": "Company"
+      }
+    },
+    "divider": {
+      "file": "ui/divider/divider.tsx",
+      "export": "Divider",
+      "purpose": "Separate two subjects",
+      "words": [
+        "separator",
+        "line",
+        "hr",
+        "rule",
+        "linha"
+      ],
+      "props": {
+        "label": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "center"
+        },
+        "line": {
+          "type": "choice",
+          "options": [
+            "solid",
+            "dashed",
+            "dotted"
+          ],
+          "default": "solid"
+        }
+      },
+      "example": {
+        "use": "divider",
+        "label": "or"
+      }
+    },
+    "accordion": {
+      "file": "ui/accordion/accordion.tsx",
+      "export": "Accordion",
+      "purpose": "Texts that open under their titles",
+      "avoid": "Content that everybody needs",
+      "words": [
+        "collapse",
+        "expand",
+        "toggle",
+        "faq",
+        "sanfona"
+      ],
+      "props": {
+        "items": {
+          "type": "list",
+          "of": {
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "text": {
+              "type": "text",
+              "long": true,
+              "required": true
+            },
+            "icon": {
+              "type": "icon"
+            }
+          },
+          "min": 1,
+          "max": 24,
+          "required": true
+        },
+        "multiple": {
+          "type": "boolean",
+          "note": "More than one open at a time"
+        },
+        "open": {
+          "type": "boolean",
+          "note": "Starts with the first one open"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "lines",
+            "cards"
+          ],
+          "default": "lines"
+        }
+      },
+      "example": {
+        "use": "accordion",
+        "items": [
+          {
+            "title": "Do you deliver?",
+            "text": "Yes, in two days."
+          },
+          {
+            "title": "Can I return it?",
+            "text": "Yes, in 30 days."
+          }
+        ]
+      }
+    },
+    "tabs": {
+      "file": "ui/tabs/tabs.tsx",
+      "export": "Tabs",
+      "purpose": "Show one view at a time",
+      "avoid": "Steps, or views people need to compare",
+      "words": [
+        "views",
+        "switch",
+        "panels",
+        "abas"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "note": "Names the group",
+          "required": true
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "icon": {
+              "type": "icon"
+            },
+            "badge": {
+              "type": "text",
+              "note": "A short count"
+            },
+            "content": {
+              "type": "parts",
+              "required": true
+            }
+          },
+          "min": 2,
+          "max": 6,
+          "required": true
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "line",
+            "pills",
+            "cards"
+          ],
+          "default": "line"
+        },
+        "vertical": {
+          "type": "boolean",
+          "note": "The titles go on the side"
+        }
+      },
+      "example": {
+        "use": "tabs",
+        "label": "Plans",
+        "items": [
+          {
+            "title": "Monthly",
+            "content": [
+              {
+                "use": "text",
+                "text": "Pay each month."
+              }
+            ]
+          },
+          {
+            "title": "Yearly",
+            "content": [
+              {
+                "use": "text",
+                "text": "Pay once a year."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "avatar": {
+      "file": "ui/avatar/avatar.tsx",
+      "export": "Avatar",
+      "purpose": "Picture or initials of a person",
+      "words": [
+        "profile",
+        "user",
+        "photo",
+        "initials",
+        "perfil"
+      ],
+      "props": {
+        "name": {
+          "type": "text",
+          "required": true
+        },
+        "src": {
+          "type": "image",
+          "note": "Address of a picture, such as /team.jpg in the public folder"
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "tiny",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "shape": {
+          "type": "choice",
+          "options": [
+            "round",
+            "square"
+          ],
+          "default": "round"
+        },
+        "state": {
+          "type": "choice",
+          "options": [
+            "online",
+            "away",
+            "busy",
+            "offline"
+          ]
+        }
+      },
+      "example": {
+        "use": "avatar",
+        "name": "Ana Lima"
+      }
+    },
+    "menu": {
+      "file": "ui/menu/menu.tsx",
+      "export": "Menu",
+      "purpose": "Actions about one thing, behind one button",
+      "words": [
+        "dropdown",
+        "options",
+        "more",
+        "kebab",
+        "suspenso",
+        "context menu",
+        "right click",
+        "submenu"
+      ],
+      "props": {
+        "trigger": {
+          "type": "parts",
+          "max": 1,
+          "required": true
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "href": {
+              "type": "link",
+              "required": true
+            },
+            "icon": {
+              "type": "icon"
+            },
+            "danger": {
+              "type": "boolean"
+            },
+            "description": {
+              "type": "text"
+            },
+            "group": {
+              "type": "text",
+              "note": "Items with the same group stay together, under its name"
+            },
+            "line": {
+              "type": "boolean",
+              "note": "A line before it"
+            }
+          },
+          "min": 1,
+          "max": 24,
+          "required": true
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "start"
+        }
+      },
+      "example": {
+        "use": "menu",
+        "trigger": [
+          {
+            "use": "button",
+            "text": "More"
+          }
+        ],
+        "items": [
+          {
+            "title": "Help",
+            "href": "#",
+            "icon": "question"
+          }
+        ]
+      }
+    },
+    "hover-card": {
+      "file": "ui/hover-card/hover-card.tsx",
+      "export": "HoverCard",
+      "purpose": "A preview of where a link goes",
+      "avoid": "Something people need: touch screens do not show it",
+      "words": [
+        "preview",
+        "hover",
+        "peek",
+        "prévia"
+      ],
+      "props": {
+        "trigger": {
+          "type": "parts",
+          "max": 1,
+          "required": true
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "hover-card",
+        "trigger": [
+          {
+            "use": "link",
+            "text": "Our shop",
+            "href": "#"
+          }
+        ],
+        "children": [
+          {
+            "use": "text",
+            "text": "Open every day."
+          }
+        ]
+      }
+    },
+    "progress": {
+      "file": "ui/progress/progress.tsx",
+      "export": "Progress",
+      "purpose": "How much is done",
+      "words": [
+        "bar",
+        "percent",
+        "loading",
+        "goal",
+        "progresso",
+        "meta"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "value": {
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "note": "Without it, shows that something is going on"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "bar",
+            "ring"
+          ],
+          "default": "bar"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "primary",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "default": "primary"
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        }
+      },
+      "example": {
+        "use": "progress",
+        "label": "Goal of the campaign",
+        "value": 64
+      }
+    },
+    "slider": {
+      "file": "ui/slider/slider.tsx",
+      "export": "Slider",
+      "purpose": "Pick a rough amount by dragging",
+      "avoid": "Exact numbers: use input",
+      "words": [
+        "range",
+        "drag",
+        "amount",
+        "deslizante"
+      ]
+    },
+    "radio-group": {
+      "file": "ui/radio-group/radio-group.tsx",
+      "export": "RadioGroup",
+      "purpose": "One choice, with all the options in sight",
+      "avoid": "More than about five options: use select",
+      "words": [
+        "radio",
+        "options",
+        "single choice",
+        "opções"
+      ]
+    },
+    "toggle-group": {
+      "file": "ui/toggle-group/toggle-group.tsx",
+      "export": "ToggleGroup",
+      "purpose": "Switch between two to four ways of seeing the same thing",
+      "words": [
+        "segmented",
+        "view switch",
+        "alternar"
+      ]
+    },
+    "combobox": {
+      "file": "ui/combobox/combobox.tsx",
+      "export": "Combobox",
+      "purpose": "One or several values from a long list, found by typing",
+      "avoid": "Up to about ten options: use select",
+      "words": [
+        "autocomplete",
+        "typeahead",
+        "searchable select",
+        "buscar",
+        "multiple",
+        "multiselect",
+        "chips",
+        "remote",
+        "create"
+      ]
+    },
+    "breadcrumb": {
+      "file": "ui/breadcrumb/breadcrumb.tsx",
+      "export": "Breadcrumb",
+      "purpose": "Where this page is in the site",
+      "words": [
+        "path",
+        "trail",
+        "navigation",
+        "caminho",
+        "migalhas"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "note": "Names the navigation",
+          "required": true
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "text": {
+              "type": "text",
+              "required": true
+            },
+            "href": {
+              "type": "link"
+            }
+          },
+          "min": 2,
+          "max": 6,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "breadcrumb",
+        "label": "You are here",
+        "items": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Services"
+          }
+        ]
+      }
+    },
+    "carousel": {
+      "file": "ui/carousel/carousel.tsx",
+      "export": "Carousel",
+      "purpose": "A line of things to slide through",
+      "avoid": "Anything people must see: most look only at the first",
+      "words": [
+        "slider",
+        "slides",
+        "swipe",
+        "gallery",
+        "carrossel"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "note": "Names the list",
+          "required": true
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal",
+          "note": "Width of each one"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "carousel",
+        "label": "Projects",
+        "children": [
+          {
+            "use": "image",
+            "alt": "First project"
+          },
+          {
+            "use": "image",
+            "alt": "Second project"
+          },
+          {
+            "use": "image",
+            "alt": "Third project"
+          }
+        ]
+      }
+    },
+    "timeline": {
+      "file": "ui/timeline/timeline.tsx",
+      "export": "Timeline",
+      "purpose": "What happened, or will happen, in order",
+      "words": [
+        "history",
+        "events",
+        "roadmap",
+        "milestones",
+        "linha do tempo",
+        "história"
+      ],
+      "props": {
+        "items": {
+          "type": "list",
+          "of": {
+            "when": {
+              "type": "text",
+              "required": true
+            },
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "text": {
+              "type": "text"
+            },
+            "icon": {
+              "type": "icon"
+            },
+            "next": {
+              "type": "boolean",
+              "note": "Has not happened yet"
+            }
+          },
+          "min": 1,
+          "max": 24,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "timeline",
+        "items": [
+          {
+            "when": "2019",
+            "title": "The first shop"
+          },
+          {
+            "when": "2024",
+            "title": "The tenth shop",
+            "text": "In three cities."
+          }
+        ]
+      }
+    },
+    "tree": {
+      "file": "ui/tree/tree.tsx",
+      "export": "Tree",
+      "purpose": "Things inside other things",
+      "words": [
+        "hierarchy",
+        "folders",
+        "nested",
+        "files",
+        "árvore"
+      ],
+      "props": {
+        "items": {
+          "type": "list",
+          "of": {
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "href": {
+              "type": "link"
+            },
+            "items": {
+              "type": "list",
+              "of": {
+                "title": {
+                  "type": "text",
+                  "required": true
+                },
+                "href": {
+                  "type": "link"
+                }
+              },
+              "min": 1,
+              "max": 50
+            }
+          },
+          "min": 1,
+          "max": 50,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "tree",
+        "items": [
+          {
+            "title": "Products",
+            "items": [
+              {
+                "title": "Chairs",
+                "href": "#"
+              },
+              {
+                "title": "Tables",
+                "href": "#"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rating": {
+      "file": "ui/rating/rating.tsx",
+      "export": "Rating",
+      "purpose": "An average from 0 to 5 stars",
+      "words": [
+        "stars",
+        "score",
+        "review",
+        "estrelas",
+        "nota"
+      ],
+      "props": {
+        "value": {
+          "type": "number",
+          "min": 0,
+          "max": 5,
+          "required": true
+        },
+        "count": {
+          "type": "number",
+          "min": 0,
+          "note": "How many people it comes from"
+        }
+      },
+      "example": {
+        "use": "rating",
+        "value": 4.6,
+        "count": 128
+      }
+    },
+    "kbd": {
+      "file": "ui/kbd/kbd.tsx",
+      "export": "Kbd",
+      "purpose": "A key of the keyboard",
+      "words": [
+        "shortcut",
+        "key",
+        "hotkey",
+        "tecla",
+        "atalho"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "as": "children",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "kbd",
+        "text": "Ctrl"
+      }
+    },
+    "spinner": {
+      "file": "ui/spinner/spinner.tsx",
+      "export": "Spinner",
+      "purpose": "Something short is being done",
+      "avoid": "Content that is loading: use skeleton",
+      "words": [
+        "loader",
+        "loading",
+        "wait",
+        "carregando"
+      ],
+      "props": {
+        "label": {
+          "type": "text"
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "circle",
+            "dots"
+          ],
+          "default": "circle"
+        },
+        "hideLabel": {
+          "type": "boolean",
+          "note": "Only screen readers get the label"
+        }
+      },
+      "example": {
+        "use": "spinner",
+        "label": "Checking"
+      }
+    },
+    "copy-button": {
+      "file": "ui/copy-button/copy-button.tsx",
+      "export": "CopyButton",
+      "purpose": "Copy a text with one click",
+      "words": [
+        "clipboard",
+        "copy",
+        "share",
+        "copiar"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "note": "What is copied",
+          "required": true
+        },
+        "label": {
+          "type": "text"
+        }
+      },
+      "example": {
+        "use": "copy-button",
+        "text": "WELCOME10",
+        "label": "Copy the code"
+      }
+    },
+    "code-block": {
+      "file": "ui/code-block/code-block.tsx",
+      "export": "CodeBlock",
+      "purpose": "Code or a command, ready to copy",
+      "words": [
+        "snippet",
+        "terminal",
+        "command",
+        "código"
+      ],
+      "props": {
+        "code": {
+          "type": "text",
+          "long": true,
+          "required": true
+        },
+        "title": {
+          "type": "text"
+        }
+      },
+      "example": {
+        "use": "code-block",
+        "title": "Terminal",
+        "code": "npm run dev"
+      }
+    },
+    "video": {
+      "file": "ui/video/video.tsx",
+      "export": "Video",
+      "purpose": "A film that only loads after the click",
+      "words": [
+        "youtube",
+        "vimeo",
+        "movie",
+        "player",
+        "vídeo"
+      ],
+      "props": {
+        "src": {
+          "type": "link",
+          "note": "A file, or an address of YouTube or Vimeo",
+          "required": true
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "poster": {
+          "type": "image",
+          "note": "Address of a picture, such as /team.jpg in the public folder"
+        }
+      },
+      "example": {
+        "use": "video",
+        "src": "https://vimeo.com/76979871",
+        "title": "How we work"
+      }
+    },
+    "description-list": {
+      "file": "ui/description-list/description-list.tsx",
+      "export": "DescriptionList",
+      "purpose": "Names and values of one thing",
+      "words": [
+        "details",
+        "specs",
+        "key value",
+        "properties",
+        "ficha"
+      ],
+      "props": {
+        "items": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "value": {
+              "type": "text",
+              "required": true
+            }
+          },
+          "min": 1,
+          "max": 40,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "description-list",
+        "items": [
+          {
+            "name": "Weight",
+            "value": "2 kg"
+          },
+          {
+            "name": "Material",
+            "value": "Oak"
+          }
+        ]
+      }
+    },
+    "marquee": {
+      "file": "ui/marquee/marquee.tsx",
+      "export": "Marquee",
+      "purpose": "A line that keeps moving, for decoration",
+      "avoid": "Anything people must read",
+      "words": [
+        "ticker",
+        "scroll",
+        "moving",
+        "letreiro"
+      ],
+      "props": {
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "marquee",
+        "children": [
+          {
+            "use": "text",
+            "text": "Free delivery"
+          },
+          {
+            "use": "text",
+            "text": "Open every day"
+          }
+        ]
+      }
+    },
+    "prose": {
+      "file": "ui/prose/prose.tsx",
+      "export": "Prose",
+      "purpose": "A long text written in Markdown",
+      "words": [
+        "markdown",
+        "article",
+        "blog post",
+        "rich text",
+        "artigo"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "long": true,
+          "note": "Markdown",
+          "markdown": true,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "prose",
+        "text": "## A title\n\nA paragraph with **bold** and a list:\n\n- One\n- Two"
+      }
+    },
+    "simple-table": {
+      "file": "ui/simple-table/simple-table.tsx",
+      "export": "SimpleTable",
+      "purpose": "A small table that does not change",
+      "avoid": "Records: use data-list",
+      "words": [
+        "table",
+        "static",
+        "prices",
+        "schedule",
+        "tabela"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "note": "Names the table",
+          "required": true
+        },
+        "columns": {
+          "type": "list",
+          "of": "text",
+          "min": 1,
+          "max": 8,
+          "required": true
+        },
+        "rows": {
+          "type": "list",
+          "of": "texts",
+          "min": 1,
+          "max": 60,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "simple-table",
+        "label": "Opening hours",
+        "columns": [
+          "Day",
+          "Hours"
+        ],
+        "rows": [
+          [
+            "Monday",
+            "9 to 18"
+          ],
+          [
+            "Saturday",
+            "9 to 13"
+          ]
+        ]
+      }
+    },
+    "avatar-group": {
+      "file": "ui/avatar-group/avatar-group.tsx",
+      "export": "AvatarGroup",
+      "purpose": "Several people in little room",
+      "words": [
+        "team",
+        "members",
+        "faces",
+        "equipe",
+        "pessoas"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true,
+          "note": "Who they are, for screen readers"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "image": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            }
+          },
+          "min": 1,
+          "max": 50,
+          "required": true
+        },
+        "max": {
+          "type": "number",
+          "min": 1,
+          "max": 10
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "tiny",
+            "small",
+            "normal"
+          ],
+          "default": "small"
+        }
+      },
+      "example": {
+        "use": "avatar-group",
+        "label": "Team",
+        "items": [
+          {
+            "name": "Ana Lima"
+          },
+          {
+            "name": "Joe Park"
+          },
+          {
+            "name": "Mia Cole"
+          }
+        ]
+      }
+    },
+    "button-group": {
+      "file": "ui/button-group/button-group.tsx",
+      "export": "ButtonGroup",
+      "purpose": "Buttons that belong together, joined",
+      "avoid": "Choosing one option: use toggle-group",
+      "words": [
+        "toolbar",
+        "joined",
+        "actions",
+        "grupo"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "vertical": {
+          "type": "boolean"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "button-group",
+        "label": "Page",
+        "children": [
+          {
+            "use": "button",
+            "text": "Before",
+            "href": "#"
+          },
+          {
+            "use": "button",
+            "text": "After",
+            "href": "#"
+          }
+        ]
+      }
+    },
+    "number-input": {
+      "file": "ui/number-input/number-input.tsx",
+      "export": "NumberInput",
+      "purpose": "A small amount, with buttons to add and take",
+      "words": [
+        "quantity",
+        "counter",
+        "stepper",
+        "amount",
+        "quantidade"
+      ]
+    },
+    "code-input": {
+      "file": "ui/code-input/code-input.tsx",
+      "export": "CodeInput",
+      "purpose": "The code that arrives by email or phone",
+      "words": [
+        "otp",
+        "2fa",
+        "verification",
+        "pin",
+        "código"
+      ]
+    },
+    "tags-input": {
+      "file": "ui/tags-input/tags-input.tsx",
+      "export": "TagsInput",
+      "purpose": "Several short words typed one by one",
+      "words": [
+        "chips",
+        "keywords",
+        "labels",
+        "etiquetas"
+      ]
+    },
+    "color-input": {
+      "file": "ui/color-input/color-input.tsx",
+      "export": "ColorInput",
+      "purpose": "Pick or type a color",
+      "words": [
+        "picker",
+        "swatch",
+        "palette",
+        "cor"
+      ]
+    },
+    "range": {
+      "file": "ui/range/range.tsx",
+      "export": "Range",
+      "purpose": "From here to there: prices, sizes, years",
+      "words": [
+        "between",
+        "min max",
+        "price filter",
+        "faixa"
+      ]
+    },
+    "sparkline": {
+      "file": "ui/sparkline/sparkline.tsx",
+      "export": "Sparkline",
+      "purpose": "The shape of a change, without axes",
+      "avoid": "When people need the numbers: use a chart",
+      "words": [
+        "trend",
+        "mini chart",
+        "tendência"
+      ],
+      "props": {
+        "values": {
+          "type": "list",
+          "of": "number",
+          "min": 2,
+          "max": 120,
+          "required": true,
+          "note": "Oldest first"
+        },
+        "label": {
+          "type": "text",
+          "note": "What it shows"
+        },
+        "area": {
+          "type": "boolean",
+          "note": "Paints below the line"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "line",
+            "bars"
+          ],
+          "default": "line"
+        }
+      },
+      "example": {
+        "use": "sparkline",
+        "label": "Visits, last 8 weeks",
+        "values": [
+          12,
+          18,
+          15,
+          22,
+          28,
+          26,
+          34,
+          41
+        ],
+        "area": true
+      }
+    },
+    "heatmap": {
+      "file": "ui/heatmap/heatmap.tsx",
+      "export": "Heatmap",
+      "purpose": "Where two things meet: day and hour, product and shop",
+      "words": [
+        "matrix",
+        "grid",
+        "intensity",
+        "mapa de calor"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "columns": {
+          "type": "list",
+          "of": "text",
+          "min": 2,
+          "max": 31,
+          "required": true
+        },
+        "rows": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "values": {
+              "type": "list",
+              "of": "number",
+              "min": 1,
+              "max": 31,
+              "required": true
+            }
+          },
+          "min": 1,
+          "max": 31,
+          "required": true
+        },
+        "format": {
+          "type": "choice",
+          "options": [
+            "number",
+            "currency",
+            "percent"
+          ]
+        },
+        "numbers": {
+          "type": "boolean",
+          "note": "Writes the number in each cell"
+        }
+      },
+      "example": {
+        "use": "heatmap",
+        "label": "Orders by day and time",
+        "columns": [
+          "Mon",
+          "Tue",
+          "Wed"
+        ],
+        "rows": [
+          {
+            "name": "Morning",
+            "values": [
+              4,
+              9,
+              6
+            ]
+          },
+          {
+            "name": "Evening",
+            "values": [
+              12,
+              7,
+              18
+            ]
+          }
+        ],
+        "numbers": true
+      }
+    },
+    "table-of-contents": {
+      "file": "ui/table-of-contents/table-of-contents.tsx",
+      "export": "TableOfContents",
+      "purpose": "Where the person is in a long page",
+      "words": [
+        "scrollspy",
+        "index",
+        "on this page",
+        "índice"
+      ],
+      "props": {
+        "title": {
+          "type": "text"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "text": {
+              "type": "text",
+              "required": true
+            },
+            "id": {
+              "type": "anchor",
+              "required": true,
+              "note": "The id of a section of this page"
+            }
+          },
+          "min": 2,
+          "max": 20,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "table-of-contents",
+        "items": [
+          {
+            "text": "Size",
+            "id": "size"
+          },
+          {
+            "text": "Care",
+            "id": "care"
+          }
+        ]
+      }
+    },
+    "theme-toggle": {
+      "file": "ui/theme-toggle/theme-toggle.tsx",
+      "export": "ThemeToggle",
+      "purpose": "Light, dark, or what the device uses",
+      "words": [
+        "dark mode",
+        "switch theme",
+        "escuro",
+        "claro"
+      ],
+      "props": {},
+      "example": {
+        "use": "theme-toggle"
+      }
+    },
+    "countdown": {
+      "file": "ui/countdown/countdown.tsx",
+      "export": "Countdown",
+      "purpose": "Time left until something real",
+      "avoid": "Fake urgency: a sale that never ends",
+      "words": [
+        "timer",
+        "launch",
+        "event",
+        "contagem"
+      ],
+      "props": {
+        "date": {
+          "type": "date",
+          "required": true
+        },
+        "label": {
+          "type": "text",
+          "required": true,
+          "note": "What happens on that day"
+        },
+        "done": {
+          "type": "text",
+          "required": true,
+          "note": "Shown when the day comes"
+        }
+      },
+      "example": {
+        "use": "countdown",
+        "date": "2030-01-01",
+        "label": "Doors open",
+        "done": "We are open"
+      }
+    },
+    "compare-images": {
+      "file": "ui/compare-images/compare-images.tsx",
+      "export": "CompareImages",
+      "purpose": "Two pictures of the same place, with a line to drag",
+      "words": [
+        "before after",
+        "slider",
+        "antes e depois"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "before": {
+          "type": "image",
+          "note": "Address of a picture, such as /team.jpg in the public folder"
+        },
+        "after": {
+          "type": "image",
+          "note": "Address of a picture, such as /team.jpg in the public folder"
+        },
+        "beforeLabel": {
+          "type": "text",
+          "required": true
+        },
+        "afterLabel": {
+          "type": "text",
+          "required": true
+        },
+        "ratio": {
+          "type": "choice",
+          "options": [
+            "square",
+            "landscape",
+            "wide"
+          ],
+          "default": "landscape"
+        }
+      },
+      "example": {
+        "use": "compare-images",
+        "label": "Kitchen before and after",
+        "beforeLabel": "Before",
+        "afterLabel": "After"
+      }
+    },
+    "device-frame": {
+      "file": "ui/device-frame/device-frame.tsx",
+      "export": "DeviceFrame",
+      "purpose": "A picture of your product inside a browser or a phone",
+      "words": [
+        "mockup",
+        "screenshot",
+        "window",
+        "celular",
+        "moldura"
+      ],
+      "props": {
+        "device": {
+          "type": "choice",
+          "options": [
+            "browser",
+            "phone"
+          ],
+          "default": "browser"
+        },
+        "address": {
+          "type": "text",
+          "note": "Written in the bar of the browser"
+        },
+        "children": {
+          "type": "parts",
+          "required": true,
+          "max": 1
+        }
+      },
+      "example": {
+        "use": "device-frame",
+        "device": "browser",
+        "address": "example.com",
+        "children": [
+          {
+            "use": "image",
+            "alt": "The orders screen",
+            "ratio": "wide"
+          }
+        ]
+      }
+    },
+    "speed-dial": {
+      "file": "ui/speed-dial/speed-dial.tsx",
+      "export": "SpeedDial",
+      "purpose": "A round button in the corner, with quick ways to act",
+      "words": [
+        "fab",
+        "floating",
+        "whatsapp",
+        "contact",
+        "flutuante"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "icon": {
+          "type": "icon"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "text": {
+              "type": "text",
+              "required": true
+            },
+            "href": {
+              "type": "link",
+              "required": true
+            },
+            "icon": {
+              "type": "icon",
+              "required": true
+            }
+          },
+          "min": 1,
+          "max": 5,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "speed-dial",
+        "label": "Talk to us",
+        "icon": "chat-circle",
+        "items": [
+          {
+            "text": "Email",
+            "href": "mailto:hello@example.com",
+            "icon": "envelope"
+          },
+          {
+            "text": "Call",
+            "href": "tel:+15550100",
+            "icon": "phone"
+          }
+        ]
+      }
+    },
+    "inline-edit": {
+      "file": "ui/inline-edit/inline-edit.tsx",
+      "export": "InlineEdit",
+      "purpose": "Change one text where it is",
+      "words": [
+        "rename",
+        "edit in place",
+        "editar"
+      ]
+    },
+    "bottom-nav": {
+      "file": "ui/bottom-nav/bottom-nav.tsx",
+      "export": "BottomNav",
+      "purpose": "The main places at the bottom, on phones",
+      "words": [
+        "tab bar",
+        "mobile",
+        "navigation",
+        "barra inferior"
+      ]
+    },
+    "load-more": {
+      "file": "ui/load-more/load-more.tsx",
+      "export": "LoadMore",
+      "purpose": "The end of a long list, that brings more",
+      "words": [
+        "infinite scroll",
+        "pagination",
+        "mostrar mais"
+      ]
+    },
+    "spotlight": {
+      "file": "ui/spotlight/spotlight.tsx",
+      "export": "Spotlight",
+      "purpose": "A surface with a light that follows the mouse",
+      "avoid": "More than two on a page",
+      "words": [
+        "glow",
+        "hover",
+        "highlight",
+        "destaque"
+      ],
+      "props": {
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "spotlight",
+        "children": [
+          {
+            "use": "heading",
+            "text": "Made by hand"
+          },
+          {
+            "use": "text",
+            "text": "Every piece has the name of who made it."
+          }
+        ]
+      }
+    },
+    "time-input": {
+      "file": "ui/time-input/time-input.tsx",
+      "export": "TimeInput",
+      "purpose": "Pick a time of the day",
+      "avoid": "A day: use date",
+      "words": [
+        "hour",
+        "clock",
+        "schedule",
+        "booking",
+        "slot"
+      ]
+    },
+    "sheet": {
+      "file": "ui/sheet/sheet.tsx",
+      "export": "Sheet",
+      "purpose": "A panel that comes from the bottom and follows the finger",
+      "avoid": "On a big screen: use drawer or dialog",
+      "words": [
+        "bottom sheet",
+        "swipe",
+        "mobile",
+        "snap"
+      ],
+      "props": {
+        "trigger": {
+          "type": "parts",
+          "max": 1,
+          "required": true
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "description": {
+          "type": "text"
+        },
+        "children": {
+          "type": "parts",
+          "required": true
+        }
+      },
+      "example": {
+        "use": "sheet",
+        "trigger": [
+          {
+            "use": "button",
+            "text": "Filters"
+          }
+        ],
+        "title": "Filters",
+        "children": [
+          {
+            "use": "text",
+            "text": "Pick a size."
+          }
+        ]
+      }
+    },
+    "date-field": {
+      "file": "ui/date-field/date-field.tsx",
+      "export": "DateField",
+      "purpose": "Type a day or a time part by part, such as a birthday",
+      "avoid": "Days close to today: use date, with its calendar",
+      "words": [
+        "birthday",
+        "date",
+        "time",
+        "segments",
+        "typed"
+      ]
+    },
+    "amount-input": {
+      "file": "ui/amount-input/amount-input.tsx",
+      "export": "AmountInput",
+      "purpose": "Money, percentages and long numbers, written the way the language does",
+      "avoid": "A few units: use number-input",
+      "words": [
+        "money",
+        "currency",
+        "percent",
+        "price",
+        "number",
+        "mask"
+      ]
+    },
+    "nav-menu": {
+      "file": "ui/nav-menu/nav-menu.tsx",
+      "export": "NavMenu",
+      "purpose": "Main links of a site, where some open a panel with more",
+      "avoid": "Actions: use menu",
+      "words": [
+        "mega menu",
+        "navigation",
+        "header"
+      ]
+    },
+    "counter": {
+      "file": "ui/counter/counter.tsx",
+      "export": "Counter",
+      "purpose": "A number that counts up when it shows on the screen",
+      "avoid": "Numbers that change all the time",
+      "words": [
+        "count up",
+        "animated number",
+        "odometer"
+      ],
+      "props": {
+        "value": {
+          "type": "number",
+          "required": true
+        },
+        "format": {
+          "type": "choice",
+          "options": [
+            "number",
+            "currency",
+            "percent"
+          ],
+          "default": "number"
+        },
+        "compact": {
+          "type": "boolean",
+          "note": "Shorter, such as 1.2M"
+        },
+        "prefix": {
+          "type": "text"
+        },
+        "suffix": {
+          "type": "text"
+        }
+      },
+      "example": {
+        "use": "counter",
+        "value": 12500,
+        "suffix": " orders"
+      }
+    },
+    "sortable": {
+      "file": "ui/sortable/sortable.tsx",
+      "export": "Sortable",
+      "purpose": "A list the person puts in order",
+      "avoid": "Rows with several fields: use table with drag",
+      "words": [
+        "reorder",
+        "drag and drop",
+        "priority",
+        "ranking"
+      ]
+    }
+  },
+  "sections": {
+    "hero": {
+      "file": "sections/hero.tsx",
+      "export": "Hero",
+      "purpose": "Say what this is, for whom, and what to do next",
+      "avoid": "More than one per page",
+      "words": [
+        "header",
+        "headline",
+        "landing",
+        "intro",
+        "top",
+        "cabeçalho",
+        "capa"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "description": {
+          "type": "text"
+        },
+        "actions": {
+          "type": "parts",
+          "max": 2,
+          "note": "One primary button, and at most one more"
+        },
+        "media": {
+          "type": "parts",
+          "max": 1,
+          "note": "A picture, a card, a form: anything"
+        },
+        "proof": {
+          "type": "parts",
+          "max": 1,
+          "note": "A small line below the buttons: a rating, a guarantee, who already uses it"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "center",
+            "split",
+            "cover",
+            "editorial"
+          ],
+          "default": "center",
+          "note": "split: side by side. cover: text over the media. editorial: a large title, and the text at the side"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "hero",
+        "title": "Furniture made to last",
+        "description": "Solid wood, made to order in our own workshop.",
+        "actions": [
+          {
+            "use": "button",
+            "text": "See the furniture",
+            "href": "#products",
+            "tone": "primary"
+          }
+        ]
+      }
+    },
+    "features": {
+      "file": "sections/features.tsx",
+      "export": "Features",
+      "purpose": "What you offer, in short points",
+      "words": [
+        "services",
+        "benefits",
+        "advantages",
+        "serviços",
+        "benefícios",
+        "diferenciais"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "text": {
+              "type": "text",
+              "required": true
+            },
+            "icon": {
+              "type": "icon"
+            },
+            "image": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            },
+            "href": {
+              "type": "link"
+            },
+            "linkText": {
+              "type": "text"
+            }
+          },
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "cards",
+            "list",
+            "mosaic"
+          ],
+          "default": "plain",
+          "note": "mosaic: the first one is larger"
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "features",
+        "title": "Why us",
+        "items": [
+          {
+            "title": "Made here",
+            "text": "In our own workshop.",
+            "icon": "hammer"
+          },
+          {
+            "title": "Delivered",
+            "text": "To your door.",
+            "icon": "truck"
+          },
+          {
+            "title": "Repaired",
+            "text": "For ten years.",
+            "icon": "wrench"
+          }
+        ]
+      }
+    },
+    "story": {
+      "file": "sections/story.tsx",
+      "export": "Story",
+      "purpose": "A text beside a picture",
+      "words": [
+        "about",
+        "history",
+        "mission",
+        "image and text",
+        "sobre",
+        "quem somos"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "media": {
+          "type": "parts",
+          "max": 1,
+          "required": true
+        },
+        "flip": {
+          "type": "boolean",
+          "note": "Picture first, to alternate down the page"
+        },
+        "children": {
+          "type": "parts"
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "story",
+        "title": "A family of carpenters",
+        "description": "Three generations in the same street.",
+        "media": [
+          {
+            "use": "image",
+            "alt": "The workshop"
+          }
+        ]
+      }
+    },
+    "logos": {
+      "file": "sections/logos.tsx",
+      "export": "Logos",
+      "purpose": "Who already works with you",
+      "words": [
+        "clients",
+        "partners",
+        "brands",
+        "clientes",
+        "parceiros"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "small"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "image": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            }
+          },
+          "min": 2,
+          "max": 30,
+          "required": true
+        },
+        "moving": {
+          "type": "boolean"
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "logos",
+        "items": [
+          {
+            "name": "Client one"
+          },
+          {
+            "name": "Client two"
+          },
+          {
+            "name": "Client three"
+          }
+        ]
+      }
+    },
+    "stats": {
+      "file": "sections/stats.tsx",
+      "export": "Stats",
+      "purpose": "Numbers about you that do not come from data",
+      "avoid": "Numbers that change: use metric-row with data",
+      "words": [
+        "numbers",
+        "facts",
+        "achievements",
+        "números"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "value": {
+              "type": "text",
+              "required": true
+            },
+            "label": {
+              "type": "text",
+              "required": true
+            }
+          },
+          "min": 2,
+          "max": 8,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "stats",
+        "items": [
+          {
+            "value": "24",
+            "label": "years open"
+          },
+          {
+            "value": "3",
+            "label": "shops"
+          },
+          {
+            "value": "12",
+            "label": "carpenters"
+          }
+        ]
+      }
+    },
+    "process": {
+      "file": "sections/process.tsx",
+      "export": "Process",
+      "purpose": "How it works, in the order it happens",
+      "words": [
+        "steps",
+        "how it works",
+        "method",
+        "etapas",
+        "como funciona"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "text": {
+              "type": "text",
+              "required": true
+            }
+          },
+          "min": 2,
+          "max": 8,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "process",
+        "title": "How it works",
+        "items": [
+          {
+            "title": "Tell us",
+            "text": "What you need."
+          },
+          {
+            "title": "We draw it",
+            "text": "In a week."
+          },
+          {
+            "title": "We bring it",
+            "text": "And put it in place."
+          }
+        ]
+      }
+    },
+    "testimonials": {
+      "file": "sections/testimonials.tsx",
+      "export": "Testimonials",
+      "purpose": "What clients said",
+      "words": [
+        "reviews",
+        "quotes",
+        "social proof",
+        "depoimentos",
+        "avaliações"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "text": {
+              "type": "text",
+              "long": true,
+              "required": true
+            },
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "role": {
+              "type": "text"
+            },
+            "image": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            }
+          },
+          "min": 1,
+          "max": 12,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "testimonials",
+        "items": [
+          {
+            "text": "Write here what a real client said.",
+            "name": "Name of the client"
+          }
+        ]
+      }
+    },
+    "team": {
+      "file": "sections/team.tsx",
+      "export": "Team",
+      "purpose": "The people behind it",
+      "words": [
+        "people",
+        "staff",
+        "members",
+        "equipe",
+        "pessoas"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "role": {
+              "type": "text",
+              "required": true
+            },
+            "text": {
+              "type": "text"
+            },
+            "image": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            },
+            "href": {
+              "type": "link"
+            },
+            "linkText": {
+              "type": "text"
+            }
+          },
+          "min": 1,
+          "max": 40,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "team",
+        "title": "Who we are",
+        "items": [
+          {
+            "name": "Ana Lima",
+            "role": "Carpenter"
+          },
+          {
+            "name": "Rui Dias",
+            "role": "Designer"
+          }
+        ]
+      }
+    },
+    "pricing": {
+      "file": "sections/pricing.tsx",
+      "export": "Pricing",
+      "purpose": "Plans side by side",
+      "words": [
+        "plans",
+        "price",
+        "subscription",
+        "preços",
+        "planos"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "price": {
+              "type": "text",
+              "note": "As people read it: $20",
+              "required": true
+            },
+            "period": {
+              "type": "text",
+              "note": "After the price: per month"
+            },
+            "text": {
+              "type": "text"
+            },
+            "includes": {
+              "type": "list",
+              "of": "text",
+              "min": 1,
+              "max": 12,
+              "required": true
+            },
+            "action": {
+              "type": "text",
+              "required": true
+            },
+            "href": {
+              "type": "link",
+              "required": true
+            },
+            "highlight": {
+              "type": "text",
+              "note": "Marks the one you recommend, with this text"
+            }
+          },
+          "min": 1,
+          "max": 4,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "pricing",
+        "title": "Prices",
+        "items": [
+          {
+            "name": "Basic",
+            "price": "$20",
+            "period": "per month",
+            "includes": [
+              "One user"
+            ],
+            "action": "Choose",
+            "href": "#"
+          },
+          {
+            "name": "Team",
+            "price": "$60",
+            "period": "per month",
+            "includes": [
+              "Ten users",
+              "Support"
+            ],
+            "action": "Choose",
+            "href": "#",
+            "highlight": "Most chosen"
+          }
+        ]
+      }
+    },
+    "comparison": {
+      "file": "sections/comparison.tsx",
+      "export": "Comparison",
+      "purpose": "Options against each other",
+      "words": [
+        "versus",
+        "compare",
+        "table",
+        "comparação",
+        "comparar"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "columns": {
+          "type": "list",
+          "of": "text",
+          "min": 2,
+          "max": 5,
+          "required": true
+        },
+        "rows": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "values": {
+              "type": "list",
+              "of": "cell",
+              "min": 2,
+              "max": 5,
+              "note": "One for each column: a text, or true and false",
+              "required": true
+            }
+          },
+          "min": 1,
+          "max": 30,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "comparison",
+        "title": "Which one",
+        "columns": [
+          "Basic",
+          "Team"
+        ],
+        "rows": [
+          {
+            "name": "Users",
+            "values": [
+              "1",
+              "10"
+            ]
+          },
+          {
+            "name": "Support",
+            "values": [
+              false,
+              true
+            ]
+          }
+        ]
+      }
+    },
+    "faq": {
+      "file": "sections/faq.tsx",
+      "export": "Faq",
+      "purpose": "Questions people ask before they decide",
+      "words": [
+        "questions",
+        "answers",
+        "help",
+        "perguntas",
+        "dúvidas"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "question": {
+              "type": "text",
+              "required": true
+            },
+            "answer": {
+              "type": "text",
+              "long": true,
+              "required": true
+            }
+          },
+          "min": 1,
+          "max": 30,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "faq",
+        "title": "Questions",
+        "items": [
+          {
+            "question": "Do you deliver?",
+            "answer": "Yes, in two weeks."
+          }
+        ]
+      }
+    },
+    "call-to-action": {
+      "file": "sections/call-to-action.tsx",
+      "export": "CallToAction",
+      "purpose": "One last invitation, near the end of the page",
+      "words": [
+        "cta",
+        "invite",
+        "convert",
+        "chamada",
+        "convite"
+      ],
+      "props": {
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "description": {
+          "type": "text"
+        },
+        "actions": {
+          "type": "parts",
+          "max": 2,
+          "required": true
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "primary"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        }
+      },
+      "example": {
+        "use": "call-to-action",
+        "title": "Shall we talk about your house?",
+        "actions": [
+          {
+            "use": "button",
+            "text": "Talk to us",
+            "href": "#contact",
+            "tone": "primary"
+          }
+        ]
+      }
+    },
+    "contact": {
+      "file": "sections/contact.tsx",
+      "export": "Contact",
+      "purpose": "Every way to reach you",
+      "words": [
+        "email",
+        "phone",
+        "address",
+        "whatsapp",
+        "map",
+        "contato",
+        "telefone",
+        "endereço"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "email": {
+          "type": "text",
+          "pattern": "^[^\\s@<>?&]+@[^\\s@<>?&]+\\.[^\\s@<>?&]+$",
+          "note": "name@example.com"
+        },
+        "phone": {
+          "type": "text"
+        },
+        "whatsapp": {
+          "type": "text",
+          "pattern": "^[1-9][0-9]{7,14}$",
+          "note": "With the country, only digits"
+        },
+        "address": {
+          "type": "text",
+          "long": true
+        },
+        "hours": {
+          "type": "text"
+        },
+        "children": {
+          "type": "parts",
+          "note": "Beside the details, usually a send-form"
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "contact",
+        "id": "contact",
+        "title": "Talk to us",
+        "email": "hello@example.com",
+        "hours": "Monday to Friday, 9 to 18"
+      }
+    },
+    "gallery": {
+      "file": "sections/gallery.tsx",
+      "export": "Gallery",
+      "purpose": "Pictures of places, work or products",
+      "words": [
+        "portfolio",
+        "photos",
+        "images",
+        "work",
+        "fotos",
+        "portfólio"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "alt": {
+              "type": "text",
+              "note": "What it shows",
+              "required": true
+            },
+            "src": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            },
+            "caption": {
+              "type": "text"
+            }
+          },
+          "min": 1,
+          "max": 60,
+          "required": true
+        },
+        "columns": {
+          "type": "choice",
+          "options": [
+            2,
+            3,
+            4
+          ],
+          "default": 3
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "gallery",
+        "title": "Our work",
+        "items": [
+          {
+            "alt": "An oak table"
+          },
+          {
+            "alt": "A bookcase"
+          },
+          {
+            "alt": "A bed"
+          }
+        ]
+      }
+    },
+    "articles": {
+      "file": "sections/articles.tsx",
+      "export": "Articles",
+      "purpose": "Links to texts",
+      "words": [
+        "blog",
+        "news",
+        "posts",
+        "notícias",
+        "artigos"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "title": {
+              "type": "text",
+              "required": true
+            },
+            "href": {
+              "type": "link",
+              "required": true
+            },
+            "text": {
+              "type": "text"
+            },
+            "date": {
+              "type": "date"
+            },
+            "image": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            }
+          },
+          "min": 1,
+          "max": 24,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        }
+      },
+      "example": {
+        "use": "articles",
+        "title": "News",
+        "items": [
+          {
+            "title": "How to choose the wood",
+            "href": "#",
+            "date": "2026-10-02"
+          }
+        ]
+      }
+    },
+    "products": {
+      "file": "sections/products.tsx",
+      "export": "Products",
+      "purpose": "Things for sale, with prices",
+      "words": [
+        "shop",
+        "store",
+        "catalog",
+        "ecommerce",
+        "loja",
+        "produtos",
+        "vitrine"
+      ],
+      "props": {
+        "eyebrow": {
+          "type": "text",
+          "note": "Small text above the title"
+        },
+        "title": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "align": {
+          "type": "choice",
+          "options": [
+            "start",
+            "center"
+          ],
+          "default": "start"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "name": {
+              "type": "text",
+              "required": true
+            },
+            "price": {
+              "type": "number",
+              "min": 0,
+              "required": true
+            },
+            "before": {
+              "type": "number",
+              "min": 0,
+              "note": "The price before a discount"
+            },
+            "href": {
+              "type": "link",
+              "note": "Page of the product, or its checkout",
+              "required": true
+            },
+            "image": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            },
+            "badge": {
+              "type": "text"
+            },
+            "text": {
+              "type": "text",
+              "note": "One line: the material, the size"
+            }
+          },
+          "min": 1,
+          "max": 48,
+          "required": true
+        },
+        "backdrop": {
+          "type": "choice",
+          "options": [
+            "none",
+            "glow",
+            "grid",
+            "dots",
+            "rays"
+          ],
+          "default": "none",
+          "note": "A quiet drawing behind everything. One or two on a page"
+        },
+        "look": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "cards"
+          ],
+          "default": "plain"
+        },
+        "columns": {
+          "type": "choice",
+          "options": [
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "example": {
+        "use": "products",
+        "id": "products",
+        "title": "Furniture",
+        "items": [
+          {
+            "name": "Oak chair",
+            "price": 240,
+            "href": "#"
+          },
+          {
+            "name": "Oak table",
+            "price": 980,
+            "before": 1100,
+            "href": "#",
+            "badge": "Offer"
+          }
+        ]
+      }
+    },
+    "banner": {
+      "file": "sections/banner.tsx",
+      "export": "Banner",
+      "purpose": "One line of news at the top of the page",
+      "words": [
+        "announcement",
+        "notice",
+        "promo",
+        "aviso",
+        "faixa"
+      ],
+      "props": {
+        "text": {
+          "type": "text",
+          "required": true
+        },
+        "action": {
+          "type": "parts",
+          "max": 1
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "primary"
+        }
+      },
+      "example": {
+        "use": "banner",
+        "text": "We are open on Saturdays."
+      }
+    },
+    "product-detail": {
+      "file": "sections/product-detail.tsx",
+      "export": "ProductDetail",
+      "purpose": "One product: pictures, price, facts and how to buy",
+      "words": [
+        "pdp",
+        "product page",
+        "produto",
+        "detalhe"
+      ],
+      "props": {
+        "name": {
+          "type": "text",
+          "required": true
+        },
+        "price": {
+          "type": "number",
+          "min": 0,
+          "required": true
+        },
+        "before": {
+          "type": "number",
+          "min": 0,
+          "note": "The price before a discount"
+        },
+        "badge": {
+          "type": "text"
+        },
+        "description": {
+          "type": "text"
+        },
+        "images": {
+          "type": "list",
+          "of": {
+            "alt": {
+              "type": "text",
+              "required": true
+            },
+            "src": {
+              "type": "image",
+              "note": "Address of a picture, such as /team.jpg in the public folder"
+            }
+          },
+          "min": 1,
+          "max": 8
+        },
+        "points": {
+          "type": "list",
+          "of": "text",
+          "min": 1,
+          "max": 10,
+          "note": "Facts that help to decide"
+        },
+        "tone": {
+          "type": "choice",
+          "options": [
+            "plain",
+            "subtle",
+            "card",
+            "inverse",
+            "primary"
+          ],
+          "default": "plain",
+          "note": "Everything inside takes the colors of the surface"
+        },
+        "space": {
+          "type": "choice",
+          "options": [
+            "none",
+            "small",
+            "normal",
+            "large"
+          ],
+          "default": "normal"
+        },
+        "id": {
+          "type": "anchor",
+          "note": "Lets a link point here with #id"
+        },
+        "children": {
+          "type": "parts",
+          "note": "Usually an add-to-cart"
+        }
+      },
+      "example": {
+        "use": "product-detail",
+        "name": "Oak chair",
+        "price": 240,
+        "description": "A chair for every day, with a woven seat.",
+        "points": [
+          "Solid oak",
+          "80 cm high"
+        ]
+      }
+    }
+  },
+  "blocks": {
+    "page-header": {
+      "file": "blocks/page-header.tsx",
+      "export": "PageHeader",
+      "purpose": "Title, description and main actions of a screen",
+      "words": [
+        "heading",
+        "title"
+      ],
+      "props": {
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "description": {
+          "type": "text"
+        },
+        "actions": {
+          "type": "parts"
+        }
+      },
+      "example": {
+        "use": "page-header",
+        "title": "Overview"
+      }
+    },
+    "filter-bar": {
+      "file": "blocks/filter-bar.tsx",
+      "export": "FilterBar",
+      "purpose": "Period and choices that filter the whole screen",
+      "words": [
+        "search",
+        "narrow"
+      ],
+      "reads": true
+    },
+    "metric-row": {
+      "file": "blocks/metric-row.tsx",
+      "export": "MetricRow",
+      "purpose": "Main numbers side by side",
+      "words": [
+        "kpi",
+        "stats",
+        "numbers"
+      ],
+      "reads": true
+    },
+    "chart-card": {
+      "file": "blocks/chart-card.tsx",
+      "export": "ChartCard",
+      "purpose": "Chart with title, loading and empty states",
+      "words": [
+        "graph"
+      ],
+      "reads": true
+    },
+    "data-list": {
+      "file": "blocks/data-list.tsx",
+      "export": "DataList",
+      "purpose": "Table with title, loading, error and empty states",
+      "words": [
+        "table",
+        "grid",
+        "records"
+      ],
+      "reads": true
+    },
+    "confirm-action": {
+      "file": "blocks/confirm-action.tsx",
+      "export": "ConfirmAction",
+      "purpose": "Confirm an action that cannot be undone",
+      "words": [
+        "delete",
+        "confirm",
+        "modal"
+      ]
+    },
+    "record-form": {
+      "file": "blocks/record-form.tsx",
+      "export": "RecordForm",
+      "purpose": "Create, change and delete one record",
+      "words": [
+        "crud",
+        "edit",
+        "create",
+        "update",
+        "delete"
+      ]
+    },
+    "settings-group": {
+      "file": "blocks/settings-group.tsx",
+      "export": "SettingsGroup",
+      "purpose": "Related options that are saved together",
+      "words": [
+        "preferences",
+        "options"
+      ]
+    },
+    "sign-in": {
+      "file": "blocks/sign-in.tsx",
+      "export": "SignIn",
+      "purpose": "Email and password form",
+      "words": [
+        "login",
+        "password",
+        "auth"
+      ]
+    },
+    "sync-notice": {
+      "file": "blocks/sync-notice.tsx",
+      "export": "SyncNotice",
+      "purpose": "Says which changes the server refused, and offers to try again",
+      "words": [
+        "optimistic",
+        "saving",
+        "offline",
+        "error",
+        "rollback"
+      ]
+    },
+    "unsaved": {
+      "file": "blocks/unsaved.tsx",
+      "export": "useUnsaved",
+      "purpose": "Ask before throwing away what was typed",
+      "words": [
+        "dirty",
+        "leave",
+        "warn"
+      ]
+    },
+    "import-data": {
+      "file": "blocks/import-data.tsx",
+      "export": "ImportData",
+      "purpose": "Bring records from a CSV file: match columns, check, save",
+      "words": [
+        "upload",
+        "csv",
+        "spreadsheet",
+        "excel"
+      ]
+    },
+    "step-form": {
+      "file": "blocks/step-form.tsx",
+      "export": "StepForm",
+      "purpose": "Create one record in steps, with a review at the end",
+      "avoid": "Few fields: use record-form",
+      "words": [
+        "wizard",
+        "onboarding",
+        "register"
+      ]
+    },
+    "approval": {
+      "file": "blocks/approval.tsx",
+      "export": "Approval",
+      "purpose": "Approve or refuse what an assistant wants to do",
+      "avoid": "Actions of the person: use confirm-action",
+      "words": [
+        "human",
+        "loop",
+        "permission",
+        "approve"
+      ]
+    },
+    "bulk-actions": {
+      "file": "blocks/bulk-actions.tsx",
+      "export": "BulkActions",
+      "purpose": "Change or delete the selected records of a table",
+      "words": [
+        "multiple",
+        "selection",
+        "batch",
+        "mass"
+      ]
+    },
+    "conversation": {
+      "file": "blocks/conversation.tsx",
+      "export": "Conversation",
+      "purpose": "Talk to an assistant, with its tools and approvals",
+      "words": [
+        "chat",
+        "ai",
+        "assistant",
+        "agent",
+        "chatbot"
+      ]
+    },
+    "tool-result": {
+      "file": "blocks/tool-result.tsx",
+      "export": "ToolResult",
+      "purpose": "A tool result with room to read, as a table when it is a list",
+      "words": [
+        "artifact",
+        "canvas",
+        "output"
+      ]
+    },
+    "command-menu": {
+      "file": "blocks/command-menu.tsx",
+      "export": "CommandMenu",
+      "purpose": "Go to any screen by name, with Ctrl + K",
+      "words": [
+        "palette",
+        "search",
+        "shortcut"
+      ]
+    },
+    "send-form": {
+      "file": "blocks/send-form.tsx",
+      "export": "SendForm",
+      "purpose": "A form that sends the answers to your server",
+      "words": [
+        "contact form",
+        "lead",
+        "newsletter",
+        "signup",
+        "quote request",
+        "formulário",
+        "orçamento"
+      ],
+      "props": {
+        "fields": {
+          "type": "fields",
+          "required": true
+        },
+        "endpoint": {
+          "type": "endpoint",
+          "note": "Address of your server that receives JSON by POST, without a key",
+          "required": true
+        },
+        "submitLabel": {
+          "type": "text"
+        },
+        "doneLabel": {
+          "type": "text"
+        }
+      },
+      "example": {
+        "use": "send-form",
+        "endpoint": "/api/contact",
+        "fields": {
+          "name": {
+            "type": "text",
+            "label": "Name",
+            "required": true
+          },
+          "email": {
+            "type": "text",
+            "input": "email",
+            "label": "Email",
+            "required": true
+          },
+          "message": {
+            "type": "text",
+            "input": "long",
+            "label": "Message",
+            "required": true
+          }
+        }
+      }
+    },
+    "ask-form": {
+      "file": "blocks/ask-form.tsx",
+      "export": "AskForm",
+      "purpose": "A form that sends a text or some values to your server and shows the text it answers, such as a summary made by an AI",
+      "avoid": "The person asks more than once about the same thing: use the assistant structure",
+      "words": [
+        "summary",
+        "summarize",
+        "result",
+        "answer",
+        "ai tool",
+        "generate",
+        "resumo",
+        "resumir",
+        "resposta",
+        "resultado"
+      ],
+      "props": {
+        "fields": {
+          "type": "fields",
+          "required": true
+        },
+        "endpoint": {
+          "type": "endpoint",
+          "note": "Address of your server that receives JSON by POST and answers with JSON, without a key",
+          "required": true
+        },
+        "answer": {
+          "type": "text",
+          "note": "The field of the JSON answer that has the text to show, like summary",
+          "required": true
+        },
+        "note": {
+          "type": "text",
+          "note": "What people must know before they trust the answer. It goes along when they copy it"
+        },
+        "submitLabel": {
+          "type": "text"
+        }
+      },
+      "example": {
+        "use": "ask-form",
+        "endpoint": "/api/summary",
+        "answer": "summary",
+        "note": "Made by an AI. Check the dates in the original text",
+        "fields": {
+          "text": {
+            "type": "text",
+            "input": "long",
+            "label": "Text",
+            "required": true
+          }
+        }
+      }
+    },
+    "add-to-cart": {
+      "file": "blocks/add-to-cart.tsx",
+      "export": "AddToCart",
+      "purpose": "Put a product in the cart",
+      "words": [
+        "buy",
+        "shop",
+        "ecommerce",
+        "comprar",
+        "carrinho"
+      ],
+      "props": {
+        "product": {
+          "type": "file",
+          "required": true,
+          "note": "What your server knows it by"
+        },
+        "name": {
+          "type": "text",
+          "required": true
+        },
+        "price": {
+          "type": "number",
+          "min": 0,
+          "required": true,
+          "note": "Only to show. The server uses its own"
+        },
+        "image": {
+          "type": "image",
+          "note": "Address of a picture, such as /team.jpg in the public folder"
+        },
+        "href": {
+          "type": "link",
+          "note": "Page of the product"
+        },
+        "label": {
+          "type": "text"
+        },
+        "cartHref": {
+          "type": "link",
+          "note": "Page of the cart"
+        },
+        "soldOut": {
+          "type": "boolean"
+        }
+      },
+      "example": {
+        "use": "add-to-cart",
+        "product": "oak-chair",
+        "name": "Oak chair",
+        "price": 240
+      }
+    },
+    "cart-view": {
+      "file": "blocks/cart-view.tsx",
+      "export": "CartView",
+      "purpose": "What the person chose, the total and the way to pay",
+      "words": [
+        "basket",
+        "checkout",
+        "bag",
+        "carrinho",
+        "sacola"
+      ],
+      "props": {
+        "endpoint": {
+          "type": "endpoint",
+          "note": "Address of your server that starts the payment. It gets ids and amounts, and answers with the url of the payment page"
+        },
+        "shopHref": {
+          "type": "link",
+          "required": true,
+          "note": "Where to choose more"
+        },
+        "note": {
+          "type": "text",
+          "note": "Delivery, taxes, how long it takes"
+        }
+      },
+      "example": {
+        "use": "cart-view",
+        "shopHref": "#"
+      }
+    },
+    "cart-button": {
+      "file": "blocks/cart-button.tsx",
+      "export": "CartButton",
+      "purpose": "The way to the cart, with how many things are in it",
+      "words": [
+        "basket",
+        "bag",
+        "carrinho"
+      ]
+    },
+    "permissions": {
+      "file": "blocks/permissions.tsx",
+      "export": "Permissions",
+      "purpose": "Show who can do what",
+      "words": [
+        "roles",
+        "access",
+        "matrix",
+        "papéis",
+        "permissões"
+      ],
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "roles": {
+          "type": "list",
+          "of": "text",
+          "min": 1,
+          "max": 6,
+          "required": true
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "action": {
+              "type": "text",
+              "required": true
+            },
+            "roles": {
+              "type": "list",
+              "of": "text",
+              "min": 0,
+              "max": 6,
+              "required": true
+            }
+          },
+          "min": 1,
+          "max": 40,
+          "required": true
+        }
+      },
+      "example": {
+        "use": "permissions",
+        "label": "Who can do what",
+        "roles": [
+          "Owner",
+          "Seller"
+        ],
+        "items": [
+          {
+            "action": "See orders",
+            "roles": [
+              "Owner",
+              "Seller"
+            ]
+          },
+          {
+            "action": "Change prices",
+            "roles": [
+              "Owner"
+            ]
+          }
+        ]
+      }
+    },
+    "sign-up": {
+      "file": "blocks/sign-up.tsx",
+      "export": "SignUp",
+      "purpose": "Make an account with name, email and password",
+      "words": [
+        "register",
+        "create account",
+        "cadastro",
+        "criar conta"
+      ]
+    },
+    "recover": {
+      "file": "blocks/recover.tsx",
+      "export": "Recover",
+      "purpose": "Ask for a link to choose another password",
+      "words": [
+        "forgot password",
+        "reset",
+        "esqueci a senha"
+      ]
+    }
+  },
+  "structures": {
+    "app-shell": {
+      "file": "structures/app-shell.tsx",
+      "export": "AppShell",
+      "purpose": "Frame of the inner screens, with the navigation",
+      "features": {
+        "command": {
+          "file": "blocks/command-menu.tsx",
+          "export": "CommandMenu",
+          "purpose": "Find a screen with Ctrl + K"
+        },
+        "toast": {
+          "file": "ui/toast/toast.tsx",
+          "export": "Toaster",
+          "purpose": "Short notices, with undo after deleting or changing records"
+        },
+        "resize": {
+          "file": "ui/split-panel/split-panel.tsx",
+          "export": "SplitPanel",
+          "purpose": "Choose the width of an open record or result"
+        },
+        "motion": {
+          "file": "ui/presence/presence.tsx",
+          "export": "Presence",
+          "purpose": "Short animations between screens and panels"
+        },
+        "theme": {
+          "file": "ui/theme-toggle/theme-toggle.tsx",
+          "export": "ThemeToggle",
+          "purpose": "Lets each person choose light or dark"
+        }
+      },
+      "words": [
+        "layout",
+        "sidebar",
+        "navigation",
+        "menu",
+        "frame"
+      ]
+    },
+    "dashboard": {
+      "file": "structures/dashboard.tsx",
+      "export": "Dashboard",
+      "purpose": "Follow results: filters, numbers, charts and records",
+      "zones": {
+        "filters": {
+          "accepts": [
+            "filter-bar"
+          ],
+          "max": 1
+        },
+        "metrics": {
+          "accepts": [
+            "metric-row"
+          ],
+          "max": 1
+        },
+        "charts": {
+          "accepts": [
+            "chart-card"
+          ],
+          "max": 6
+        },
+        "table": {
+          "accepts": [
+            "data-list"
+          ],
+          "max": 1
+        }
+      },
+      "data": true,
+      "words": [
+        "report",
+        "analytics",
+        "kpi",
+        "overview",
+        "sales",
+        "metrics"
+      ]
+    },
+    "list-detail": {
+      "file": "structures/list-detail.tsx",
+      "export": "ListDetail",
+      "purpose": "Find records and create, change or delete them",
+      "data": true,
+      "zones": {
+        "filters": {
+          "accepts": [
+            "filter-bar"
+          ],
+          "max": 1
+        },
+        "list": {
+          "accepts": [
+            "data-list"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "detail": {
+          "accepts": [
+            "record-form"
+          ],
+          "min": 1,
+          "max": 1
+        }
+      },
+      "words": [
+        "crud",
+        "admin",
+        "customers",
+        "master",
+        "manage"
+      ]
+    },
+    "settings": {
+      "file": "structures/settings.tsx",
+      "export": "Settings",
+      "purpose": "Options in groups that save on their own",
+      "zones": {
+        "groups": {
+          "accepts": [
+            "settings-group"
+          ],
+          "min": 1,
+          "max": 8
+        }
+      },
+      "words": [
+        "preferences",
+        "configuration"
+      ]
+    },
+    "auth": {
+      "file": "structures/auth.tsx",
+      "export": "Auth",
+      "purpose": "Sign-in page, outside the app frame",
+      "zones": {
+        "form": {
+          "accepts": [
+            "sign-in",
+            "sign-up",
+            "recover"
+          ],
+          "min": 1,
+          "max": 1
+        }
+      },
+      "words": [
+        "login",
+        "signin",
+        "password"
+      ]
+    },
+    "wizard": {
+      "file": "structures/wizard.tsx",
+      "export": "Wizard",
+      "purpose": "A longer task with an order, such as an import",
+      "data": true,
+      "zones": {
+        "task": {
+          "accepts": [
+            "import-data",
+            "step-form"
+          ],
+          "min": 1,
+          "max": 1
+        }
+      },
+      "words": [
+        "steps",
+        "onboarding",
+        "import",
+        "csv"
+      ]
+    },
+    "assistant": {
+      "file": "structures/assistant.tsx",
+      "export": "AssistantFrame",
+      "purpose": "Work with an AI assistant, with the result beside the conversation",
+      "zones": {
+        "conversation": {
+          "accepts": [
+            "conversation"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "result": {
+          "accepts": [
+            "tool-result"
+          ],
+          "max": 1
+        }
+      },
+      "words": [
+        "chat",
+        "ai",
+        "agent",
+        "chatbot",
+        "copilot"
+      ]
+    },
+    "page": {
+      "file": "structures/page.tsx",
+      "export": "Page",
+      "purpose": "A blank screen where any part goes anywhere",
+      "zones": {
+        "content": {
+          "accepts": [
+            "*"
+          ],
+          "min": 1,
+          "max": 120
+        }
+      },
+      "words": [
+        "free",
+        "custom",
+        "blank",
+        "landing",
+        "site",
+        "home",
+        "livre",
+        "página"
+      ]
+    },
+    "site-shell": {
+      "file": "structures/site-shell.tsx",
+      "export": "SiteShell",
+      "purpose": "Frame of a public site: menu at the top, links at the end",
+      "words": [
+        "website",
+        "header",
+        "footer",
+        "navbar",
+        "navigation",
+        "menu",
+        "rodapé",
+        "site"
+      ]
+    }
+  }
+}

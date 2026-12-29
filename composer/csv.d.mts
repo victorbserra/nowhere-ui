@@ -1,0 +1,1 @@
+export function readCsv(input: string | Uint8Array, filename: string, options?: { dates?: "dmy" | "mdy" }): { id: string; file: string; source: { file: string; fields: Record<string, any> }; text: string; rows: number; currency?: string; notes: string[] };
