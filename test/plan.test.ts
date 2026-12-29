@@ -19,6 +19,13 @@ describe("a project from choices", () => {
     }
   });
 
+  test.each(LANGUAGES.filter((one) => one !== "en"))("the data has no English name in %s", (language) => {
+    for (const type of Object.keys(TYPES)) {
+      const modules = Object.keys(MODULES).filter((id) => TYPES[type].kind === "site" || MODULES[id].only !== "site");
+      for (const chosen of [undefined, modules]) expect(JSON.stringify(plan({ type, name: "Acme", language, modules: chosen }, catalog).spec)).not.toMatch(/customers|orders|people/i);
+    }
+  });
+
   test.each(LANGUAGES)("everything the person reads is in %s", (language) => {
     const at = LANGUAGES.indexOf(language);
     const others = [...Object.values(SAMPLES), ...Object.values(SAY)].flatMap((texts) => texts.filter((text, index) => index !== at && !texts.slice(at, at + 1).includes(text)));
@@ -32,7 +39,7 @@ describe("a project from choices", () => {
   test("the same choices give the same files, and no invented record", () => {
     const make = () => { const { spec } = plan({ type: "shop", name: "Loja", language: "pt" }, catalog); return compose(spec, catalog, { samples: false }).files; };
     expect(make()).toEqual(make());
-    expect(make()["public/data/orders.csv"].trim().split("\n")).toHaveLength(1);
+    expect(make()["public/data/pedidos.csv"].trim().split("\n")).toHaveLength(1);
   });
 
   test("says what it decided alone", () => {

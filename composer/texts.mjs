@@ -97,6 +97,7 @@ export const SAY = {
   remove: ["Delete records", "Excluir registros", "Eliminare schede", "Eliminar registros"],
   invite: ["Invite and remove people", "Convidar e remover pessoas", "Invitare e rimuovere persone", "Invitar y quitar personas"],
   customers: ["Customers", "Clientes", "Clienti", "Clientes"],
+  people: ["People", "Pessoas", "Persone", "Personas"],
   notes: ["Notes", "Observações", "Note", "Notas"],
   lead: ["Lead", "Interessado", "Interessato", "Interesado"],
   paused: ["Paused", "Pausado", "In pausa", "En pausa"],

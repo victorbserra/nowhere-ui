@@ -1,7 +1,7 @@
 import { addScreen } from "./edit.mjs";
 import { each, hrefOf, isPublic, pathsOf } from "./page.mjs";
 import { SAMPLES, textOf } from "./texts.mjs";
-import { suggest } from "./validate.mjs";
+import { slug, suggest } from "./validate.mjs";
 
 /**
  * A module is something a project does, such as selling or signing in. It only writes ordinary screens and data in the spec:
@@ -52,7 +52,8 @@ function writer(spec, catalog, options) {
     if (!spec.features) spec.features = ["command", "toast"];
     return found ?? area("office", { title: say("office"), frame: "app", menu: false });
   };
-  const data = (wanted, fields) => { const id = free(spec.data ??= {}, wanted); spec.data[id] = { file: `${id}.csv`, fields }; return id; };
+  /** The name of the data shows up in titles, so it is in the language of the project. */
+  const data = (key, fields) => { const id = free(spec.data ??= {}, slug(say(key))); spec.data[id] = { file: `${id}.csv`, fields }; return id; };
   /** The data a screen reads: what was asked for, or the only one there is. */
   const source = (otherwise) => {
     const all = Object.keys(spec.data ?? {});

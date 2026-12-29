@@ -110,10 +110,10 @@ export function plan({ type, name, language = "en", currency, modules, theme, da
   const show = (sources) => { for (const source of sources) for (const id of lists) if (!Object.values(spec.screens).some((screen) => screen.data === source && screen.structure === { records: "list-detail", import: "wizard", dashboard: "dashboard" }[id])) add(id, { data: source }); };
   each(FIRST);
   if (own.length) show(own);
-  else if (lists.length && chosen.has("orders") && !chosen.has("records")) { add("orders"); show(["orders"]); }
+  else if (lists.length && chosen.has("orders") && !chosen.has("records")) { add("orders"); show(Object.keys(spec.data)); }
   else if (lists.length) {
     add(lists[0]);
-    show(["customers"]);
+    show(Object.keys(spec.data));
     assume("customers", "The records are customers", "You did not say what you keep. Change the columns to yours");
   }
   each(LAST);
