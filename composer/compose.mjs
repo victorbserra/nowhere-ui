@@ -1,9 +1,10 @@
 import { attr, chartCard, dataList, failed, fieldLines, fieldTypes, filterBar, formFields, html, importer, Imports, INVALID, js, metricRow, pageHeader, pascal, source, storeOf } from "./code.mjs";
+import { contrast, fromOklch, readable, surfaces, toOklch } from "./color.mjs";
 import { advice, hrefOf, pageScreen, pathsOf, rootOf, review, starterOf, withParts } from "./page.mjs";
 import { publicFiles, siteApp, siteFiles } from "./site.mjs";
 import { slug, validate } from "./validate.mjs";
 
-export { validate };
+export { contrast, toOklch, validate };
 export const VERSION = "0.1.0";
 
 export class SpecError extends Error {
@@ -22,32 +23,7 @@ export function createCatalog({ items, packages, files, locales, samples = {} })
   return { items: flat, packages, files, locales, samples, icons };
 }
 
-// --- Color -----------------------------------------------------------------
-
-const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const luminance = (hex) => channels(hex).map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
-export function contrast(a, b) {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-}
-/** OKLCH: lightness and hue as the eye sees them, so a lighter color keeps its strength. */
-const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const curved = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
-export function toOklch(hex) {
-  const [r, g, b] = channels(hex).map((c) => linear(c / 255));
-  const [l, m, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt);
-  const [a, bb] = [1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
-  return { l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, c: Math.hypot(a, bb), h: ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360 };
-}
-function fromOklch({ l, c, h }) {
-  const [a, b] = [c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
-  const [x, y, z] = [l + 0.3963377774 * a + 0.2158037573 * b, l - 0.1055613458 * a - 0.0638541728 * b, l - 0.0894841775 * a - 1.291485548 * b].map((v) => v ** 3);
-  const rgb = [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z];
-  // Screens cannot show every strong color. Weaker, but with the same hue.
-  if (c > 0.001 && rgb.some((v) => v < -0.001 || v > 1.001)) return fromOklch({ l, c: c * 0.95, h });
-  return `#${rgb.map((v) => Math.round(curved(Math.min(1, Math.max(0, v))) * 255).toString(16).padStart(2, "0")).join("")}`;
-}
-const readable = (hex) => (contrast(hex, "#ffffff") >= contrast(hex, "#000000") ? "#ffffff" : "#000000");
+// --- Theme -----------------------------------------------------------------
 
 /** Pairs that work together, from open fonts kept in the project. No request goes to another company. */
 const SANS = "ui-sans-serif, system-ui, sans-serif";
@@ -60,12 +36,20 @@ const fonts = {
   friendly: { title: `"Manrope Variable", ${SANS}`, body: `"Manrope Variable", ${SANS}`, packages: ["manrope"] },
 };
 
-function brand({ primary = "#1F6C9F", radius = 8, font = "system" } = {}) {
+/** The six colors of the page, when the person chose them. Without them, theme.css makes neutrals out of the main color. */
+const VARIABLES = { background: "background", foreground: "foreground", card: "card", subtle: "subtle", muted: "muted-foreground", border: "border", input: "input" };
+const own = (colors) => Object.entries(surfaces(colors)).map(([name, value]) => `  --${VARIABLES[name]}: ${value};\n`).join("");
+
+function brand({ primary = "#1F6C9F", radius = 8, font = "system", colors = {} } = {}) {
   const { l, c, h } = toOklch(primary);
   let dark = primary;
+  const under = colors.dark ? surfaces(colors.dark).card : "#1b1b1b";
   // Same hue, only as light as it needs to be on the dark surface.
-  for (let step = 1; contrast(dark, "#1b1b1b") < 5; step++) dark = fromOklch({ l: Math.min(1, l + step * 0.02), c, h });
-  return `:root {\n  --brand: ${primary};\n  --brand-foreground: ${readable(primary)};\n  --brand-dark: ${dark};\n  --brand-dark-foreground: ${readable(dark)};\n  --hue: ${h.toFixed(1)};\n  --tint: ${Math.min(1, c / 0.08).toFixed(2)};\n  --radius: ${radius}px;\n  --font-title: ${fonts[font].title};\n  --font-body: ${fonts[font].body};\n}\n`;
+  for (let step = 1; contrast(dark, under) < 5 && step < 50; step++) dark = fromOklch({ l: Math.min(1, l + step * 0.02), c, h });
+  const base = `:root {\n  --brand: ${primary};\n  --brand-foreground: ${readable(primary)};\n  --brand-dark: ${dark};\n  --brand-dark-foreground: ${readable(dark)};\n  --hue: ${h.toFixed(1)};\n  --tint: ${Math.min(1, c / 0.08).toFixed(2)};\n  --radius: ${radius}px;\n  --font-title: ${fonts[font].title};\n  --font-body: ${fonts[font].body};\n}\n`;
+  const night = colors.dark && own(colors.dark);
+  return base + (colors.light ? `\n/* Colors of the page. */\n:root {\n${own(colors.light)}}\n` : "")
+    + (night ? `\n/* The same in the dark. CSS cannot share a block between a media query and a selector. */\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n${night.replace(/^/gm, "  ").trimEnd()}\n  }\n}\n:root[data-theme="dark"] {\n${night}}\n` : "");
 }
 
 // --- Screens ---------------------------------------------------------------
@@ -348,6 +332,8 @@ const iconOf = (screen, imports) => { const name = `${pascal(screen.icon ?? ICON
 const split = (screens) => { const outside = screens.filter(([, { structure }]) => structure === "auth"); return { outside, inside: screens.filter((screen) => !outside.includes(screen)) }; };
 const lists = (inside, outside, entry, imports) => [...(inside.length ? [`const SCREENS = [\n${inside.map((one) => entry(one).replace(/, href:/, `, icon: ${iconOf(one[1], imports)}, href:`)).join("\n")}\n];`] : []), ...(outside.length ? [`/** Shown without the frame and the navigation. */\nconst OUTSIDE = [\n${outside.map(entry).join("\n")}\n];`] : [])].join("\n");
 
+const appMenu = ({ layout }) => (layout?.app && layout.app !== "side" ? ` menu="${layout.app}"` : "");
+
 /** The frame of an area of a site that works as an app. */
 function areaFrame(id, spec, catalog) {
   const { inside, outside } = split(Object.entries(spec.screens).filter(([, screen]) => screen.area === id));
@@ -362,7 +348,7 @@ ${all}
 export function ${pascal(id)}Area({ current, children }: { current: string; children: ReactNode }) {
   return (
     <>
-      <AppShell ${attr("name", spec.areas[id].title)} home="/" items={SCREENS} current={SCREENS.find(({ href }) => href === current)?.id ?? ""}${actions}>
+      <AppShell ${attr("name", spec.areas[id].title)} home="/" items={SCREENS} current={SCREENS.find(({ href }) => href === current)?.id ?? ""}${appMenu(spec)}${actions}>
         {children}
       </AppShell>${after}
     </>
@@ -416,7 +402,7 @@ ${outside.length ? `  const outside = OUTSIDE.find(({ href }) => href === hash)$
 ` : ""}${inside.length ? `  const current = SCREENS.find(({ href }) => href === hash) ?? SCREENS[0];
   return (
     <LocaleProvider {...settings}>
-      <AppShell ${attr("name", spec.name)} items={SCREENS} current={current.id}${actions}>
+      <AppShell ${attr("name", spec.name)} items={SCREENS} current={current.id}${appMenu(spec)}${actions}>
         ${Presence ? `<${Presence} id={current.id} wait>${waiting("current")}</${Presence}>` : waiting("current")}
       </AppShell>${after}
     </LocaleProvider>
@@ -541,7 +527,8 @@ export function compose(spec, library, { own = {}, samples = true } = {}) {
   }
 
   const warnings = [...unknown, ...advice(spec, catalog), ...Object.entries(once).filter(([path]) => own[path] !== undefined).flatMap(([path, source]) => review(`src/${path}`, source, path.startsWith("code/") ? `${pascal(path.slice(5, -4))}Code` : pascal(path.slice(6, -4))))];
-  if (theme.primary && contrast(theme.primary, "#ffffff") < 3) warnings.push(`The color ${theme.primary} is too light for charts and outlines on a white surface. Aim for a contrast of 3 or more.`);
+  const paper = theme.colors?.light?.background ?? "#ffffff";
+  if (theme.primary && contrast(theme.primary, paper) < 3) warnings.push(`The color ${theme.primary} is too light for charts and outlines on ${theme.colors?.light ? `the background ${paper}` : "a white surface"}. Aim for a contrast of 3 or more.`);
   return { files, packages, warnings, once: Object.fromEntries(Object.entries(once).map(([path, source]) => [`src/${path}`, source])) };
 }
 

@@ -185,6 +185,9 @@ export function pathsOf(spec) {
   }));
 }
 
+/** The page at "/". */
+export const homeOf = (spec) => Object.entries(spec.kind === "site" ? pathsOf(spec) : {}).find(([, path]) => path === "/")?.[0];
+
 /** What to write in a link to a screen. */
 export const hrefOf = (spec, id) => (spec.kind === "site" ? pathsOf(spec)[id] : `#/${id}`);
 

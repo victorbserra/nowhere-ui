@@ -1,5 +1,5 @@
 import { addScreen } from "./edit.mjs";
-import { each, hrefOf, isPublic, pathsOf } from "./page.mjs";
+import { each, homeOf, hrefOf, isPublic, pathsOf } from "./page.mjs";
 import { SAMPLES, textOf } from "./texts.mjs";
 import { slug, suggest } from "./validate.mjs";
 
@@ -94,7 +94,7 @@ export const MODULES = {
     },
   },
   blog: {
-    level: "ready", purpose: "Articles, each with its own page", words: ["articles", "news", "posts", "content", "artigos", "notícias"], only: "site",
+    level: "ready", places: ["area", "site", "home"], purpose: "Articles, each with its own page", words: ["articles", "news", "posts", "content", "artigos", "notícias"], only: "site",
     has: (spec, catalog) => having(spec, catalog, "articles").length > 0,
     add({ spec, say, page, area, href }) {
       const where = area("blog", { title: say("blog"), frame: "site" });
@@ -104,7 +104,7 @@ export const MODULES = {
     },
   },
   contact: {
-    level: "base", purpose: "A form people write to you with", needs: "An address on your server that receives the message", words: ["form", "message", "lead", "formulário", "contato"], only: "site",
+    level: "base", places: ["site", "home"], purpose: "A form people write to you with", needs: "An address on your server that receives the message", words: ["form", "message", "lead", "formulário", "contato"], only: "site",
     has: (spec, catalog) => ["contact", "send-form"].some((use) => having(spec, catalog, use).length > 0),
     add({ say, page }) {
       page("contact", { title: say("contact"), description: say("contactLine"), content: [
@@ -114,7 +114,7 @@ export const MODULES = {
     },
   },
   catalog: {
-    level: "ready", purpose: "Products with prices, each with its own page, and how you deliver", words: ["shop", "store", "products", "showcase", "loja", "produtos", "vitrine"], only: "site",
+    level: "ready", places: ["area", "site", "home"], purpose: "Products with prices, each with its own page, and how you deliver", words: ["shop", "store", "products", "showcase", "loja", "produtos", "vitrine"], only: "site",
     has: (spec, catalog) => ["products", "product-detail"].some((use) => having(spec, catalog, use).length > 0),
     add({ spec, say, page, area, href }) {
       const where = area("shop", { title: say("shop"), frame: "site" });
@@ -210,21 +210,22 @@ function link(spec, title, ...links) {
 }
 
 /** The modules, and which ones a project already has. */
-export const modules = (catalog, spec) => Object.values(MODULES).map(({ id, level, purpose, needs, words, only, after, data, has }) => ({ id, level, purpose, ...(needs ? { needs } : {}), words, ...(only ? { only } : {}), ...(after ? { after } : {}), ...(data ? { data } : {}), ...(spec ? { has: has(spec, catalog) } : {}) }));
+export const modules = (catalog, spec) => Object.values(MODULES).map(({ id, level, purpose, needs, words, only, after, data, has, places }) => ({ id, level, purpose, ...(needs ? { needs } : {}), ...(places ? { places } : {}), words, ...(only ? { only } : {}), ...(after ? { after } : {}), ...(data ? { data } : {}), ...(spec ? { has: has(spec, catalog), ...(places && placeOf(spec, id) ? { place: placeOf(spec, id) } : {}) } : {}) }));
 
 /**
  * Writes a module in a copy of the spec. What it depends on comes along.
- * @param {{ data?: string, area?: string }} [options] `data`: which data to show. `area`: where the screens of the team go, in a site.
+ * @param {{ data?: string, area?: string, place?: string }} [options] `data`: which data to show. `area`: where the screens of the team go, in a site. `place`: see `placeModule`.
  */
 export function addModule(spec, id, catalog, options = {}) {
   if (!Object.hasOwn(MODULES, id)) throw new Error(`"${id}" is not a module. ${suggest(id, Object.keys(MODULES))}`);
   const module = MODULES[id];
   if (spec.kind === "components") throw new Error('A project of loose components has no screens. Set "kind" to "site" or "app" first');
   if (module.only === "site" && !isSite(spec)) throw new Error(`"${id}" is for public sites. This project is an app. A site can have apps inside: set "kind" to "site", and give the screens an area with "frame": "app"`);
+  if (options.place && !module.places?.includes(options.place)) throw new Error(module.places ? `"${id}" can be in: ${module.places.join(", ")}` : `"${id}" does not choose a place`);
   if (options.data && !module.data) throw new Error(`"${id}" does not choose data`);
   // Data of another subject can use a module that is already there.
   if (module.has(spec, catalog) && !(options.data && !screensOf(spec).some(([, screen]) => screen.data === options.data && screen.structure === { records: "list-detail", import: "wizard", dashboard: "dashboard" }[id]))) throw new Error(`This project already has "${id}"`);
-  const next = structuredClone(spec);
+  let next = structuredClone(spec);
   const screens = new Set(Object.keys(next.screens ?? {}));
   const added = [];
   for (const one of [...(module.after ?? []), id]) {
@@ -232,7 +233,117 @@ export function addModule(spec, id, catalog, options = {}) {
     MODULES[one].add(writer(next, catalog, options), catalog);
     added.push(one);
   }
+  if (options.place) next = placeModule(next, id, options.place, catalog);
   return { spec: next, added, screens: Object.keys(next.screens).filter((screen) => !screens.has(screen)) };
+}
+
+// --- Where a module is -----------------------------------------------------
+
+/**
+ * The part that shows everything a module has, and what its page is called.
+ * area: a part of the site with its own menu. site: a page in the main menu, like the others. home: a band of the first page.
+ */
+const SHOWN = { blog: { use: "articles", page: "blog", title: "blog", line: "blogLine" }, catalog: { use: "products", page: "shop", title: "shop", heading: "all", line: "shopLine" }, contact: { use: "contact", page: "contact", title: "contact", line: "contactLine" } };
+
+/** The band, only where it can be moved: at the first level of a public page. A page of its own comes before a sample on the first page. */
+function shownIn(spec, id) {
+  const { use } = SHOWN[id];
+  const home = homeOf(spec);
+  const found = screensOf(spec).filter(([, screen]) => isPublic(spec, screen) && screen.structure === "page").flatMap(([screen, { zones }]) => (zones.content ?? []).filter((node) => node.use === use).map((node) => ({ screen, node })));
+  return found.find(({ screen }) => screen !== home) ?? found[0];
+}
+export function placeOf(spec, id) {
+  const found = isSite(spec) && SHOWN[id] && shownIn(spec, id);
+  if (!found) return undefined;
+  return found.screen === homeOf(spec) ? "home" : spec.screens[found.screen].area ? "area" : "site";
+}
+
+/** Where to see it: the page, or the band of the first one. */
+export function addressOf(spec, id) {
+  const { screen, node } = shownIn(spec, id);
+  return `${pathsOf(spec)[screen]}${screen === homeOf(spec) && node.id ? `#${node.id}` : ""}`;
+}
+
+/** Links that pointed to a page that moved. Not addresses of a server, and not where a page says it is. */
+function retarget(value, moved, key) {
+  if (typeof value === "string") {
+    if (key === "path" || key === "endpoint") return value;
+    for (const [from, to] of moved) if (value === from || (value.startsWith(`${from}#`) && !from.includes("#") && !to.includes("#"))) return to + value.slice(from.length);
+    return value;
+  }
+  if (Array.isArray(value)) return value.map((one) => retarget(one, moved, key));
+  return value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([name, one]) => [name, retarget(one, moved, name)])) : value;
+}
+
+/** Moves a module to another place of the site, with its pages, and corrects every link to them. */
+export function placeModule(spec, id, place, catalog) {
+  const { places } = MODULES[id] ?? {};
+  if (!places?.includes(place)) throw new Error(places ? `"${id}" can be in: ${places.join(", ")}` : `"${id}" does not choose a place`);
+  const next = structuredClone(spec);
+  const now = placeOf(next, id);
+  if (!now) throw new Error(`"${id}" is not on a public page of this project`);
+  if (now === place) return next;
+  const { say, page, area } = writer(next, catalog, {});
+  const { page: wanted, title, heading = title, line } = SHOWN[id];
+  const before = pathsOf(next);
+  const moved = [];
+  let { screen, node } = shownIn(next, id);
+  const home = homeOf(next);
+  // Its other pages: the ones it links to, and what only exists because of it.
+  const linked = new Set((node.items ?? []).map(({ href }) => href));
+  const members = screensOf(next).filter(([other, one]) => other !== screen && other !== home && (linked.has(before[other]) || (id === "catalog" && (/^delivery/.test(other) || JSON.stringify(one.zones).includes('"cart-view"'))))).map(([other]) => other);
+
+  if (now === "area") {
+    const from = next.screens[screen].area;
+    for (const one of Object.values(next.screens)) if (one.area === from) delete one.area;
+    delete next.areas[from];
+    if (!Object.keys(next.areas).length) delete next.areas;
+    if (next.screens[screen].menu === say("all")) delete next.screens[screen].menu;
+  }
+  if (now === "home") {
+    const content = next.screens[home].zones.content;
+    content.splice(content.indexOf(node), 1);
+    if (node.title === say(heading)) delete node.title;
+    const anchor = node.id;
+    delete node.id;
+    screen = page(wanted, { title: say(title), description: say(line), content: [{ use: "hero", title: say(heading), description: say(line) }, node] });
+    // Next to the pages it had before, and not after the ones it opens.
+    const { [screen]: own, ...others } = next.screens;
+    next.screens = Object.fromEntries(Object.entries(others).flatMap(([other, one]) => (other === home ? [[other, one], [screen, own]] : [[other, one]])));
+    if (anchor) moved.push([`/#${anchor}`, screen], [`#${anchor}`, screen]);
+  }
+  if (place === "home") {
+    const own = next.screens[screen];
+    const anchor = wanted;
+    node.id = anchor;
+    node.title ??= say(heading);
+    const content = next.screens[home].zones.content;
+    const address = before[screen];
+    // An invitation to go to the page has nowhere to go: the band is right there.
+    if (id === "contact") next.screens[home].zones.content = content.filter((one) => !(one.use === "call-to-action" && one.actions?.length === 1 && one.actions[0].href === address));
+    const bands = next.screens[home].zones.content;
+    const last = bands.at(-1)?.use === "call-to-action" || (id !== "contact" && bands.at(-1)?.use === "contact") ? bands.length - 1 : bands.length;
+    bands.splice(last, 0, ...own.zones.content.filter(({ use }) => use !== "hero"));
+    delete next.screens[screen];
+    moved.push([address, `/#${anchor}`]);
+  }
+  for (const other of members.filter((one) => /^delivery/.test(one))) {
+    if (place === "area") next.screens[other].menu = say("delivers");
+    else { next.screens[other].menu = false; link(next, say(title), { text: next.screens[other].title, href: before[other] }); }
+  }
+  if (place === "area") {
+    // Its own page does not take the name away from the area.
+    next.screens[screen].area = wanted;
+    const where = area(wanted, { title: next.screens[screen].title, frame: "site" });
+    for (const other of [screen, ...members]) next.screens[other].area = where;
+    if (id === "catalog") next.screens[screen].menu ??= say("all");
+    // The first page of an area is where it starts.
+    const inside = new Set(members);
+    next.screens = Object.fromEntries([...screensOf(next).filter(([other]) => !inside.has(other)), ...screensOf(next).filter(([other]) => inside.has(other))]);
+  }
+  const after = pathsOf(next);
+  const links = [...moved.map(([from, to]) => [from, after[to] ?? to]), ...Object.entries(before).filter(([other, path]) => after[other] && after[other] !== path).map(([other, path]) => [path, after[other]])];
+  return retarget(next, links);
 }
 
 // --- What is missing -------------------------------------------------------

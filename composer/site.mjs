@@ -1,4 +1,5 @@
 import { attr, html, Imports, js, pascal } from "./code.mjs";
+import { LAYOUT } from "./validate.mjs";
 import { areaOf, each, isPublic, pathsOf, rootOf } from "./page.mjs";
 
 /** Everything only a public site has: addresses, pages ready as HTML, and what search engines and AI agents read. */
@@ -29,6 +30,7 @@ export function siteApp(spec) {
   const sections = Object.entries(areas).filter(([, { frame }]) => frame === "site").map(([id, area]) => ({ title: area.title, path: rootOf(id, area), links: linksOf(pages.filter(({ screen }) => screen.area === id)) })).filter(({ links: own }) => own.length > 1);
   const props = [
     attr("name", spec.name), ...(site.logo ? [attr("logo", site.logo)] : []), "links={LINKS}", "current={current}",
+    ...["menu", "footer"].filter((name) => spec.layout?.[name] && spec.layout[name] !== LAYOUT[name][0]).map((name) => attr(name === "menu" ? "menu" : "ending", spec.layout[name])),
     ...(sections.length ? ["section={SECTIONS.find(({ path }) => current === path || current.startsWith(`${path}/`))}"] : []),
     ...(site.action ? [`action={${js(site.action)}}`] : []), ...(site.footer?.length ? ["footer={FOOTER}"] : []), ...(site.note ? [attr("note", site.note)] : []),
   ];

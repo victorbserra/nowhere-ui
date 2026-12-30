@@ -1,3 +1,4 @@
+import { contrast, surfaces } from "./color.mjs";
 import { checkContent, checkProps, isPublic, areaOf, pathsOf, rootOf, withParts } from "./page.mjs";
 
 /** @typedef {{ path: string, message: string, fix?: string }} Problem */
@@ -11,6 +12,10 @@ const INPUTS = ["email", "tel", "url", "long", "radio", "search"];
 const PICKERS = ["radio", "search"];
 export const FONTS = ["system", "modern", "editorial", "classic", "technical", "friendly"];
 export const LOOKS = ["soft", "line", "bold"];
+/** Where the menu goes and how the page ends. `app` is for the screens behind a sign-in. */
+export const LAYOUT = { menu: ["top", "centered", "floating", "side", "button"], footer: ["columns", "line", "centered", "large"], app: ["side", "rail", "top", "floating"] };
+export const COLORS = ["background", "foreground", "card", "subtle", "muted", "border"];
+const HEX = /^#[0-9a-f]{6}$/i;
 const GLOBALS = new Set(["Array", "Boolean", "Date", "Error", "Function", "JSON", "Map", "Math", "Number", "Object", "Page", "Promise", "Proxy", "Record", "Set", "String", "Symbol"]);
 const RESERVED = new Set(["rowId", "constructor", "prototype"]);
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -55,14 +60,27 @@ export function validate(spec, library) {
     for (const [key, item] of Object.entries(value)) each(key, item, `${path}.${key}`);
   };
 
-  if (!object(spec, "spec", ["$schema", "version", "kind", "name", "site", "areas", "theme", "format", "features", "data", "parts", "screens", "components"], ["version", "name"])) return problems;
+  if (!object(spec, "spec", ["$schema", "version", "kind", "name", "site", "areas", "theme", "layout", "format", "features", "data", "parts", "screens", "components"], ["version", "name"])) return problems;
   if (own(spec, "version") && spec.version !== 1) fail("spec.version", "Must be 1");
   if (own(spec, "name")) text(spec.name, "spec.name");
   if (own(spec, "kind")) oneOf(spec.kind, "spec.kind", ["app", "site", "components"]);
   const isSite = spec.kind === "site";
 
-  if (own(spec, "theme") && object(spec.theme, "spec.theme", ["primary", "radius", "density", "mode", "font", "look"])) {
-    const { primary, radius, density, mode, font, look } = spec.theme;
+  if (own(spec, "theme") && object(spec.theme, "spec.theme", ["primary", "radius", "density", "mode", "font", "look", "colors"])) {
+    const { primary, radius, density, mode, font, look, colors } = spec.theme;
+    if (colors !== undefined && object(colors, "spec.theme.colors", ["light", "dark"])) for (const [side, given] of Object.entries(colors)) {
+      const at = `spec.theme.colors.${side}`;
+      if (!["light", "dark"].includes(side) || !object(given, at, COLORS, ["background", "foreground"])) continue;
+      const wrong = Object.entries(given).filter(([name, value]) => COLORS.includes(name) && !(typeof value === "string" && HEX.test(value)));
+      for (const [name] of wrong) fail(`${at}.${name}`, "Must be a color like #1F6C9F");
+      if (wrong.length || !given.background || !given.foreground) continue;
+      // Asked here, because nobody checks a palette they pasted.
+      const { background, foreground, card, muted } = surfaces(given);
+      for (const [name, text, goal] of [["foreground", foreground, 7], ["muted", muted, 4.5]]) for (const under of [background, card]) {
+        const found = contrast(text, under);
+        if (found < goal) { fail(`${at}.${name}`, `${text} is hard to read over ${under}: the contrast is ${found.toFixed(1)}`, `Aim for ${goal} or more`); break; }
+      }
+    }
     if (font !== undefined) oneOf(font, "spec.theme.font", FONTS);
     if (primary !== undefined && !(typeof primary === "string" && /^#[0-9a-f]{6}$/i.test(primary))) fail("spec.theme.primary", "Must be a color like #1F6C9F");
     if (radius !== undefined && !(Number.isInteger(radius) && radius >= 0 && radius <= 24)) fail("spec.theme.radius", "Must be a whole number from 0 to 24");
@@ -70,6 +88,7 @@ export function validate(spec, library) {
     if (look !== undefined) oneOf(look, "spec.theme.look", LOOKS);
     if (mode !== undefined) oneOf(mode, "spec.theme.mode", ["system", "light", "dark"]);
   }
+  if (own(spec, "layout") && object(spec.layout, "spec.layout", Object.keys(LAYOUT))) for (const [name, options] of Object.entries(LAYOUT)) if (spec.layout[name] !== undefined) oneOf(spec.layout[name], `spec.layout.${name}`, options);
   if (own(spec, "format") && object(spec.format, "spec.format", ["locale", "currency"])) {
     const { locale, currency } = spec.format;
     try { if (locale !== undefined && typeof locale !== "string") throw locale; new Intl.NumberFormat(locale); } catch { fail("spec.format.locale", "Must be a language tag like en-US or pt-BR"); }

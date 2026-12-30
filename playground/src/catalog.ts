@@ -11,6 +11,7 @@ import es from "../../catalog/locales/es.json";
 import it from "../../catalog/locales/it.json";
 import pt from "../../catalog/locales/pt.json";
 import packages from "../../catalog/packages.json";
+import type { Design, DesignTheme } from "../../composer/design.mjs";
 import { createCatalog } from "../../composer/compose.mjs";
 
 const PREFIX = "../../catalog/src/";
@@ -25,7 +26,8 @@ export interface Spec {
   version: number;
   name: string;
   kind?: string;
-  theme?: { font?: string; primary?: string; radius?: number; density?: string; look?: string; mode?: string };
+  theme?: DesignTheme;
+  layout?: Design["layout"];
   format?: { locale?: string; currency?: string };
   features?: string[];
   areas?: Record<string, { title: string; frame: string; path?: string; menu?: string | false }>;

@@ -1,17 +1,18 @@
 import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { Tabs } from "radix-ui";
-import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { Alert } from "@/ui/alert/alert";
 import { Badge } from "@/ui/badge/badge";
 import { Button } from "@/ui/button/button";
 import { CopyButton } from "@/ui/copy-button/copy-button";
-import { Select } from "@/ui/select/select";
+import { ToggleGroup } from "@/ui/toggle-group/toggle-group";
 import type { Composition } from "../../composer/compose.mjs";
 import { edit } from "../../composer/edit.mjs";
 import { addModule, missing, type Missing } from "../../composer/modules.mjs";
 import { catalog, type Spec } from "./catalog";
 import { Controls } from "./controls";
+import { DesignBar } from "./design";
 import { useWords } from "./i18n";
 import type { PreviewMessage } from "./preview";
 import { deleteDraft, download, forPreview, packed, read, saveDraft, written, type Project } from "./project";
@@ -24,7 +25,8 @@ const ON_NPM = false;
 const HOME = import.meta.env.VITE_HOME ? (JSON.parse(import.meta.env.VITE_HOME) as { name: string; href: Partial<Record<Language, string>> & { en: string } }) : undefined;
 const TABS = { preview: "Preview", missing: "What is missing", ai: "Your AI", code: "Code", spec: "nowhere.json" };
 
-function Preview({ spec, files }: { spec: Spec; files: Record<string, string> }) {
+/** `go` is where to open the next version, once. */
+function Preview({ spec, files, go }: { spec: Spec; files: Record<string, string>; go: RefObject<string | undefined> }) {
   const { t } = useWords();
   const frame = useRef<HTMLIFrameElement>(null);
   const [visit, setVisit] = useState(0);
@@ -48,9 +50,10 @@ function Preview({ spec, files }: { spec: Spec; files: Record<string, string> })
   useEffect(() => {
     if (!opened) return;
     const { mode = "system", density = "comfortable", look = "soft" } = spec.theme ?? {};
-    const message: PreviewMessage = { files, attributes: { lang: spec.format?.locale ?? "en-US", "data-theme": mode === "system" ? "" : mode, "data-density": density === "compact" ? density : "", "data-look": look === "soft" ? "" : look } };
+    const message: PreviewMessage = { files, open: go.current, attributes: { lang: spec.format?.locale ?? "en-US", "data-theme": mode === "system" ? "" : mode, "data-density": density === "compact" ? density : "", "data-look": look === "soft" ? "" : look } };
     frame.current?.contentWindow?.postMessage(message, window.location.origin);
-  }, [opened, visit, files, spec]);
+    go.current = undefined;
+  }, [opened, visit, files, spec, go]);
   return (
     <div className="flex size-full flex-col">
       {state === "failed" && <div className="p-4"><Alert tone="danger" title={t("The preview did not open")} action={<Button size="sm" onClick={() => { setState("opening"); setVisit(visit + 1); }}>{t("Try again")}</Button>} /></div>}
@@ -147,11 +150,13 @@ export function history(state: History, step: Step): History {
 function Header({ children }: { children?: ReactNode }) {
   const { t, language, setLanguage } = useWords();
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border bg-card px-4 py-3">
-      {HOME && <a href={HOME.href[language] ?? HOME.href.en} target="_top" className="inline-flex h-10 items-center gap-2 rounded-md px-2 text-sm hover:bg-subtle"><ArrowLeftIcon aria-hidden className="size-4" />{t("Back to {name}", { name: HOME.name })}</a>}
-      <p className="font-semibold">Nowhere UI</p>
-      <div className="contents">{children}</div>
-      <div className={cn("w-36", !children && "ms-auto")}><Select aria-label={t("Language")} value={language} onValueChange={(value) => setLanguage(value as Language)} options={Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label }))} /></div>
+    <header className="border-b border-border bg-card">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+        <p className="me-auto font-semibold">Nowhere UI</p>
+        <ToggleGroup label={t("Language")} value={language} onValueChange={(value) => setLanguage(value as Language)} options={Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label }))} />
+        {HOME && <a href={HOME.href[language] ?? HOME.href.en} className="inline-flex h-10 items-center gap-2 rounded-md px-2 text-sm hover:bg-subtle"><ArrowLeftIcon aria-hidden className="size-4" />{t("Back to {name}", { name: HOME.name })}</a>}
+      </div>
+      {children && <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border px-4 py-2">{children}</div>}
     </header>
   );
 }
@@ -161,6 +166,7 @@ function Editor({ project, onLeave }: { project: Project; onLeave: () => void })
   const [{ text, past, future }, turn] = useReducer(history, { text: project.text, past: [], future: [], at: 0 });
   const setText = (next: string) => turn({ do: "write", text: next, at: Date.now() });
   const [tab, setTab] = useState("preview");
+  const go = useRef<string>(undefined);
   const current = useMemo(() => read(text, project), [text, project]);
   // The last version that worked stays on screen while the text is being fixed.
   const [good, setGood] = useState(() => (current.result ? current : read(written(project.base), project)) as { spec: Spec; result: Composition });
@@ -198,10 +204,11 @@ function Editor({ project, onLeave }: { project: Project; onLeave: () => void })
           {save}
         </div>
       </Header>
+      {tab === "preview" && options && <DesignBar spec={options} onChange={pick} />}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside aria-label={t("Options")} className="relative shrink-0 border-b border-border bg-card p-4 lg:w-80 lg:overflow-y-auto lg:border-e lg:border-b-0">
           {broken && <div className="mb-4"><Alert tone="danger" title={options ? [...new Set(current.problems.map(({ message }) => message))].slice(0, 3).join(". ") : t("Fix nowhere.json to use the options")} action={<Button size="sm" onClick={() => setText(written(spec))}>{t("Undo changes")}</Button>} /></div>}
-          {options && <Controls spec={options} base={project.base} onChange={pick} />}
+          {options && <Controls spec={options} base={project.base} onChange={pick} onShow={(address) => { go.current = address; }} />}
           <div className="mt-6 flex flex-col items-start gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
             <p role="status">{t("{files} files, {packages} packages", { files: Object.keys(result.files).length, packages: Object.values(result.packages).filter(({ dev }) => !dev).length })}</p>
             {kept && <><p>{t("Your draft is kept only in this browser.")}</p><Button size="sm" onClick={() => { deleteDraft(); onLeave(); }}>{t("Delete draft")}</Button></>}
@@ -210,7 +217,7 @@ function Editor({ project, onLeave }: { project: Project; onLeave: () => void })
         <main className="order-first flex min-h-[70dvh] min-w-0 flex-1 flex-col lg:order-none lg:min-h-0">
           {warnings.map((warning) => <div key={warning} className="p-4 pb-0"><Alert tone="warning" title={warning} /></div>)}
           {tab === "preview" && shown.invented && <p className="border-b border-border px-4 py-2 text-xs text-muted-foreground">{t("The records in the preview are invented. Your project starts empty.")}</p>}
-          <Tabs.Content value="preview" forceMount className="relative min-h-0 flex-1 data-[state=inactive]:hidden"><div className="absolute inset-0"><Preview spec={spec} files={shown.files} /></div></Tabs.Content>
+          <Tabs.Content value="preview" forceMount className="relative min-h-0 flex-1 data-[state=inactive]:hidden"><div className="absolute inset-0"><Preview spec={spec} files={shown.files} go={go} /></div></Tabs.Content>
           <Tabs.Content value="missing" className="min-h-0 flex-1 overflow-auto"><MissingList spec={spec} project={project} items={lacks} onChange={pick} /></Tabs.Content>
           <Tabs.Content value="ai" className="min-h-0 flex-1 overflow-auto"><YourAi save={save} /></Tabs.Content>
           <Tabs.Content value="code" className="min-h-0 flex-1"><Code files={result.files} /></Tabs.Content>

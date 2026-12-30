@@ -1,4 +1,5 @@
 import type { Catalog } from "./compose.mjs";
+import type { Design, DesignTheme } from "./design.mjs";
 import type { Missing } from "./modules.mjs";
 
 export type FieldKind = "text" | "long" | "email" | "phone" | "link" | "options" | "number" | "money" | "percent" | "date";
@@ -9,7 +10,11 @@ export interface Choices {
   language?: string;
   currency?: string;
   modules?: string[];
-  theme?: Record<string, unknown>;
+  theme?: DesignTheme;
+  layout?: Design["layout"];
+  opening?: Design["opening"];
+  /** Where a module is in a site, such as { catalog: "home" }. */
+  places?: Record<string, string>;
   data?: { name?: string; columns?: Column[]; id?: string; source?: unknown }[];
 }
 export interface Assumed { code: string; what: string; why: string; about?: string[] }

@@ -77,6 +77,14 @@ Some work as they are (`ready`), and others need your server (`base`), and say f
 
 `theme.look` changes the whole project: `soft` (light shadows), `line` (only outlines) or `bold` (strong borders). The greys take a little of the brand color, and in the dark the brand gets lighter to stay readable. Bands of a page take a `backdrop`: `glow`, `grid`, `dots` or `rays`. While you have no pictures, drawings in your colors take their place. `site.themeToggle`, or the `theme` extra in an app, lets each person choose light or dark.
 
+### Layout and design.json
+
+`layout.menu` of a site is `top`, `centered`, `floating`, `side` or `button`, and `layout.footer` is `columns`, `line`, `centered` or `large`. In an app, `layout.app` is `side`, `rail`, `top` or `floating`. `theme.colors` sets the background and the text of the page, for light and dark, and the other colors come from them.
+
+In the Playground, **Design system** gives all of this as one `design.json`. Copy it, send it to your AI with your logo or your site, and paste the answer: it is checked, and then applied to the whole project. Agents do the same with `list_designs` and `apply_design`.
+
+What comes out is a starting point for you and your AI to continue, not a finished site.
+
 ## Public sites
 
 With `"kind": "site"`, each page is written as HTML, so it opens fast and can be found. The build also writes titles, descriptions, `sitemap.xml`, `robots.txt`, `llms.txt`, structured data and a 404 page. Each page loads only its own code, and links to pages that do not exist are refused.

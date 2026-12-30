@@ -20,7 +20,10 @@
 - Generated projects accept parts of shadcn/ui and of its registries, in the colors of the project.
 - A long list of options in a form becomes a search by itself.
 - Three looks, neutrals tinted by the brand, backdrops, and drawings in place of missing pictures.
-- MCP server with seventeen tools, the schema and the kits as resources, and a prompt.
+- MCP server with twenty tools, the schema and the kits as resources, and a prompt.
 - A planner: from a type of project, a name and the columns of your data to a complete spec, with what it decided alone and what is missing. On screen, with `create --type` and as the tool `plan_project`.
 - Projects and Playground in English, Portuguese, Italian and Spanish.
+- Five menus and four footers for a site, four menus for an app, seven layouts to start from and twelve color schemes, all changed from a second menu in the Playground.
+- `design.json`: colors, letters and layout in one file, to copy, send to an AI and bring back. A color nobody could read is refused.
+- Blog, catalog and contact can be a page of the site, a band of the home page or, except contact, a part of their own.
 - Playground that starts from your choices, with undo, a draft in the browser and the steps to go on with your AI. Storybook.

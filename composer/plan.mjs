@@ -1,4 +1,6 @@
-import { addModule, missing, MODULES } from "./modules.mjs";
+import { applyDesign } from "./design.mjs";
+import { addModule, missing, MODULES, placeModule } from "./modules.mjs";
+import { hrefOf } from "./page.mjs";
 import { LANGUAGES, textOf } from "./texts.mjs";
 import { slug, suggest } from "./validate.mjs";
 
@@ -49,24 +51,29 @@ function fieldsOf(columns, name) {
 
 /** The first page of a site. It leads to the main thing the site does. */
 function home(spec, type, catalog) {
+  // Bands of modules that were put on the first page.
+  const bands = spec.screens.home.zones.content;
   const say = (name) => textOf(name, spec);
   const button = (text, href, tone) => ({ use: "button", text, href, size: "lg", ...(tone ? { tone } : {}) });
-  const goals = [...(MODULES.catalog.has(spec, catalog) ? [button(say("all"), "/shop")] : []), ...(spec.screens.contact ? [button(say("contact"), "/contact")] : [])];
+  const screenWith = (use) => Object.keys(spec.screens).find((id) => JSON.stringify(spec.screens[id].zones).includes(`"use":"${use}"`));
+  const goals = [...(MODULES.catalog.has(spec, catalog) ? [button(say("all"), bands.some(({ use }) => use === "products") ? "#shop" : hrefOf(spec, screenWith("products")))] : []), ...(spec.screens.contact ? [button(say("contact"), hrefOf(spec, "contact"))] : bands.some(({ use }) => use === "contact") ? [button(say("contact"), "#contact")] : [])];
   if (goals.length) goals[0].tone = "primary";
   spec.screens.home.zones.content = [
     { use: "hero", title: say("about"), description: say(type === "tool" ? "toolText" : "aboutText"), backdrop: "glow", ...(type !== "tool" && goals.length ? { actions: goals } : {}) },
     ...(type === "tool" ? [{ use: "section", id: "tool", title: say("tool"), space: "small", width: "normal", children: [{ use: "ask-form", endpoint: "/api/answer", answer: "answer", note: say("toolNote"), submitLabel: say("send"), fields: { text: { type: "text", input: "long", label: say("yourText"), required: true } } }] }] : []),
     { use: "features", title: say("whyUs"), look: "cards", tone: "subtle", items: [{ title: say("strong"), text: say("strongText"), icon: "star" }, { title: say("proof"), text: say("proofText"), icon: "check" }, { title: say("easy"), text: say("easyText"), icon: "heart" }] },
+    ...bands,
     ...(spec.screens.contact ? [{ use: "call-to-action", title: say("talk"), description: say("contactLine"), actions: [{ use: "button", text: say("write"), href: "/contact", tone: "primary" }] }] : []),
   ];
-  if (goals.length) spec.site = { ...spec.site, action: { text: goals[0].text, href: goals[0].href } };
+  if (goals.length) spec.site = { ...spec.site, action: { text: goals[0].text, href: goals[0].href.replace(/^#/, "/#") } };
 }
 
 /**
- * @param {{ type: string, name: string, language?: string, currency?: string, modules?: string[], theme?: object, data?: { name?: string, columns?: object[], id?: string, source?: object }[] }} choices
+ * @param {{ type: string, name: string, language?: string, currency?: string, modules?: string[], theme?: object, layout?: object, opening?: object, places?: Record<string, string>, data?: { name?: string, columns?: object[], id?: string, source?: object }[] }} choices
+ * `places`: where a module is in a site, such as { catalog: "home" }. `layout` and `opening`: see design.mjs.
  * `data`: a name and its columns, or what `readCsv` gives back.
  */
-export function plan({ type, name, language = "en", currency, modules, theme, data = [] }, catalog) {
+export function plan({ type, name, language = "en", currency, modules, theme, layout, opening, places = {}, data = [] }, catalog) {
   if (!Object.hasOwn(TYPES, type)) throw new Error(`"${type}" is not a type of project. ${suggest(type, Object.keys(TYPES))}`);
   if (!LANGUAGES.includes(language)) throw new Error(`"${language}" is not a language here. ${suggest(language, LANGUAGES)}`);
   if (!name?.trim()) throw new Error("The project needs a name");
@@ -117,7 +124,9 @@ export function plan({ type, name, language = "en", currency, modules, theme, da
     assume("customers", "The records are customers", "You did not say what you keep. Change the columns to yours");
   }
   each(LAST);
+  if (site) for (const [id, place] of Object.entries(places)) if (chosen.has(id)) spec = placeModule(spec, id, place, catalog);
   if (site) home(spec, type, catalog);
+  if (layout || opening) spec = applyDesign(spec, { layout, opening });
   return { spec, assumed, missing: missing(spec, catalog), data: Object.fromEntries(Object.entries(spec.data ?? {}).filter(([, { file }]) => file).map(([, { file, fields }]) => [file, `${Object.keys(fields).join(",")}\n`])) };
 }
 

@@ -8,6 +8,8 @@ import "./styles.css";
 export interface PreviewMessage {
   files: Record<string, string>;
   attributes: Record<string, string>;
+  /** Where to go, when the person just put something there. */
+  open?: string;
 }
 
 const library = import.meta.glob("../../catalog/src/**/*.{ts,tsx}");
@@ -18,6 +20,7 @@ let latest = 0;
 /** Address inside the site that is being made, which has no address of its own here. */
 let path = "/";
 let show = async () => {};
+const reach = (id?: string) => (id ? document.getElementById(id)?.scrollIntoView() : window.scrollTo(0, 0));
 const tell = (what: "preview-ready" | "preview-shown" | "preview-failed") => window.parent.postMessage(what, window.location.origin);
 // Each visit starts from the sample data, not from what was changed in the last one.
 Object.keys(localStorage).filter((key) => key.startsWith("nowhere:")).forEach((key) => localStorage.removeItem(key));
@@ -73,12 +76,15 @@ window.addEventListener("message", async ({ data: message, origin, source }: Mes
     brand.textContent = message.files["src/styles/brand.css"];
     for (const name of ["lang", "data-theme", "data-density", "data-look"]) message.attributes[name] ? document.documentElement.setAttribute(name, message.attributes[name]) : document.documentElement.removeAttribute(name);
     const { pages } = JSON.parse(message.files["src/pages.json"] ?? "{}") as { pages?: { path: string }[] };
+    if (message.open?.startsWith("#")) window.location.hash = message.open;
+    else if (message.open) path = message.open.split("#")[0];
     if (!pages?.some((page) => page.path === path)) path = "/";
     show = async () => {
       const page = await open?.(path);
       root.render(<Boundary key={`${run}${path}`}><App {...(pages ? { path, page } : {})} /></Boundary>);
     };
     await show();
+    if (message.open?.startsWith("/")) setTimeout(() => reach(message.open!.split("#")[1]), 50);
     tell("preview-shown");
   } catch (error) {
     root.render(<pre role="alert" className="p-6 text-sm whitespace-pre-wrap text-danger">{String(error)}</pre>);
@@ -93,6 +99,6 @@ document.addEventListener("click", async (event) => {
   const [next, id] = href.split("#");
   path = next;
   await show();
-  setTimeout(() => (id ? document.getElementById(id)?.scrollIntoView() : window.scrollTo(0, 0)), 50);
+  setTimeout(() => reach(id), 50);
 });
 tell("preview-ready");

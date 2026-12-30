@@ -24,6 +24,8 @@ const WHY = [
   "The code comes from tested files. An agent chooses and writes texts, and does not write buttons and tables again.",
   "Anything the library does not have can be written as a part of the project, and is then used and checked like the others.",
   "Public sites are written as HTML, with a Markdown copy of each page, structured data and llms.txt, so other agents can read them too.",
+  "The result is a starting point: an agent goes on from it, with real texts, pictures and a server. It is not a finished site.",
+  "Colors, letters and layout go in and out as one design.json, checked before it is applied (tools list_designs and apply_design).",
   "No runtime library: the files stay in the project, and only the ones it uses.",
 ];
 

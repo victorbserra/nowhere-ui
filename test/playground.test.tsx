@@ -7,6 +7,8 @@ import { MODULES } from "../composer/modules.mjs";
 import { plan, TYPES } from "../composer/plan.mjs";
 import { catalog } from "../playground/src/catalog";
 import { firstLanguage, LanguageProvider, translator } from "../playground/src/i18n";
+import { WHERE } from "../playground/src/controls";
+import { LABELS } from "../playground/src/design";
 import { history, Playground } from "../playground/src/playground";
 import { forPreview, packed, read, readDraft, saveDraft, written } from "../playground/src/project";
 import { SAID, WORDS } from "../playground/src/words";
@@ -27,6 +29,7 @@ describe("the languages of the Playground", () => {
     const asked = [...source.matchAll(/\bt\("((?:[^"\\]|\\.)*)"/g)].map(([, text]) => text.replaceAll('\\"', '"'));
     const named = [...Object.keys(MODULES), ...["app-shell", "table"].flatMap((id) => Object.keys(catalog.items[id].features!)), "system", "modern", "editorial", "classic", "technical", "friendly", "soft", "line", "bold", "light", "dark", "comfortable", "compact"].map((id) => id[0].toUpperCase() + id.slice(1));
     const explained = [...Object.values(MODULES).flatMap(({ purpose, needs }) => [purpose, ...(needs ? [needs] : [])]), ...["app-shell", "table"].flatMap((id) => Object.values(catalog.items[id].features!).map(({ purpose }) => purpose)), ...Object.values(TYPES).map(({ purpose }) => purpose)];
+    explained.push(...Object.values(LABELS).flatMap((group) => Object.values(group)), ...Object.values(WHERE), "First band of the home page", "Drawing behind", "Color of the band", "Menu of the site", "Menu of the screens of the team");
     expect(asked.length).toBeGreaterThan(50);
     expect([...asked, ...named, ...explained].filter((text) => !WORDS[text])).toEqual([]);
   });

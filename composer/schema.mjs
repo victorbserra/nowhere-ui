@@ -1,5 +1,5 @@
 import { placeable, withParts } from "./page.mjs";
-import { FONTS, LOOKS } from "./validate.mjs";
+import { COLORS, FONTS, LAYOUT, LOOKS } from "./validate.mjs";
 
 /**
  * JSON Schema of nowhere.json, for editors and AI clients. It has every option.
@@ -71,6 +71,9 @@ export function schema(library, spec) {
     zones: object(Object.fromEntries(Object.entries(zones).map(([zone, { accepts, min = 0, max }]) => [zone, accepts[0] === "*" ? nodes(min, max) : list(accepts.length === 1 ? { $ref: `#/$defs/${accepts[0]}` } : { oneOf: accepts.map((name) => ({ $ref: `#/$defs/${name}` })) }, min, max)])), Object.keys(zones).filter((zone) => zones[zone].min)),
   }, ["title", "structure", "zones", ...(data ? ["data"] : [])], { description: purpose });
 
+  const color = { type: "string", pattern: "^#[0-9a-fA-F]{6}$" };
+  const palette = object(Object.fromEntries(COLORS.map((name) => [name, color])), ["background", "foreground"], { description: "background and foreground are enough. The others come from them, readable" });
+
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     title: "nowhere.json",
@@ -79,7 +82,8 @@ export function schema(library, spec) {
       version: { const: 1 },
       kind: { ...choice("app", "site", "components"), description: "app: screens behind a navigation. site: public pages, each one ready as HTML. components: only copies parts into a project that already exists" },
       name: text,
-      theme: object({ primary: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" }, radius: { type: "integer", minimum: 0, maximum: 24 }, density: choice("comfortable", "compact"), mode: choice("system", "light", "dark"), look: { ...choice(...LOOKS), description: "soft: light shadows, the default. line: thin borders and no shadow. bold: thick borders and hard shadows" }, font: { ...choice(...FONTS), description: "modern: Inter. editorial: Fraunces and Inter. classic: Source Serif. technical: Space Grotesk and Inter. friendly: Manrope" } }),
+      theme: object({ primary: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" }, radius: { type: "integer", minimum: 0, maximum: 24 }, density: choice("comfortable", "compact"), mode: choice("system", "light", "dark"), look: { ...choice(...LOOKS), description: "soft: light shadows, the default. line: thin borders and no shadow. bold: thick borders and hard shadows" }, font: { ...choice(...FONTS), description: "modern: Inter. editorial: Fraunces and Inter. classic: Source Serif. technical: Space Grotesk and Inter. friendly: Manrope" }, colors: object({ light: palette, dark: palette }, [], { description: "The colors of the page. Without them, they come from primary" }) }),
+      layout: object({ menu: { ...choice(...LAYOUT.menu), description: "In a site. top: name on the left, links on the right. centered: name in the middle. floating: a bar that stands out from the page. side: a column on the left. button: everything behind one button" }, footer: { ...choice(...LAYOUT.footer), description: "In a site. columns: groups of links. line: one line. centered: name and links in the middle. large: the name in big letters, on a dark surface" }, app: { ...choice(...LAYOUT.app), description: "In the screens of an app. side: a column with names. rail: a narrow column, with the name under each icon. top: tabs at the top. floating: a column that stands out from the page" } }),
       site: object({ url: { type: "string", pattern: "^https?://" }, description: { ...text, description: "One sentence, for search engines and AI agents" }, logo: picture, image: { ...picture, description: "Shown when someone shares a page" }, action: linkOf, footer: list(object({ title: text, links: list(linkOf) }, ["title", "links"]), 0), note: { ...text, description: "Last line of every page" }, themeToggle: { type: "boolean", description: "Lets visitors choose light or dark, at the end of the page" } }, [], { description: "Only for kind site" }),
       areas: { ...map(object({ title: text, frame: { ...choice("site", "app"), description: "site: public pages, with the menu of the site and one of its own. app: screens behind a side navigation, with any structure" }, path: { type: "string", pattern: "^/", description: "Where it starts. Default: /id" }, menu: { oneOf: [text, { const: false }], description: "Another name in the main menu, or false to leave it out" } }, ["title", "frame"]), id), description: "Only for kind site: parts of it with their own address and menu, like a shop or a customer portal. Screens say which one they are in, with area" },
       format: object({ locale: { type: "string", description: "en-US, pt-BR..." }, currency: { type: "string", pattern: "^[A-Z]{3}$" } }),

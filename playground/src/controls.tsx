@@ -4,7 +4,8 @@ import { Field } from "@/ui/field/field";
 import { Input } from "@/ui/input/input";
 import { Select } from "@/ui/select/select";
 import { Button } from "@/ui/button/button";
-import { addModule, modules } from "../../composer/modules.mjs";
+import { addModule, addressOf, MODULES, modules, placeModule, type Place } from "../../composer/modules.mjs";
+import { hrefOf } from "../../composer/page.mjs";
 import { catalog, type Spec } from "./catalog";
 import { useWords } from "./i18n";
 
@@ -34,8 +35,16 @@ export function Toggle({ label, note, checked, disabled, onChange }: { label: st
   );
 }
 
+export const WHERE: Record<Place, string> = { area: "A part of its own, with its own menu", site: "A page in the main menu", home: "A band of the home page" };
+/** Where a module is: next to the pages about you, in a part of its own, or on the first page. */
+export function PlaceField({ id, places, place, onChange }: { id: string; places: Place[]; place: Place; onChange: (place: Place) => void }) {
+  const { t, name } = useWords();
+  return <Field label={t("Where to put {name}", { name: name(id) })}>{(control) => <Select {...control} size="small" value={place} onValueChange={(value) => onChange(value as Place)} options={places.map((value) => ({ value, label: t(WHERE[value]) }))} />}</Field>;
+}
+
 const kindOf = (id: string) => ({ records: "list-detail", import: "wizard", dashboard: "dashboard" })[id];
-function Modules({ spec, onChange }: { spec: Spec; onChange: (spec: Spec) => void }) {
+/** `onShow` opens an address in the preview. */
+function Modules({ spec, onChange, onShow }: { spec: Spec; onChange: (spec: Spec) => void; onShow: (address: string) => void }) {
   const { t, name } = useWords();
   const [problem, setProblem] = useState("");
   const site = spec.kind === "site";
@@ -44,17 +53,22 @@ function Modules({ spec, onChange }: { spec: Spec; onChange: (spec: Spec) => voi
     try {
       // With several data, the first one this kind of screen does not show yet.
       const free = data.find((one) => !Object.values(spec.screens ?? {}).some((screen) => screen.data === one && screen.structure === kindOf(id)));
-      onChange(addModule(spec, id, catalog, kindOf(id) && data.length > 1 ? { data: free ?? data[0] } : {}).spec);
+      const { spec: next, screens } = addModule(spec, id, catalog, kindOf(id) && data.length > 1 ? { data: free ?? data[0] } : site && MODULES[id].places ? { place: "site" } : {});
+      onChange(next);
+      if (MODULES[id].places) onShow(addressOf(next, id)); else if (screens[0]) onShow(hrefOf(next, screens[0]));
       setProblem("");
     } catch (error) { setProblem((error as Error).message); }
   }
   return (
     <Group name={t("What it does")}>
       <ul className="flex flex-col gap-3">
-        {modules(catalog, spec).filter(({ only }) => site || only !== "site").map(({ id, purpose, needs, has }) => (
-          <li key={id} className="flex items-start justify-between gap-3 text-sm">
+        {modules(catalog, spec).filter(({ only }) => site || only !== "site").map(({ id, purpose, needs, has, places, place }) => (
+          <li key={id} className="text-sm">
+            <div className="flex items-start justify-between gap-3">
             <div><p>{name(id)}</p><p className="text-xs text-muted-foreground">{t(purpose)}</p>{needs && !has && <p className="mt-1 text-xs text-muted-foreground">{t("Needs your server")}</p>}</div>
             {has ? <span className="shrink-0 py-1 text-xs text-success">{t("Added")}</span> : <Button size="sm" aria-label={t("Add {name}", { name: name(id) })} onClick={() => add(id)}>{t("Add")}</Button>}
+            </div>
+            {places && place && <div className="mt-2"><PlaceField id={id} places={places} place={place} onChange={(to) => { const next = placeModule(spec, id, to, catalog); onChange(next); onShow(addressOf(next, id)); }} /></div>}
           </li>
         ))}
       </ul>
@@ -83,7 +97,7 @@ export function ThemeFields({ theme: chosen, onChange }: { theme?: Theme; onChan
 }
 
 /** `base` is what the project was at the beginning. */
-export function Controls({ spec, base, onChange }: { spec: Spec; base: Spec; onChange: (spec: Spec) => void }) {
+export function Controls({ spec, base, onChange, onShow }: { spec: Spec; base: Spec; onChange: (spec: Spec) => void; onShow: (address: string) => void }) {
   const { t, name: named, language } = useWords();
   const place = `${spec.format?.locale ?? "en-US"} ${spec.format?.currency ?? "USD"}`;
 
@@ -110,7 +124,7 @@ export function Controls({ spec, base, onChange }: { spec: Spec; base: Spec; onC
 
   return (
     <form className="flex flex-col gap-5" onSubmit={(event) => event.preventDefault()}>
-      {spec.kind !== "components" && <Modules spec={spec} onChange={onChange} />}
+      {spec.kind !== "components" && <Modules spec={spec} onChange={onChange} onShow={onShow} />}
       {Object.keys(known).length > 1 && (
         <Group name={t("Screens")}>
           {Object.entries(known).map(([id, screen]) => <Toggle key={id} label={screen.title} checked={id in screens} disabled={id in screens && Object.keys(screens).length === 1} onChange={(on) => toggleScreen(id, on)} />)}
@@ -121,7 +135,6 @@ export function Controls({ spec, base, onChange }: { spec: Spec; base: Spec; onC
           <Toggle key={name} label={named(name)} note={t(purpose)} checked={spec.features?.includes(name) ?? false} onChange={(on) => onChange({ ...spec, features: on ? [...(spec.features ?? []), name] : spec.features?.filter((other) => other !== name) })} />
         ))}
       </Group>}
-      <Group name={t("Theme")}><ThemeFields theme={spec.theme} onChange={(theme) => onChange({ ...spec, theme })} /></Group>
       <Group name={t("Content")}>
         <Field label={t("Name")}>{(control) => <Input {...control} value={spec.name} onChange={(event) => event.target.value.trim() && onChange({ ...spec, name: event.target.value })} />}</Field>
         <Field label={t("Language and currency")}>{(control) => <Select {...control} value={place} onValueChange={(next) => { const [locale, currency] = next.split(" "); onChange({ ...spec, format: { locale, currency } }); }} options={[...new Set([...PLACES, place])].map((value) => ({ value, label: placeName(value, language) }))} />}</Field>

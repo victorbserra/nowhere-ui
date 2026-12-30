@@ -1,11 +1,19 @@
 import { z } from "zod";
 import { combo, comboCards, combos, DEFAULT_KIT, kit, kits, loadCatalog } from "./catalog.mjs";
 import { compose, SpecError, validate } from "./compose.mjs";
+import { applyDesign, checkDesign, DESIGNS, OPENING, SCHEMES } from "./design.mjs";
 import { edit, explain, findCombos, search } from "./edit.mjs";
-import { addModule, missing, MODULES, modules } from "./modules.mjs";
+import { addModule, missing, MODULES, modules, placeModule } from "./modules.mjs";
 import { FIELDS, plan, TYPES } from "./plan.mjs";
 import { schemaOf } from "./schema.mjs";
 import { LANGUAGES } from "./texts.mjs";
+import { LAYOUT } from "./validate.mjs";
+
+const PLACES = ["area", "site", "home"];
+const WHERE = "area: a part of the site with its own menu. site: a page in the main menu, like the others. home: a band of the first page";
+const said = (groups) => Object.entries(groups).map(([name, options]) => `${name}: ${options.join(", ")}`).join(". ");
+const LAYOUTS = `menu and footer are for sites, app is for the screens of an app. ${said(LAYOUT)}`;
+const OPENINGS = `The first band of a site. ${said(OPENING)}`;
 
 export const spec = z.record(z.string(), z.unknown()).describe("The content of nowhere.json");
 export const change = z.object({
@@ -46,6 +54,8 @@ export const operations = (catalog = loadCatalog()) => [
       modules: z.array(z.enum(Object.keys(MODULES))).max(20).optional().describe("Replaces the usual ones. list_modules says what each one does"),
       data: z.array(z.object({ name: z.string().min(1).max(60), columns: z.array(z.object({ label: z.string().min(1).max(60), type: z.enum(Object.keys(FIELDS)).default("text"), options: z.array(z.string().min(1).max(60)).max(50).optional(), required: z.boolean().optional() })).min(1).max(40) })).max(6).optional().describe("What the project keeps, such as Patients, with its columns"),
       theme: z.record(z.string(), z.unknown()).optional().describe("Such as { primary: \"#0A7A5A\", font: \"editorial\", look: \"line\" }"),
+      layout: z.record(z.string(), z.string()).optional().describe(LAYOUTS), opening: z.record(z.string(), z.string()).optional().describe(OPENINGS),
+      places: z.record(z.string(), z.enum(PLACES)).optional().describe(`In a site, where a module is, such as { catalog: "home" }. ${WHERE}`),
     },
     run: (choices) => { const { spec: made, assumed, missing: lacks } = plan(choices, catalog); return { spec: checked(made, catalog), assumed, missing: lacks }; } },
   { name: "search_parts", description: "Finds parts by what they do, best first. Without a query, lists all of them. level: layout (grid, layer), element (button, table), section (a band of a site), block (a piece with data), structure (a whole screen) or own (made by the project). anywhere: true means it can go in any page.", input: { query: z.string().max(500).optional(), level: z.enum(["layout", "element", "section", "block", "structure", "own"]).optional() },
@@ -65,7 +75,7 @@ export const operations = (catalog = loadCatalog()) => [
     run: ({ spec: value, changes }) => ({ spec: checked(edit(value, changes), catalog) }) },
   { name: "list_modules", description: "What a project can do, such as a blog, a cart or an account. level ready: works as it is, once the texts are written. level base: the screens work and need a server, described in needs.", input: {},
     run: () => modules(catalog) },
-  { name: "add_module", description: "Adds something the project does, with every screen it takes, and what it depends on. Its texts are samples to replace. Gives the new spec back.", input: { spec, module: z.enum(Object.keys(MODULES)), data: z.string().optional().describe("For records, import and dashboard: which data, when there is more than one"), area: z.string().optional().describe("In a site: the area where the team works") },
+  { name: "add_module", description: "Adds something the project does, with every screen it takes, and what it depends on. Its texts are samples to replace. Gives the new spec back.", input: { spec, module: z.enum(Object.keys(MODULES)), data: z.string().optional().describe("For records, import and dashboard: which data, when there is more than one"), area: z.string().optional().describe("In a site: the area where the team works"), place: z.enum(PLACES).optional().describe(`For blog, catalog and contact. ${WHERE}`) },
     run({ spec: value, module, ...options }) {
       // A spec without screens is a fair place to start.
       const problems = validate(value, catalog);
@@ -73,6 +83,11 @@ export const operations = (catalog = loadCatalog()) => [
       const made = addModule(value, module, catalog, options);
       return { ...made, missing: missing(made.spec, catalog) };
     } },
+  { name: "place_module", description: `Moves the blog, the catalog or the contact of a site to another place, with its pages, and corrects the links. ${WHERE}`, input: { spec, module: z.enum(Object.keys(MODULES).filter((id) => MODULES[id].places)), place: z.enum(PLACES) },
+    run: ({ spec: value, module, place }) => ({ spec: checked(placeModule(checked(value, catalog), module, place, catalog), catalog) }) },
+  { name: "list_designs", description: "Whole looks and basic color schemes to start from, in the shape of design.json: theme, layout and opening.", input: {}, run: () => ({ designs: DESIGNS, schemes: SCHEMES, layout: LAYOUT, opening: OPENING }) },
+  { name: "apply_design", description: "Changes how a project looks, without touching what it has. Takes a design.json, such as one the person pasted or one from list_designs. Colors that are hard to read are refused, with the reason.", input: { spec, design: z.object({ theme: z.record(z.string(), z.unknown()).optional(), layout: z.record(z.string(), z.string()).optional(), opening: z.record(z.string(), z.string()).optional(), version: z.number().optional() }) },
+    run({ spec: value, design }) { const problems = checkDesign(design, catalog); return problems.length ? { problems } : { spec: checked(applyDesign(checked(value, catalog), design), catalog) }; } },
   { name: "what_is_missing", description: "What a project still needs, worked out from what it has. weight blocks: it does not work without this. soon: somebody will miss it. idea: it gets better. who: owner is a question for the person, builder is work for you. fix.module goes to add_module, and fix.change to change_spec.", input: { spec },
     run({ spec: value }) { const problems = validate(value, catalog); return problems.length ? { problems } : { missing: missing(value, catalog) }; } },
   { name: "preview_file", description: "The code that one file of the project would have. check_spec lists the files.", input: { spec, path: z.string().max(300) },

@@ -10,11 +10,13 @@ import { Select } from "@/ui/select/select";
 import { cn } from "@/lib/cn";
 import { validate } from "../../composer/compose.mjs";
 import { readCsv } from "../../composer/csv.mjs";
-import { modules, MODULES } from "../../composer/modules.mjs";
+import { applyDesign, DESIGNS, type Design } from "../../composer/design.mjs";
+import { modules, MODULES, type Place } from "../../composer/modules.mjs";
 import { LOCALES, plan, TYPES, type Column, type FieldKind } from "../../composer/plan.mjs";
 import { slug } from "../../composer/validate.mjs";
 import { catalog, KITS, type Spec } from "./catalog";
-import { ThemeFields, type Theme } from "./controls";
+import { PlaceField, ThemeFields } from "./controls";
+import { DesignFile, DesignTiles, SchemeTiles } from "./design";
 import { useWords } from "./i18n";
 import { deleteDraft, readDraft, written, type Project } from "./project";
 import { LANGUAGE_NAMES, type Language } from "./words";
@@ -91,7 +93,10 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
   const [currency, setCurrency] = useState<string>();
   const [picked, setPicked] = useState<string[]>();
   const [sources, setSources] = useState<Source[]>([]);
-  const [theme, setTheme] = useState<Theme>();
+  const [design, setDesign] = useState<Design>(DESIGNS.classic);
+  /** The same rules as in the project: what the new design does not say stays. */
+  const restyle = (next: Design) => setDesign((now) => { const { theme, layout } = applyDesign({ kind: "site", theme: now.theme, layout: now.layout }, { ...next, opening: undefined }); return { theme, layout, opening: { ...now.opening, ...next.opening } }; });
+  const [asked, setPlaces] = useState<Record<string, Place>>({});
   const [tried, setTried] = useState(false);
   const [refused, setRefused] = useState<string>();
   const [opened, setOpened] = useState<string>();
@@ -101,6 +106,8 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
   const speaks = language ?? shown;
   const money = currency ?? sources.find((one) => one.csv?.currency)?.csv?.currency ?? LOCALES[speaks][1];
   const chosen = picked ?? TYPES[type]?.modules ?? [];
+  // In a site about you, products and articles are pages like the others. In a shop, they have a menu of their own.
+  const places = useMemo(() => Object.fromEntries(TYPES[type]?.kind === "site" ? chosen.filter((id) => MODULES[id].places).map((id): [string, Place] => [id, asked[id] ?? (type === "shop" && id === "catalog" ? "area" : "site")]) : []), [type, chosen, asked]);
   const keeps = chosen.some((id) => MODULES[id].data);
 
   /** What stops the project, in the words of the person. */
@@ -131,9 +138,9 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
     if (problem) return undefined;
     try {
       const data = keeps ? sources.map((source) => (source.csv ? { id: source.csv.id, source: source.csv.source } : { name: source.name, columns: source.rows.filter((row) => row.label.trim()).map(({ label, type: kind, options, required }): Column => ({ label, type: kind, required, ...(kind === "options" ? { options: optionsOf(options) } : {}) })) })) : [];
-      return { ...plan({ type, name, language: speaks, currency: money, modules: chosen, theme, data }, catalog), error: undefined };
+      return { ...plan({ type, name, language: speaks, currency: money, modules: chosen, ...design, places, data }, catalog), error: undefined };
     } catch (error) { return { error: (error as Error).message }; }
-  }, [problem, type, name, speaks, money, chosen, keeps, theme, sources]);
+  }, [problem, type, name, speaks, money, chosen, keeps, design, places, sources]);
 
   function build() {
     setTried(true);
@@ -163,7 +170,7 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-balance">{t("What do you want to build?")}</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">{t("Choose, and get a project that works. No AI is involved here: the same choices always give the same code.")}</p>
+      <p className="mt-3 max-w-2xl text-muted-foreground">{t("Set the starting point of a project: layout, colors, pages and code that works. Your AI goes on from there. This is not a finished site, and no AI is involved here.")}</p>
       {draft && (
         <div className="panel mt-6 flex flex-wrap items-center gap-3 rounded-lg p-4 text-sm">
           <p className="min-w-0 flex-1 basis-60"><strong className="block font-medium">{draft.base.name}</strong><span className="text-muted-foreground">{t("Your draft is kept only in this browser.")}</span></p>
@@ -188,6 +195,10 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
           </fieldset>
           {type && (
             <>
+              <Step title={t("Layout")}>
+                <p className="-mt-2 text-sm text-muted-foreground">{t("Pick one to start from. Menu, footer and colors can be changed one by one later, with the page in front of you.")}</p>
+                <DesignTiles design={design} site={TYPES[type].kind === "site"} hideLegend onChange={restyle} className="grid-cols-2 sm:grid-cols-3 xl:grid-cols-4" />
+              </Step>
               <Step title={t("The basics")}>
                 <div className="grid gap-4 sm:grid-cols-3">
                   <Field label={t("Name of the project")}>{(control) => <Input {...control} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
@@ -198,10 +209,11 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
               <Step title={t("What it does")}>
                 {TYPES[type].kind === "site" && <p className="-mt-2 text-sm text-muted-foreground">{t("The screens of the team go inside the site, in an area of their own.")}</p>}
                 <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-                  {modules(catalog).filter(({ only }) => TYPES[type].kind === "site" || only !== "site").map(({ id, purpose, needs }) => (
+                  {modules(catalog).filter(({ only }) => TYPES[type].kind === "site" || only !== "site").map(({ id, purpose, needs, places: options }) => (
                     <li key={id}>
                       <Checkbox label={named(id)} description={t(purpose)} checked={chosen.includes(id)} onCheckedChange={(on) => setPicked(on === true ? [...chosen, id] : chosen.filter((other) => other !== id))} />
                       <p className="mt-1 ps-7.5 text-xs text-muted-foreground">{needs ? `${t("Needs")}: ${t(needs)}` : t("Works as it is")}</p>
+                      {options && chosen.includes(id) && <div className="mt-2 ps-7.5"><PlaceField id={id} places={options} place={places[id]} onChange={(next) => setPlaces({ ...asked, [id]: next })} /></div>}
                     </li>
                   ))}
                 </ul>
@@ -227,7 +239,11 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
                   )}
                 </Step>
               )}
-              <Step title={t("How it looks")}><div className="grid gap-4 sm:grid-cols-3"><ThemeFields theme={theme} onChange={setTheme} /></div></Step>
+              <Step title={t("How it looks")}>
+                <SchemeTiles design={design} onChange={restyle} className="grid-cols-3 sm:grid-cols-6" />
+                <div className="grid gap-4 sm:grid-cols-3"><ThemeFields theme={design.theme} onChange={(theme) => setDesign({ ...design, theme })} /></div>
+                <div><DesignFile design={design} onApply={restyle} /></div>
+              </Step>
             </>
           )}
         </div>

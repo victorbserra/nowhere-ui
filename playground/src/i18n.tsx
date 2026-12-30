@@ -32,7 +32,14 @@ export const useWords = () => use(LanguageContext);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState(() => firstLanguage(window.location.search, navigator.languages));
-  useEffect(() => { document.documentElement.lang = LOCALES[language][0]; }, [language]);
+  useEffect(() => {
+    document.documentElement.lang = LOCALES[language][0];
+    // The address follows the choice, so a reload or a shared link opens in the same language.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("lang") === language) return;
+    url.searchParams.set("lang", language);
+    window.history.replaceState(window.history.state, "", url);
+  }, [language]);
   const value = useMemo(() => ({ language, setLanguage, ...translator(language) }), [language]);
   return <LanguageContext value={value}><LocaleProvider locale={LOCALES[language][0]} labels={catalog.locales[language]}>{children}</LocaleProvider></LanguageContext>;
 }
