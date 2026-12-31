@@ -7,7 +7,7 @@ export function Comparison({ columns, rows, title, ...frame }: SectionFrame & { 
   const { t } = useLocale();
   return (
     <Section title={title} {...frame}>
-      <div role="region" aria-label={title ?? columns.join(", ")} tabIndex={0} className="overflow-x-auto">
+      <div role="region" aria-label={title ?? columns.join(", ")} tabIndex={0} className="relative overflow-x-auto">
         <table className="w-full min-w-lg border-collapse text-foreground">
           <thead><tr className="border-b border-border"><td />{columns.map((column) => <th key={column} scope="col" className="px-4 py-3 text-start font-semibold">{column}</th>)}</tr></thead>
           <tbody>
