@@ -55,10 +55,26 @@ part("countdown", '<time :datetime="p.date">{{p.label}} {{remaining}}</time>', '
 part("counter metric", '<div class="space-y-2"><span>{{p.label}}</span><strong class="block text-3xl tabular-nums">{{fmt(value,p.format)}}{{p.suffix}}</strong><small v-if="p.previous">{{((value-p.previous)/p.previous*100).toFixed(1)}}%</small></div>');
 
 // Native controls retain browser keyboard and form semantics.
-for (const [id,type] of Object.entries({input:"text",date:"date","date-field":"date","time-input":"time","number-input":"number","amount-input":"number","code-input":"text",slider:"range","color-input":"color","inline-edit":"text"})) {
+for (const [id,type] of Object.entries({input:"text",date:"date","date-field":"date","time-input":"time","number-input":"number","amount-input":"number","code-input":"text",slider:"range","inline-edit":"text"})) {
   part(id,`<label class="grid gap-2">{{p.label}}<input type="${type}" class="${input}" :value="value" :step="p.step" :min="p.min" :max="p.max" :placeholder="p.placeholder" :required="p.required" :disabled="p.disabled" :maxlength="p.length" @input="update(${['number','range'].includes(type)?'!$event.target.value.length ? null : $event.target.valueAsNumber':'$event.target.value'})" @keydown.enter="emit('action',value)"/></label>`);
 }
 part("checkbox switch",`<label class="inline-flex min-h-11 items-center gap-3"><input type="checkbox" :role="kind==='switch'?'switch':undefined" :checked="value" :disabled="p.disabled" class="size-5 accent-primary" @change="update($event.target.checked)"/>{{p.label}}<slot/></label>`);
+part("color-input",`<div role="group" :aria-label="p.label" class="flex flex-col gap-3">
+  <div class="flex h-10 items-center gap-2 rounded-md border border-input bg-card px-2 focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/25">
+    <input type="color" :aria-label="p.label" :value="color" @input="choose($event.target.value)" class="size-7 shrink-0 cursor-pointer rounded-sm border border-border bg-transparent p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"/>
+    <input :aria-label="p.hexLabel||p.label+', #'" :value="draft??color" maxlength="7" spellcheck="false" class="min-w-0 flex-1 bg-transparent font-mono text-sm text-foreground outline-none" @input="choose($event.target.value)" @blur="draft=null"/>
+  </div>
+  <div v-if="swatches.length" class="flex flex-wrap gap-2">
+    <button v-for="s in swatches" :key="s.color" type="button" :aria-label="s.name" :title="s.name" :aria-pressed="s.color.toUpperCase()===color" :style="{backgroundColor:s.color}" class="size-8 rounded-full border border-border aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-card" @click="choose(s.color)"/>
+  </div>
+</div>`,`const valid=s=>/^#[0-9a-f]{6}$/i.test(s)
+const draft=ref(null)
+const color=computed(()=>valid(value.value)?value.value.toUpperCase():"#000000")
+const swatches=computed(()=>(p.swatches||[]).filter(s=>valid(s.color)))
+function choose(text){
+ const full=text.startsWith("#")?text:"#"+text
+ if(valid(full)){draft.value=null;update(full.toUpperCase())}else draft.value=text
+}`);
 part("color-wheel", `<div role="slider" tabindex="0" :aria-label="p.label" aria-valuemin="0" aria-valuemax="359" :aria-valuenow="Math.round(hue)%360" :aria-valuetext="Math.round(hue)%360+'°'"
  class="relative aspect-square w-full cursor-crosshair touch-none rounded-full outline-offset-4 select-none focus-visible:outline-2 focus-visible:outline-primary"
  :style="{background:spectrum}" @pointerdown="pick($event,true)" @pointermove="pick($event,false)" @keydown="rotate">
