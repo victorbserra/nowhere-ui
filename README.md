@@ -6,6 +6,8 @@ An open library of React parts, made for AI agents as well as for people. Descri
 
 ![The Playground, with a shop made from a few choices](https://raw.githubusercontent.com/victorbserra/nowhere-ui/main/.github/playground.jpg)
 
+See [agent interfaces with AG-UI and A2UI](AGENT-UI.md).
+
 See [performance settings](PERFORMANCE.md) and the [weekly device test plan](WEEKLY.md).
 
 [Generate an editable application](NEXT.md#application-export) for web, Expo, Kotlin or SwiftUI. See the [two-page example](examples/orders.json).

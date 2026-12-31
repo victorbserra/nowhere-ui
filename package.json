@@ -66,6 +66,14 @@
     "./modules": {
       "types": "./composer/modules.d.mts",
       "default": "./composer/modules.mjs"
+    },
+    "./ag-ui": {
+      "types": "./composer/ag-ui.d.mts",
+      "default": "./composer/ag-ui.mjs"
+    },
+    "./a2ui": {
+      "types": "./composer/a2ui.d.mts",
+      "default": "./composer/a2ui.mjs"
     }
   },
   "files": [
@@ -81,6 +89,7 @@
     "PERFORMANCE.md",
     "WEEKLY.md",
     "NEXT.md",
+    "AGENT-UI.md",
     "examples/orders.json",
     "SECURITY.md"
   ],
@@ -100,10 +109,14 @@
     "prepack": "npm run playground:build && node scripts/prepare-npm.mjs"
   },
   "dependencies": {
+    "@a2ui/web_core": "0.18.0",
+    "@ag-ui/client": "1.0.9",
+    "@ag-ui/core": "1.0.9",
     "@babel/parser": "7.29.2",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@vue/compiler-sfc": "3.5.48",
     "papaparse": "5.7.2",
+    "rxjs": "7.8.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
