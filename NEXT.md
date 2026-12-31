@@ -134,3 +134,79 @@ Use unique lowercase IDs for inputs and buttons. The accent is a six-digit hex c
 - HTML dispatches a bubbling `nowhere-action` event. Read `event.detail.id` and `event.detail.values`.
 
 For this example the button gives the host `continue` and a snapshot such as `{"name":"Demo"}`. Validate submissions in the host. The generated screen makes no requests. Test native accessibility on devices and check hydration inside your framework before release.
+
+### Responsive dashboards
+
+Use **Framework → Portable screen → Dashboard** for a starter. The editor keeps the form and dashboard drafts separate while mounted. Pick `layout: "grid"` for up to two columns and `layout: "stack"` for a single column. The default is a stack. Menus span the available width.
+
+```json
+{
+  "version": 1,
+  "title": "Orders",
+  "language": "en",
+  "accent": "#154b80",
+  "layout": "grid",
+  "blocks": [
+    {
+      "type": "menu",
+      "label": "Menu",
+      "items": [
+        {
+          "id": "overview",
+          "label": "Overview"
+        },
+        {
+          "id": "orders",
+          "label": "Orders"
+        }
+      ]
+    },
+    {
+      "type": "bar-chart",
+      "label": "Orders by day",
+      "items": [
+        {
+          "label": "Mon",
+          "value": 12
+        },
+        {
+          "label": "Tue",
+          "value": 18
+        },
+        {
+          "label": "Wed",
+          "value": 9
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "label": "Daily report",
+      "columns": [
+        "Day",
+        "Orders"
+      ],
+      "rows": [
+        [
+          "Mon",
+          12
+        ],
+        [
+          "Tue",
+          18
+        ],
+        [
+          "Wed",
+          9
+        ]
+      ]
+    }
+  ]
+}
+```
+
+- A menu contains 1–12 labeled actions. Selecting an item forwards its ID and the current field values through the button callback. The host decides how to navigate. Keep IDs unique across all menus, buttons and inputs.
+- A table takes 1–8 column names and 1–50 rows of strings or numbers. Match each row to the column count. The web version uses a caption, column headers and a focusable scroll area. Native rows repeat the column name with each value.
+- A bar chart displays 1–24 labeled nonnegative numbers with a visible value. The longest bar represents the largest value. Zero-only data yields empty bars. Regenerate after changing data to recalculate widths.
+
+These are static snapshots for prototyping. The chart and table each own their data. To show live records, connect both to the same data source in your application.

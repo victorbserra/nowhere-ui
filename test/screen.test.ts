@@ -9,7 +9,8 @@ import { parse as parseTSX } from "@babel/parser";
 import { renderScreen, screenTargets } from "../composer/screen.mjs";
 
 const sample = {"version":1,"title":"Contact","language":"en","accent":"#154b80","blocks":[{"type":"text","text":"How can we help?"},{"type":"input","label":"Name","id":"name"},{"type":"disclosure","label":"Details","text":"Your app handles this request."},{"type":"button","label":"Continue","id":"continue"}]};
-test("the CLI emits the same editable screen for all targets", () => {
+const dashboard = {"version":1,"title":"Contact","language":"en","accent":"#154b80","blocks":[{"type":"menu","label":"Menu","items":[{"id":"overview","label":"Overview"},{"id":"orders","label":"Orders"}]},{"type":"bar-chart","label":"Orders by day","items":[{"label":"Mon","value":12},{"label":"Tue","value":18},{"label":"Wed","value":9}]},{"type":"table","label":"Daily report","columns":["Day","Orders"],"rows":[["Mon",12],["Tue",18],["Wed",9]]},{"type":"input","label":"Name","id":"name"},{"type":"disclosure","label":"Details","text":"Your app handles this request."},{"type":"button","label":"Continue","id":"continue"}],"layout":"grid"};
+test.each([sample,dashboard])("the CLI emits the same editable screen for all targets %#", (sample) => {
   const dir = mkdtempSync(join(tmpdir(), "screen-"));
   try {
     const cli = fileURLToPath(new URL("../composer/cli.mjs", import.meta.url));
@@ -37,4 +38,20 @@ test("rejects ambiguous actions and escapes markup in a read-only article",()=>{
     expect(code).not.toContain("<script>bad()");
     expect(code).not.toContain("<img src=x>");
   }
+});
+test("dashboard shape and safe labels",()=>{
+  const [menu,chart,table] = dashboard.blocks;
+  expect(()=>renderScreen("react",{...dashboard,blocks:[menu,menu]})).toThrow(/unique/);
+  expect(()=>renderScreen("html",{...dashboard,blocks:[{...table,rows:[["A"]]}]})).toThrow(/cell/);
+  expect(()=>renderScreen("nuxt",{...dashboard,blocks:[{...chart,items:[{label:"a",value:-1}]}]})).toThrow();
+  const spec = {...dashboard,blocks:[{...menu,label:'"<test>'},{...chart,items:[{label:"<test>",value:0}]},{...table,rows:[["<test>",0]]}]};
+  for (const t of screenTargets) {
+    const {code} = renderScreen(t,spec);
+    expect(code).not.toMatch(/<test>|NaN%|Infinity%/);
+    expect(code).toContain("0%");
+  }
+  const {code} = renderScreen("html",spec);
+  expect(code).toContain('aria-label="&quot;&lt;test&gt;"');
+  expect(code).toContain('<td>&lt;test&gt;</td>');
+  expect(code).toContain('<th scope="col">Day</th>');
 });

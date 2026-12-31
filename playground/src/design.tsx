@@ -188,9 +188,16 @@ const ScreenEditor = lazy(() => import("./screen-editor"));
 function FrameworkExport({title, accent}: {title:string; accent?:string}) {
   const { t, language } = useWords();
   const [portable, show] = useState(false);
-  const [source, update] = useState<string>();
+  const [drafts, setDrafts] = useState<Record<string,string>>({});
+  const [preset, selectPreset] = useState("form");
+  const update = (text:string) => setDrafts(old=>({...old,[preset]:text}));
   const [format, changeFormat] = useState("react");
-  const example = JSON.stringify({version:1,title,language,accent:accent ?? "#154b80",blocks:[
+  const items = [12,18,9].map((value,index)=>({label:t("Day")+" "+(index+1),value}));
+  const example = JSON.stringify({version:1,title,language,accent:accent ?? "#154b80",layout:preset==="dashboard"?"grid":"stack",blocks:preset==="dashboard"?[
+    {type:"menu",label:t("Menu"),items:[{id:"overview",label:t("Overview")},{id:"orders",label:t("Orders")}]},
+    {type:"bar-chart",label:t("Orders by day"),items},
+    {type:"table",label:t("Daily report"),columns:[t("Day"),t("Orders")],rows:items.map(item=>[item.label,item.value])}
+  ]:[
     {type:"input",id:"name",label:t("Name")},
     {type:"disclosure",label:t("Details"),text:t("Your app handles this request.")},
     {type:"button",id:"continue",label:t("Continue")}
@@ -203,7 +210,13 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
   const bundle = platformBundle(catalog, target, parts.length ? parts : ["button"], root);
   return <Part name="Framework" className="w-[25rem]">
     <Checkbox label={t("Portable screen")} checked={portable} onCheckedChange={v=>show(v===true)} />
-    {portable ? <Suspense fallback={<p role="status">…</p>}><ScreenEditor text={source ?? example} setText={update} target={format} setTarget={changeFormat}/></Suspense> : <>
+    {portable ? <Suspense fallback={<p role="status">…</p>}><label className="grid gap-2">{t("Screen example")}
+        <select className="min-h-11 rounded border border-border bg-card px-2" value={preset} onChange={e=>selectPreset(e.target.value)}>
+          <option value="form">{t("Form")}</option>
+          <option value="dashboard">{t("Dashboard")}</option>
+        </select>
+      </label>
+      <ScreenEditor text={drafts[preset] ?? example} setText={update} target={format} setTarget={changeFormat}/></Suspense> : <>
     <label className="grid gap-2">{t("Existing project")}
       <select className="min-h-11 rounded border border-border bg-card px-2" value={target} onChange={event => {
         changeTarget(event.target.value);
