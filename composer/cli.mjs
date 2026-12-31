@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { auditSource } from "./audit.mjs";
 import { adaptNext } from "./next-local.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -25,6 +26,7 @@ Start
                                    planned from choices: --name, --language en|pt|it|es, --currency, --modules blog,cart, --data
       --kit <${kits().join("|")}>
       --spec <file.json>
+  audit                          Review local React sources without running them
   next                           Inspect an existing Next.js project locally
   next plan <parts...>           Preview isolated client entries and dependencies
   next apply <parts...>          Add missing files only, without changing routes or CSS
@@ -67,7 +69,7 @@ const OPTIONS = {
   kit: { type: "string" }, combo: { type: "string" }, port: { type: "string" }, purpose: { type: "string" }, spec: { type: "string" }, type: { type: "string" }, language: { type: "string" }, currency: { type: "string" }, modules: { type: "string" }, data: { type: "string" }, screen: { type: "string" }, name: { type: "string" }, title: { type: "string" }, id: { type: "string" }, area: { type: "string" }, dates: { type: "string" },
   "inspect-only": { type: "boolean" }, json: { type: "boolean" }, preview: { type: "boolean" }, config: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 };
-const COMMANDS = ["next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
+const COMMANDS = ["audit", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, "")); } catch (error) { throw new Error(`Cannot read ${path}: ${error.message}`); } };
 /** In a terminal, text comes without quotes. */
 const readValue = (text) => { try { return JSON.parse(text); } catch { return text; } };
@@ -107,6 +109,17 @@ function run(command, args, options) {
   if (options.dates && !["dmy", "mdy"].includes(options.dates)) throw new Error('--dates must be "dmy" or "mdy"');
 
   switch (command) {
+    case "audit": {
+      if (args.length) throw new Error("Run audit from the project directory");
+      const value = auditSource(cwd);
+      return { value, print() {
+        console.log(value.status, value.scanned, "files", value.counts);
+        for (const f of value.findings) console.log(f.path + ":" + f.line, f.rule, f.action, f.verify);
+        for (const f of value.skipped) console.log("Skipped", f.path, f.reason);
+        if (value.truncated) console.log("Report truncated");
+        console.log(value.guidance);
+      } };
+    }
     case "next": {
       const [mode = "inspect", ...parts] = args;
       if (!["inspect", "plan", "apply"].includes(mode) || (mode === "inspect" ? parts.length : !parts.length))

@@ -10,6 +10,8 @@ See [performance settings](PERFORMANCE.md) and the [weekly device test plan](WEE
 
 [Integrate with an existing Next.js project](NEXT.md) using the local CLI, the host agent or a component ZIP from the Playground.
 
+Run `nowhere-ui audit --json` in an existing React project for a [local source review](NEXT.md#local-source-review). The same checks are available to the host agent through `audit_source`.
+
 ## Quick start
 
 Use Node.js 20.19 or a newer supported LTS version.

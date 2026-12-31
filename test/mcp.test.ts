@@ -26,11 +26,12 @@ test("Next inspection stays local and returns no private package fields", async 
   expect((await call("plan_next", { parts: ["button"] })).data.entries).toEqual(result.data.entries);
 });
 
-test("inspect-only mode offers just the two planning tools", async () => {
+test("inspect-only mode offers only review and planning tools", async () => {
   const reader = new Client({ name: "reader", version: "1" });
   try {
     await reader.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("../composer/cli.mjs", import.meta.url)), "mcp", "--inspect-only"], cwd: root }));
-    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["inspect_next", "plan_next"]);
+    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["audit_source", "inspect_next", "plan_next"]);
+    expect((await reader.callTool({ name: "audit_source", arguments: { folder: ".." } })).isError).toBe(true);
   } finally { await reader.close(); }
 }, 60000);
 

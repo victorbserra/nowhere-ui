@@ -1,3 +1,4 @@
+import { auditSource } from "./audit.mjs";
 import { adaptNext } from "./next-local.mjs";
 import { nextParts } from "./next.mjs";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -66,6 +67,9 @@ export function createServer(root = process.cwd(), inspectOnly = false) {
   /** Lists that are empty say nothing. */
   const brief = (report, dryRun) => ({ ...(dryRun ? { preview: true } : {}), ...Object.fromEntries(Object.entries(report).filter(([, value]) => !Array.isArray(value) || value.length)), ...(!dryRun && (report.installed.length || report.uninstalled.length) ? { next: "npm install" } : {}) });
 
+  tool("audit_source", "Review React source locally. Returns relative paths, lines and checks. Never executes project code.", {
+    folder: z.string().min(1).max(300).default(".")
+  }, reads, ({ folder }) => auditSource(locate(folder)));
   tool("inspect_next", "Inspect a local Next.js project and preview changes without writing. Let the host agent run the CLI after review.", {
     folder: z.string().min(1).max(300).default("."), parts: z.array(z.enum(nextParts)).max(nextParts.length).default([])
   }, reads, ({ folder, parts }) => adaptNext(locate(folder), catalog, parts));

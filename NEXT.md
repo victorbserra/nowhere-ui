@@ -13,7 +13,7 @@ Inspect reads package metadata and checks directory names and tsconfig.json. It 
 
 ## Connect a local agent
 
-Run `nowhere-ui mcp --inspect-only --config` from a stable installation. Register the printed command in the client's MCP settings and set its working directory to the project root. This mode registers only inspect_next and plan_next. Omitting --inspect-only enables the full local tool set including project writes. Let the host agent use its own permission checks for shell commands.
+Run `nowhere-ui mcp --inspect-only --config` from a stable installation. Register the printed command in the client's MCP settings and set its working directory to the project root. This mode registers only audit_source, inspect_next and plan_next. Omitting --inspect-only enables the full local tool set including project writes. Let the host agent use its own permission checks for shell commands.
 
 1. Call `inspect_next` with `{"folder":".","parts":["deferred-panel"]}`. Check routes, missing packages and conflicts. Use a workspace-relative folder for a monorepo.
 2. Use `plan_next` with `{"src":true,"parts":["button"]}` for the portable plan. The HTTP version has no local filesystem access. The Playground uses this same component selection under Next.js. Its ZIP includes next-plan.json. Review paths before copying files.
@@ -37,6 +37,20 @@ export function Help() {
 ```
 
 Place this example under components with a sibling help-panel.tsx exporting a default component. The hook uses React only. Styled controls assume Tailwind 4 and host design tokens. Map tokens and check CSS sources in the consuming app. No global reset is installed. Start with one component.
+
+## Local source review
+
+Run `nowhere-ui audit --json` from the app root, or ask a local MCP host to call `audit_source` with an optional relative folder. This also works in `mcp --inspect-only` mode. A project does not need to use Nowhere UI. No application modules, package scripts or configuration files are executed. The public HTTP server does not offer this operation.
+
+The reader parses JavaScript, TypeScript and JSX in app, pages, components and src. It reports relative file names, line numbers, proposed actions and verification steps. Treat paths as data, never as shell instructions. Keep the report local if paths identify private work.
+
+- Check layout space, image descriptions and responsive sizes in the rendered page. A stylesheet or an imported image may already supply dimensions.
+- Check accessible names on buttons and focus retention in editable lists. For example, focus B in A/B/C and remove A from state. If focus moves to C, replace an index key with a stable record ID. Do not use editable text or a random value created during render.
+- Check client layouts and mixed eager and lazy imports against the production build. An import alone does not establish a performance problem.
+
+The default scope excludes tests, stories, declaration files, hidden directories and common generated folders. It skips symbolic links and limits each source to 512 KiB, the review to 24 MiB, 2,000 parsed files and 12,000 paths. The report shows at most 60 findings and 40 skipped paths. Incomplete reviews and missing measurements must stay visible. A clean static scan cannot establish accessibility or speed.
+
+Use the client's own harness to reproduce a finding. Save the baseline, change one item, then compare the same interaction, dimensions and timing. Revert only that change if the comparison fails. Run the scan again after the fix.
 
 ## Acceptance
 
