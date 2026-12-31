@@ -74,8 +74,18 @@ jobs:
             xcrun simctl bootstatus "$id" -b
             xcrun simctl install "$id" "$app"
             xcrun simctl launch "$id" dev.nowhere.sample
-            sleep 6
-            xcrun simctl io "$id" screenshot "shots/$kind.png"
+            # First boot can leave SpringBoard in front after launch succeeds.
+            for attempt in 1 2 3; do
+              sleep 20
+              xcrun simctl io "$id" screenshot "shots/$kind.png"
+              if xcrun simctl spawn "$id" launchctl list | grep 'dev.nowhere.sample' | grep -E '^[0-9]+'; then
+                sleep 10
+                xcrun simctl io "$id" screenshot "shots/$kind.png"
+                break
+              fi
+              test "$attempt" != 3
+              xcrun simctl launch "$id" dev.nowhere.sample
+            done
             xcrun simctl shutdown "$id"
           done
       - name: Enable KVM for runner
