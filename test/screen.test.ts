@@ -10,7 +10,16 @@ import { renderScreen, screenTargets } from "../composer/screen.mjs";
 
 const sample = {"version":1,"title":"Contact","language":"en","accent":"#154b80","blocks":[{"type":"text","text":"How can we help?"},{"type":"input","label":"Name","id":"name"},{"type":"disclosure","label":"Details","text":"Your app handles this request."},{"type":"button","label":"Continue","id":"continue"}]};
 const dashboard = {"version":1,"title":"Contact","language":"en","accent":"#154b80","blocks":[{"type":"menu","label":"Menu","items":[{"id":"overview","label":"Overview"},{"id":"orders","label":"Orders"}]},{"type":"bar-chart","label":"Orders by day","items":[{"label":"Mon","value":12},{"label":"Tue","value":18},{"label":"Wed","value":9}]},{"type":"table","label":"Daily report","columns":["Day","Orders"],"rows":[["Mon",12],["Tue",18],["Wed",9]]},{"type":"input","label":"Name","id":"name"},{"type":"disclosure","label":"Details","text":"Your app handles this request."},{"type":"button","label":"Continue","id":"continue"}],"layout":"grid"};
-test.each([sample,dashboard])("the CLI emits the same editable screen for all targets %#", (sample) => {
+const controls = {...sample,blocks:[
+  {type:"heading",text:"Preferences"},{type:"divider"},{type:"progress",label:"Order",value:50},
+  {type:"switch",id:"updates",label:"Alerts"},{type:"textarea",id:"notes",label:"Notes"},
+  {type:"button",id:"save",label:"Save"}
+]};
+test("checks ranges and action IDs on portable controls",()=>{
+  for(const value of [-1,0.5,101]) expect(()=>renderScreen("html",{...sample,blocks:[{type:"progress",label:"Order",value}]})).toThrow();
+  expect(()=>renderScreen("react",{...controls,blocks:[...controls.blocks,{type:"input",id:"updates",label:"Updates"}]})).toThrow(/unique/);
+});
+test.each([sample,dashboard,controls])("the CLI emits the same editable screen for all targets %#", (sample) => {
   const dir = mkdtempSync(join(tmpdir(), "screen-"));
   try {
     const cli = fileURLToPath(new URL("../composer/cli.mjs", import.meta.url));

@@ -226,7 +226,7 @@ node composer/cli.mjs app android android-orders --spec examples/orders.json
 node composer/cli.mjs app ios ios-orders --spec examples/orders.json
 ```
 
-In the Playground use Download project for kits. In Portable screen, select Mobile app with two screens or paste a single screen or the contents of [orders.json](examples/orders.json), select a target and download the project. The preview shows the first page in HTML. Verify the exported UI in its target environment.
+In the Playground use Download project for kits. In Portable screen, select Mobile app with two screens or paste a single screen or the contents of [orders.json](examples/orders.json), select a target and download the project. Use Preview page to inspect each screen in HTML. Verify the exported UI in its target environment.
 
 The MCP operation `export_application` accepts target, spec, optional full and optional file. Start without file to inspect paths, then request the source for one exact path. The client decides what to write. For local bulk generation let the host agent invoke the CLI. Keep secrets out of the spec and samples.
 
@@ -247,7 +247,11 @@ Next and Nuxt kits prepare client assets on startup. Restart dev after editing t
 
 For a kit, --full copies all 154 entries and 31 feature sources. Only selected behaviors are enabled. Keep the default for a smaller source tree. Use application.json to locate the editable files, read AGENTS.md and connect your own server, permissions, authentication and payment logic. Regenerate into a new directory to review differences. Source generation and distribution builds are distinct steps.
 
-Portable projects accept up to 24 screens. They support text, input, disclosure, button, menu, table and bar chart. Give a menu item or button the ID of the destination page. Wire other actions to your own validated callbacks. Native projects stack these blocks vertically. They do not include the web catalog. Use Android Studio with Gradle 8.11.1, JDK 17 and SDK 35, or open NowhereApp.xcodeproj on a Mac. Change the sample identifier and configure signing before distribution. Run both simulator and device tests before shipping.
+Portable projects accept up to 24 screens. They support heading, text, divider, input, textarea, switch, progress, disclosure, button, menu, table and bar chart. Progress is an integer from 0 to 100. Switch values are the strings "true" or "false". Text fields start empty. Give a menu item or button the ID of the destination page. Wire other actions to your own validated callbacks. Native projects stack these blocks vertically. They do not include the web catalog. Use Android Studio with Gradle 8.11.1, JDK 17 and SDK 35, or open NowhereApp.xcodeproj on a Mac. Change the sample identifier and configure signing before distribution. Run both simulator and device tests before shipping.
+
+### Native build checks
+
+The Native apps workflow exports the two-page example from source on Linux and macOS. It builds an Android debug APK and an unsigned simulator app for iOS. Download artifacts from a successful run within seven days. The APK is for testing. Unzip simulator.zip and install the app on a booted iOS simulator with `xcrun simctl install booted NowhereApp.app`. This does not test device interactions or signing for distribution.
 
 ### Where other projects fit
 

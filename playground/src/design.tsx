@@ -206,7 +206,10 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
   ]};
   const mobile={kind:"portable-app",version:1,name:t("Orders"),pages:[
     {id:"overview",screen:{...dashboard,title:t("Overview")}},
-    {id:"orders",screen:{...form,title:t("Orders"),blocks:[...form.blocks,{type:"button",id:"overview",label:t("Overview")}]}}
+    {id:"orders",screen:{...form,title:t("Orders"),blocks:[{type:"heading",text:t("Order preferences")},
+      {type:"progress",label:t("Order progress"),value:50},
+      {type:"divider"},{type:"switch",id:"updates",label:t("Send updates")},
+      {type:"textarea",id:"notes",label:t("Notes")},...form.blocks,{type:"button",id:"overview",label:t("Overview")}]}}
   ]};
   const example=JSON.stringify(preset==="mobile"?mobile:preset==="dashboard"?dashboard:form,null,2);
   const [parts, choose] = useState<string[]>(["deferred-panel"]);
