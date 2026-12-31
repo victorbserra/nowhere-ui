@@ -1,3 +1,4 @@
+import {rows,mono,expandable,initialValue} from "./mobile-blocks.mjs";
 // Native projects use validated portable screens. No code from the spec is evaluated.
 const androidRoot = "app/src/main/java/dev/nowhere/sample/";
 const str = (s,ios) => '"'+Array.from(String(s), c=>{
@@ -59,9 +60,54 @@ function screenCode(screen,i,ios) {
         return [text(b.label),...b.items.map(a=>text(a.label+" · "+a.value)+"\n"+(ios?
           `ProgressView(value: ${(a.value/max).toFixed(6)})`:`LinearProgressIndicator(progress = { ${(a.value/max).toFixed(6)}f }, modifier = Modifier.fillMaxWidth())`))].join("\n");
       }
+      case "checkbox":return ios?`Button { fields[${q(b.id)}] = String(fields[${q(b.id)}] != "true") } label: {
+          Label(${q(b.label)}, systemImage: fields[${q(b.id)}] == "true" ? "checkmark.square.fill" : "square")
+        }.accessibilityAddTraits(fields[${q(b.id)}] == "true" ? .isSelected : []).frame(minHeight:44)`:
+        `Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value = fields[${q(b.id)}] == "true", role = Role.Checkbox, onValueChange = { fields[${q(b.id)}] = it.toString() }), verticalAlignment = Alignment.CenterVertically) {
+          Checkbox(checked=fields[${q(b.id)}]=="true",onCheckedChange=null)
+          Text(${q(b.label)},Modifier.padding(start=12.dp))
+        }`;
+      case "number-input":return ios?`TextField(${q(b.label)}, text: Binding(get: { fields[${q(b.id)}] ?? "" }, set: { fields[${q(b.id)}] = $0 })).keyboardType(.decimalPad).textFieldStyle(.roundedBorder)`:
+        `OutlinedTextField(value=fields[${q(b.id)}] ?: "", onValueChange={ fields[${q(b.id)}]=it }, keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Decimal), label={ ${text(b.label)} }, modifier=Modifier.fillMaxWidth())`;
+      case "spinner":return ios?`ProgressView { ${text(b.label)} }`:`Row(verticalAlignment=Alignment.CenterVertically) { CircularProgressIndicator(); Text(${q(b.label)},Modifier.padding(start=12.dp)) }`;
+      case "radio-group":
+      case "rating":return ios?`VStack(alignment:.leading) {
+          ${text(b.label)}.bold()
+          ForEach([${b.options.map(q).join(",")}], id: \\.self) { option in
+            Button { fields[${q(b.id)}] = option } label: {
+              HStack { Image(systemName: fields[${q(b.id)}] == option ? "largecircle.fill.circle" : "circle"); Text(verbatim:option) }
+            }.accessibilityAddTraits(fields[${q(b.id)}] == option ? .isSelected : []).frame(minHeight:44)
+          }
+        }`:`Column(Modifier.selectableGroup()) {
+          ${text(b.label)}
+          listOf(${b.options.map(q).join(",")}).forEach { option ->
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(selected=fields[${q(b.id)}]==option,role=Role.RadioButton,onClick={fields[${q(b.id)}]=option}),verticalAlignment=Alignment.CenterVertically){
+              RadioButton(selected=fields[${q(b.id)}]==option,onClick=null)
+              Text(option,Modifier.padding(start=12.dp))
+            }
+          }
+        }`;
+      default: {
+        const entries=rows(b);
+        if(!entries) throw new Error("Unsupported native block "+b.type);
+        if(expandable(b))return entries.map((v,k)=>block({...v,type:"disclosure"},n+"_"+k)).join("\n");
+        const code=entries.map(v=>{
+          const value=b.type==="quote"?"“"+v.text+"”":v.text;
+          if(ios)return (v.label?text(v.label)+".font(.headline)\n":"")+text(value)+(mono(b)?".font(.body.monospaced()).textSelection(.enabled)":b.type==="metric"?".font(.largeTitle)":b.type==="badge"?".font(.caption.bold())":"");
+          return (v.label?`Text(${q(v.label)},style=MaterialTheme.typography.titleMedium)\n`:"")+
+            `Text(${q(value)}${mono(b)?",fontFamily=androidx.compose.ui.text.font.FontFamily.Monospace":b.type==="metric"?",style=MaterialTheme.typography.headlineLarge":""})`;
+        }).join("\n");
+        if(b.type==="list"||b.type==="page-header")return code;
+        return ios?`VStack(alignment:.leading,spacing:8) {
+          ${code}
+        }.padding(12).frame(maxWidth:${b.type==="badge"||b.type==="kbd"?"nil":".infinity"},alignment:.leading).background(.thinMaterial,in:RoundedRectangle(cornerRadius:12))`:
+        `Card { Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+          ${code}
+        } }`;
+      }
     }
   }
-  const defaults=screen.blocks.filter(b=>["switch","input","textarea"].includes(b.type)).map(b=>q(b.id)+(ios?": ":" to ")+q(b.type==="switch"?"false":"")).join(", ");
+  const defaults=screen.blocks.filter(b=>initialValue(b)!==undefined).map(b=>q(b.id)+(ios?": ":" to ")+q(initialValue(b))).join(", ");
   const body=screen.blocks.map(block).join("\n").replaceAll("\n","\n        ");
   const rgb=screen.accent.slice(1);
   const [r,g,b]=rgb.match(/../g).map(x=>parseInt(x,16)/255);
@@ -76,7 +122,7 @@ struct Page${i}: View {
         LazyVStack(alignment: .leading, spacing: 16) {
         ${text(screen.title)}.font(.largeTitle.bold())
         ${body}
-        }.padding()
+        }.padding().frame(maxWidth:760).frame(maxWidth:.infinity)
       }.tint(Color(red: ${r}, green: ${g}, blue: ${b}))
     }
 }
@@ -88,6 +134,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
@@ -98,10 +146,12 @@ import androidx.compose.ui.unit.dp
 fun Page${i}(select: (String, Map<String,String>) -> Unit) {
   val fields = remember { mutableStateMapOf<String,String>(${defaults}) }
   MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = Color(0xFF${rgb}), onPrimary = Color.${white?"White":"Black"})) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+    Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) {
+    Column(Modifier.widthIn(max=760.dp).fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(${q(screen.title)}, style = MaterialTheme.typography.headlineLarge)
         ${body}
+    }
     }
   }
 }

@@ -22,6 +22,18 @@
               {
                 "id": "orders",
                 "label": "Orders"
+              },
+              {
+                "id": "options",
+                "label": "Options"
+              },
+              {
+                "id": "summary",
+                "label": "Summary"
+              },
+              {
+                "id": "help",
+                "label": "Help"
               }
             ]
           },
@@ -137,6 +149,215 @@
             "type": "button",
             "label": "Continue",
             "id": "continue"
+          }
+        ]
+      }
+    },
+    {
+      "id": "options",
+      "screen": {
+        "version": 1,
+        "title": "Options",
+        "language": "en",
+        "accent": "#154b80",
+        "blocks": [
+          {
+            "type": "button",
+            "id": "overview",
+            "label": "Return"
+          },
+          {
+            "type": "checkbox",
+            "id": "gift",
+            "label": "Gift wrap"
+          },
+          {
+            "type": "number-input",
+            "id": "quantity",
+            "label": "Quantity"
+          },
+          {
+            "type": "radio-group",
+            "id": "shipping",
+            "label": "Shipping",
+            "options": [
+              "Delivery",
+              "Pickup"
+            ]
+          },
+          {
+            "type": "rating",
+            "label": "Service",
+            "id": "score",
+            "options": [
+              "★",
+              "★★",
+              "★★★"
+            ]
+          },
+          {
+            "type": "button",
+            "label": "Confirm",
+            "id": "confirm"
+          }
+        ]
+      }
+    },
+    {
+      "id": "summary",
+      "screen": {
+        "version": 1,
+        "title": "Summary",
+        "language": "en",
+        "accent": "#154b80",
+        "blocks": [
+          {
+            "type": "button",
+            "id": "overview",
+            "label": "Return"
+          },
+          {
+            "type": "page-header",
+            "label": "Your order",
+            "text": "Order #123"
+          },
+          {
+            "type": "badge",
+            "text": "Paid"
+          },
+          {
+            "type": "metric",
+            "label": "Total",
+            "text": "$56"
+          },
+          {
+            "type": "card",
+            "label": "Address",
+            "text": "Market Street"
+          },
+          {
+            "type": "alert",
+            "label": "Deadline",
+            "text": "Today at 5 pm"
+          },
+          {
+            "type": "banner",
+            "label": "Delivery",
+            "text": "Free"
+          },
+          {
+            "type": "message",
+            "label": "Customer",
+            "text": "Please ring the bell"
+          },
+          {
+            "type": "empty-state",
+            "label": "Attachments",
+            "text": "No files"
+          }
+        ]
+      }
+    },
+    {
+      "id": "help",
+      "screen": {
+        "version": 1,
+        "title": "Help",
+        "language": "en",
+        "accent": "#154b80",
+        "blocks": [
+          {
+            "type": "button",
+            "id": "overview",
+            "label": "Return"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Shipping",
+              "Billing"
+            ]
+          },
+          {
+            "type": "accordion",
+            "items": [
+              {
+                "label": "Delivery",
+                "text": "Two business days"
+              },
+              {
+                "label": "Pickup",
+                "text": "Available today"
+              }
+            ]
+          },
+          {
+            "type": "faq",
+            "items": [
+              {
+                "label": "Delivery",
+                "text": "Two business days"
+              },
+              {
+                "label": "Pickup",
+                "text": "Available today"
+              }
+            ]
+          },
+          {
+            "type": "description-list",
+            "items": [
+              {
+                "label": "Delivery",
+                "text": "Two business days"
+              },
+              {
+                "label": "Pickup",
+                "text": "Available today"
+              }
+            ]
+          },
+          {
+            "type": "stats",
+            "items": [
+              {
+                "label": "Delivery",
+                "text": "Two business days"
+              },
+              {
+                "label": "Pickup",
+                "text": "Available today"
+              }
+            ]
+          },
+          {
+            "type": "timeline",
+            "items": [
+              {
+                "label": "Delivery",
+                "text": "Two business days"
+              },
+              {
+                "label": "Pickup",
+                "text": "Available today"
+              }
+            ]
+          },
+          {
+            "type": "quote",
+            "text": "Excellent service"
+          },
+          {
+            "type": "kbd",
+            "text": "Enter"
+          },
+          {
+            "type": "code-block",
+            "text": "order.status"
+          },
+          {
+            "type": "spinner",
+            "label": "Checking availability"
           }
         ]
       }

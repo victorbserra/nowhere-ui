@@ -1,3 +1,4 @@
+import {extraBlocks,initialValue,choice,rows,mono,expandable} from "./mobile-blocks.mjs";
 import { z } from "zod";
 
 export const screenTargets = ["react", "next", "vue", "nuxt", "react-native", "html"];
@@ -10,6 +11,7 @@ export const screenSpec = z.strictObject({
   accent: z.string().regex(/^#[a-fA-F0-9]{6}$/),
   layout: z.enum(["stack","grid"]).optional(),
   blocks: z.array(z.discriminatedUnion("type", [
+    ...extraBlocks,
     z.strictObject({ type: z.literal("menu"), label: text, items: z.array(z.strictObject({id,label:text})).min(1).max(12) }),
     z.strictObject({ type: z.literal("bar-chart"), label: text, items: z.array(z.strictObject({label:text,value:z.number().min(0).max(1e12)})).min(1).max(24) }),
     z.strictObject({ type: z.literal("table"), label: text, columns: z.array(text).min(1).max(8),
@@ -58,9 +60,12 @@ export function renderScreen(target, input) {
 .nw-screen :is(h1,p){margin:0}.nw-screen h1{font-size:1.75rem;line-height:1.2}
 .nw-screen label{display:grid;gap:6px;min-width:0}
 .nw-screen :is(input,textarea,button,summary){box-sizing:border-box;min-height:48px;font:inherit;padding:10px}
-.nw-screen input[type=checkbox]{width:24px;vertical-align:middle;accent-color:var(--accent,currentColor)}
+.nw-screen .nw-card{display:grid;gap:8px;padding:16px;border:1px solid #8294a755;border-radius:12px;min-width:0}
+.nw-screen fieldset{min-width:0}
+.nw-screen label:has(input:is([type=checkbox],[type=radio])){display:flex;align-items:center}
+.nw-screen input:is([type=checkbox],[type=radio]){width:24px;vertical-align:middle;accent-color:var(--accent,currentColor)}
 .nw-screen hr{width:100%;border:0;border-top:1px solid currentColor;opacity:.3}
-.nw-screen :is(input:not([type=checkbox]),textarea){width:100%;min-width:0;background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px}
+.nw-screen :is(input:not([type=checkbox],[type=radio]),textarea){width:100%;min-width:0;background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px}
 .nw-screen :is(summary,button){cursor:pointer}.nw-screen button{border:0;border-radius:8px;background:${spec.accent};color:${color};font-weight:600}`;
   if (grid) css += `
 .nw-screen{max-width:68rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(19rem,45%)),1fr));align-items:start}
@@ -86,7 +91,7 @@ export function renderScreen(target, input) {
   css = css.replaceAll(".nw-screen", "."+rootClass).replaceAll(".nw-table", "."+rootClass+" .nw-table").replaceAll(".nw-bars", "."+rootClass+" .nw-bars");
   const ref = i => "screen.blocks[" + i + "]";
   const hasAction = has("menu") || has("button");
-  const field = b => ["switch","input","textarea"].includes(b.type);
+  const field = b=>initialValue(b)!==undefined;
   const hasFields = hasAction || spec.blocks.some(field);
   const lines = spec.blocks.map((block,i) => {
     const b = ref(i), key = literal(block.id ?? "");
@@ -136,10 +141,45 @@ export function renderScreen(target, input) {
     if (block.type==="divider") return mobile ? '<View style={{height:1,backgroundColor:"#cbd5e1"}} />' : "<hr />";
     if (block.type==="progress") return mobile ? `<View accessibilityRole="progressbar" accessibilityLabel=${label} accessibilityValue={{min:0,max:100,now:${block.value}}}><Text style={styles.body}>${label} · ${block.value}%</Text><View style={{height:6,backgroundColor:"#e2e8f0"}}><View style={{height:6,width:"${block.value}%",backgroundColor:screen.accent}} /></View></View>` :
       `<label>${label} · ${block.value}% <progress max=${html||vue?'"100"':'{100}'} value=${html||vue?'"'+block.value+'"':'{'+block.value+'}'}></progress></label>`;
-    if (block.type==="switch") {
+    if(block.type==="spinner")return mobile?`<View><ActivityIndicator color={screen.accent}/><Text style={styles.body}>${label}</Text></View>`:`<label>${label}<progress></progress></label>`;
+    if(block.type==="number-input"){
+      if(mobile)return `<View><Text style={styles.body}>${label}</Text><TextInput keyboardType="decimal-pad" style={styles.input} accessibilityLabel=${label} onChangeText={value=>{fields.current[${key}]=value}} /></View>`;
+      const change=html?"":vue?`v-model="fields['${block.id}']"`:`onChange={e=>{fields.current[${key}]=e.currentTarget.value}}`;
+      return `<label>${label}<input input${vue||html?"mode":"Mode"}="decimal" name=${key} ${change}/></label>`;
+    }
+    if(block.type==="checkbox"&&mobile)return `<Pressable accessibilityRole="checkbox" accessibilityState={{checked:!!open[${i}]}} style={styles.toggle} onPress={()=>{fields.current[${key}]=String(!open[${i}]);setOpen(s=>({...s,[${i}]:!s[${i}]}))}}><Text style={styles.body}>{open[${i}]?"☑ ":"☐ "}${label}</Text></Pressable>`;
+    if(choice(block)){
+      const options=block.options.map((v,j)=>{
+        const name=write(b+".options["+j+"]",v);
+        if(mobile)return `<Pressable style={styles.toggle} accessibilityRole="radio" accessibilityState={{checked:!!open[${1000+i*10+j}]}} onPress={()=>{fields.current[${key}]=${b}.options[${j}];setOpen(s=>({...s,${block.options.map((_,k)=>(1000+i*10+k)+":"+(k===j)).join(",")}}))}}><Text style={styles.body}>{!!open[${1000+i*10+j}]?"◉ ":"○ "}${name}</Text></Pressable>`;
+        const attr=html?'value="'+escapeHTML(v).replaceAll('"','&quot;')+'"':vue?`:value="${b}.options[${j}]" v-model="fields['${block.id}']"`:`value={${b}.options[${j}]} onChange={e=>{fields.current[${key}]=e.currentTarget.value}}`;
+        return `<label><input type="radio" name=${key} ${attr}/>${name}</label>`;
+      }).join("\n");
+      return mobile?`<View accessibilityRole="radiogroup"><Text style={styles.body}>${label}</Text>${options}</View>`:`<fieldset><legend>${label}</legend>${options}</fieldset>`;
+    }
+    const entries=rows(block);
+    if(entries){
+      const values=entries.map((entry,j)=>{
+        const item=b+".items["+j+"]";
+        const name=entry.label ? write(block.items?item+".label":b+".label",entry.label):"";
+        const value=write(block.items?item+(block.type==="list"?"":".text"):b+".text",block.type==="list"?block.items[j]:entry.text);
+        if(expandable(block)){
+          const slot=100+i*24+j;
+          return mobile?`<View><Pressable style={styles.toggle} accessibilityRole="button" accessibilityState={{expanded:!!open[${slot}]}} onPress={()=>setOpen(s=>({...s,[${slot}]:!s[${slot}]}))}><Text style={styles.body}>{open[${slot}]?"− ":"+ "}${name}</Text></Pressable>{open[${slot}]&&<Text style={styles.body}>${value}</Text>}</View>`:`<details><summary>${name}</summary><p>${value}</p></details>`;
+        }
+        const title=(block.type==="timeline"?(j+1)+". ":"")+name;
+        const line=block.type==="quote"?"“"+value+"”":block.type==="list"?"• "+value:value;
+        if(mobile)return (title?`<Text style={{fontSize:17,fontWeight:"600",color:"black"}}>${title}</Text>`:"")+`<Text selectable style={${mono(block)?'{fontFamily:Platform.OS==="ios"?"Menlo":"monospace",color:"black"}':block.type==="metric"?"styles.heading":"styles.body"}}>${line}</Text>`;
+        const tag=mono(block)?"code":block.type==="metric"?"strong":"p";
+        return (title?`<strong>${title}</strong>`:"")+`<${tag}>${line}</${tag}>`;
+      }).join("\n");
+      return mobile?`<View style={{gap:8,padding:12,borderRadius:12,backgroundColor:"#f1f5f9"}}>${values}</View>`:`<div ${cls}="nw-card">${values}</div>`;
+    }
+
+    if (block.type==="switch"||block.type==="checkbox") {
       if (mobile) return `<View><Text style={styles.body}>${label}</Text><Switch accessibilityLabel=${label} value={!!open[${i}]} onValueChange={v=>{fields.current[${key}]=String(v);setOpen(s=>({...s,[${i}]:v}))}} /></View>`;
       const change=html?"":vue?`v-model="fields['${block.id}']" true-value="true" false-value="false"`:`onChange={e=>{fields.current[${key}]=String(e.currentTarget.checked)}}`;
-      return `<label><input role="switch" type="checkbox" name=${key} ${change} /> ${label}</label>`;
+      return `<label><input role="${block.type}" type="checkbox" name=${key} ${change} /> ${label}</label>`;
     }
     if (block.type==="textarea" && !mobile) {
       const change=html?"":vue?`v-model="fields['${block.id}']"`:`onChange={e=>{fields.current[${key}]=e.currentTarget.value}}`;
@@ -159,7 +199,7 @@ export function renderScreen(target, input) {
       case "button": return `<button type="button" ${html ? `data-action=${key}` : vue ? `@click="emit('action', '${block.id}', { ...fields })"` : `onClick={() => onAction(${key}, {...fields.current})}`}>${label}</button>`;
     }
   }).map((line,i) => mobile && grid && spec.blocks[i].type !== "menu" ? `<View style={styles.cell}>${line}</View>` : line).join("\n    ");
-  const initial = literal(Object.fromEntries(spec.blocks.filter(field).map(b => [b.id,b.type==="switch"?"false":""])));
+  const initial = literal(Object.fromEntries(spec.blocks.filter(field).map(b => [b.id,initialValue(b)])));
   const action = "(id: string, values: Record<string, string>) => void";
   let code;
   if (html) code = `<!doctype html>
@@ -172,7 +212,8 @@ const root = document.querySelector(".${rootClass}");
 root.addEventListener("click", event => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
-  const values = Object.fromEntries(Array.from(root.querySelectorAll("input,textarea"), input => [input.name,input.type==="checkbox"?String(input.checked):input.value]));
+  const values = ${initial};
+  for(const input of root.querySelectorAll("input,textarea")) if(input.type!=="radio"||input.checked) values[input.name]=input.type==="checkbox"?String(input.checked):input.value;
   root.dispatchEvent(new CustomEvent("nowhere-action", { bubbles:true, detail:{id:button.dataset.action,values} }));
 });
 </script></body></html>`;
@@ -190,9 +231,10 @@ ${hasAction ? "const emit = defineEmits<{action:[id:string, values:Record<string
 <style scoped>${css}</style>`;
   else if (mobile) {
 
-    const toggle = has("disclosure") || has("switch");
+    const press = has("disclosure") || has("checkbox") || spec.blocks.some(expandable) || spec.blocks.some(choice);
+    const toggle = press || has("switch");
     code = `${hasFields||toggle ? `import { ${[hasFields && "useRef",toggle && "useState"].filter(Boolean).join(", ")} } from "react";`:""}
-import { ScrollView, Text, StyleSheet${grid||panels||has("menu")||toggle||has("divider")||has("progress")||has("textarea")||has("input")?", View":""}${has("input")||has("textarea")?", TextInput":""}${has("switch")?", Switch":""}${has("disclosure")||hasAction?", Pressable":""} } from "react-native";
+import { ScrollView, Text, StyleSheet${grid||panels||has("number-input")||has("spinner")||spec.blocks.some(rows)||has("menu")||toggle||has("divider")||has("progress")||has("textarea")||has("input")?", View":""}${has("number-input")||has("input")||has("textarea")?", TextInput":""}${has("switch")?", Switch":""}${has("spinner")?", ActivityIndicator":""}${spec.blocks.some(mono)?", Platform":""}${press||hasAction?", Pressable":""} } from "react-native";
 const screen = ${data} as const;
 export default function NowhereScreen(${hasAction ? `{onAction}: {onAction: ${action}}` : ""}) {
   ${hasFields ? `const fields = useRef<Record<string,string>>(${initial});` : ""}
