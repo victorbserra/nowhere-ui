@@ -1,5 +1,6 @@
 import { ListIcon } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useDeferredPanel } from "@/lib/use-deferred-panel";
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/lib/locale";
 import { Button } from "@/ui/button/button";
@@ -39,25 +40,9 @@ export interface SiteShellProps {
 /** Frame of a public site: the menu, the page, and links at the end. */
 export function SiteShell({ name, logo, links, current, section, action, footer = [], note, tools, options, menu = "top", ending = "columns", children }: SiteShellProps) {
   const { t } = useLocale();
-  const [open, setOpen] = useState(false);
-  const [Drawer, setDrawer] = useState<typeof SiteDrawer>();
-  const [loading, setLoading] = useState(false);
-  const [fallback, setFallback] = useState(false);
-  async function openMenu() {
-    if (loading) return;
-    setLoading(true);
-    try {
-      const module = await import("@/ui/drawer/drawer");
-      setDrawer(() => module.Drawer);
-      setOpen(true);
-    } catch {
-      // Keep the links reachable if the deployment changed or the network dropped.
-      setFallback(true);
-      setOpen(true);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const { panel: Drawer, open, setOpen, loading, failed: fallback } = useDeferredPanel<typeof SiteDrawer>(
+    () => import("@/ui/drawer/drawer").then(module => module.Drawer), true
+  );
   const brand = <a href="/" className="font-heading text-lg font-semibold text-foreground">{logo ? <img src={logo} alt={name} className="h-8 w-auto" /> : name}</a>;
   const items = (list: SiteLink[], className?: string) => list.map(({ text, href }) => {
     const inside = href === current || (list === links && href !== "/" && current.startsWith(`${href}/`));
@@ -74,7 +59,7 @@ export function SiteShell({ name, logo, links, current, section, action, footer 
   const drawer = many && <div className={cn(side ? "lg:hidden" : wide && "md:hidden")}>
     {Drawer ? <Drawer title={name} open={open} onOpenChange={setOpen} trigger={trigger}>{menuLinks}</Drawer> : <>
       <Button tone="quiet" size="icon" aria-label={t("menu")} aria-expanded={open} aria-busy={loading}
-        onClick={fallback ? () => setOpen(!open) : openMenu}><ListIcon aria-hidden /></Button>
+        onClick={() => setOpen(!open)}><ListIcon aria-hidden /></Button>
       {fallback && open && <div className="absolute inset-x-0 top-full z-40 max-h-[75dvh] overflow-auto bg-card p-4 shadow-lg" onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}>{menuLinks}</div>}
     </>}
   </div>;

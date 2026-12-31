@@ -18,6 +18,22 @@ Use `<a href="/reports" data-no-prefetch>Reports</a>` to skip speculation for a 
 
 [Lazy screens](catalog/src/lib/lazy.ts) share a successful import between preload and rendering. A failed preload releases its promise for a later attempt. A failed render import has a reload guard to avoid looping after a deployment.
 
+## Adapting a menu to an existing site
+
+Keep your current trigger, panel and links. The [deferred panel hook](catalog/src/lib/use-deferred-panel.ts) controls when the code arrives. Use it from a client component with a stable loader for one panel type.
+
+```tsx
+const { panel: Menu, open, setOpen, loading, failed } = useDeferredPanel(
+  () => import("./Menu").then(module => module.default)
+);
+```
+
+Call `setOpen(true)` on activation. Reflect `loading` with `aria-busy` and render the panel once `Menu` is defined. Pass `open` and close with `setOpen(false)`. Keep the panel mounted for its closing animation. Escape during download cancels opening. The completed module stays available. A failed load lets the trigger retry. Pass a second argument of `true` only if you render an inline alternative when `failed && open`, as [SiteShell](catalog/src/structures/site-shell.tsx) does.
+
+Use the dialog component for focus management once the panel opens. Check keyboard focus on close and compare the original and adapted views with the same fixture, viewport, fonts and theme. Include both closed and expanded states. For a fixed action above a bottom bar, add `env(safe-area-inset-bottom, 0px)` to its original offset and to the bar padding. Keep anchors and external contact links native.
+
+Count every initially imported chunk, including shared dependencies. If deferring a small menu increases the total, inspect other static imports. A footer may need only a few labels from a large dictionary. Move those labels to their own file and import them from both the footer and the full dictionary.
+
 ## Adding a data service
 
 These are application integration steps. A generated React project does not provision a server.

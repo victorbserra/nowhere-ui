@@ -6,6 +6,38 @@ import { expect, test, vi } from "vitest";
 import { screen } from "@/lib/lazy";
 import { navigate, warm } from "@/lib/navigate";
 
+import { renderHook, act } from "@testing-library/react";
+import { useDeferredPanel } from "@/lib/use-deferred-panel";
+
+test("Escape cancels opening without losing a pending import", async () => {
+  let finish!: (value: string) => void;
+  const load = vi.fn(() => new Promise<string>(resolve => { finish = resolve; }));
+  const { result } = renderHook(() => useDeferredPanel(load));
+  await act(async () => { result.current.setOpen(true); result.current.setOpen(true); });
+  expect(result.current.loading).toBe(true);
+  fireEvent.keyDown(document, { key: "Escape" });
+  await act(async () => finish("ready"));
+  expect(result.current.open).toBe(false);
+  act(() => result.current.setOpen(true));
+  expect(result.current.open).toBe(true);
+  expect(load).toHaveBeenCalledOnce();
+});
+
+test("a failed panel retries on activation, or keeps the inline menu usable", async () => {
+  const load = vi.fn(async () => "ready").mockRejectedValueOnce(new Error("offline"));
+  const { result } = renderHook(() => useDeferredPanel(load));
+  await act(async () => result.current.setOpen(true));
+  expect(result.current.failed).toBe(true);
+  await act(async () => result.current.setOpen(true));
+  expect(result.current.panel).toBe("ready");
+  expect(result.current.failed).toBe(false);
+  const fallback = renderHook(() => useDeferredPanel(async () => { throw new Error("offline"); }, true));
+  await act(async () => fallback.result.current.setOpen(true));
+  expect(fallback.result.current.open).toBe(true);
+  act(() => fallback.result.current.setOpen(false));
+  expect(fallback.result.current.open).toBe(false);
+});
+
 test("preloading shares code, but a failed import can be retried", async () => {
   const load = vi.fn(async () => () => null).mockRejectedValueOnce(new Error("offline"));
   const page = screen(load);
