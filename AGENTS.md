@@ -2,6 +2,16 @@
 
 Everything is in English: code, names, specs, messages and docs. The translations live in three places: `catalog/locales` (labels of the parts), `composer/texts.mjs` (sample texts of a project) and `playground/src/words.ts` (the Playground). Tests fail when a language is left behind.
 
+## Design for reuse
+
+Every addition must work outside the project that inspired it. Before adding a variant, check whether existing parts can be composed to meet the need.
+
+- Identify the shared behavior. Keep brand assets, routes, credentials, analytics, business rules and provider-specific APIs in the consuming application.
+- Give the common case useful defaults. Accept content, actions and data through typed props, slots or callbacks. Prefer a small composable API over switches for individual sites.
+- Separate behavior from presentation when multiple designs need the same interaction. Let consumers preserve their own markup, theme, language and keyboard behavior.
+- Demonstrate reuse in two distinct contexts with neutral examples or tests. For example, a deferred panel should work for both navigation and a filter panel. Check the relevant loading, failure and accessibility states.
+- When adapting an existing interface, compare its controls, links, keyboard flow and visual output at mobile and desktop widths. Check the initial bundle. If a pattern only works for one site, keep the integration there and test a more general design in the Playground before promoting it to the catalog.
+
 ## Rules of the catalog
 
 - Files in `catalog/src` are copied as they are. No templates, no placeholders. Only screens and config files are generated.
