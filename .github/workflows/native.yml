@@ -24,7 +24,7 @@ jobs:
           - target: android
             os: ubuntu-latest
           - target: ios
-            os: macos-latest
+            os: macos-15
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -49,7 +49,7 @@ jobs:
       - name: Build Android debug package
         if: matrix.target == 'android'
         working-directory: sample
-        run: gradle --no-daemon wrapper assembleDebug
+        run: gradle --no-daemon --stacktrace assembleDebug
       - name: Build for iPhone and iPad simulators
         if: matrix.target == 'ios'
         working-directory: sample
