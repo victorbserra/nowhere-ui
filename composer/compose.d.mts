@@ -9,7 +9,7 @@ export const VERSION: string;
 export class SpecError extends Error { problems: Problem[] }
 export function createCatalog(sources: { items: unknown; packages: Record<string, PackageInfo>; files: Record<string, string>; locales: Record<string, Record<string, string>>; samples?: Record<string, string> }): Catalog;
 export function validate(spec: unknown, catalog: Catalog): Problem[];
-export function compose(spec: unknown, catalog: Catalog, options?: { own?: Record<string, string>; samples?: boolean }): Composition;
+export function compose(spec: unknown, catalog: Catalog, options?: { own?: Record<string, string>; samples?: boolean; full?: boolean }): Composition;
 export function describe(id: string, catalog: Catalog, features?: string[]): { files: string[]; packages: string[] };
 export function navigationCss(effect?: string): string;
 export function contrast(a: string, b: string): number;

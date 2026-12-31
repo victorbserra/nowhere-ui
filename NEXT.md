@@ -210,3 +210,53 @@ Use **Framework → Portable screen → Dashboard** for a starter. The editor ke
 - A bar chart displays 1–24 labeled nonnegative numbers with a visible value. The longest bar represents the largest value. Zero-only data yields empty bars. Regenerate after changing data to recalculate widths.
 
 These are static snapshots for prototyping. The chart and table each own their data. To show live records, connect both to the same data source in your application.
+
+## Application export
+
+Run these examples from a checkout after npm ci. Use a fresh destination. Add --preview --json to inspect the plan without writing. The generator never replaces an existing directory.
+
+```sh
+node composer/cli.mjs app react crm --kit customers --full
+node composer/cli.mjs app next dashboard --kit sales-dashboard
+node composer/cli.mjs app html company --kit company-site
+node composer/cli.mjs app vue orders --spec examples/orders.json
+node composer/cli.mjs app nuxt storefront --kit company-with-shop
+node composer/cli.mjs app react-native assistant --kit assistant
+node composer/cli.mjs app android android-orders --spec examples/orders.json
+node composer/cli.mjs app ios ios-orders --spec examples/orders.json
+```
+
+In the Playground use Download project for kits. In Portable screen, select Mobile app with two screens or paste a single screen or the contents of [orders.json](examples/orders.json), select a target and download the project. The preview shows the first page in HTML. Verify the exported UI in its target environment.
+
+The MCP operation `export_application` accepts target, spec, optional full and optional file. Start without file to inspect paths, then request the source for one exact path. The client decides what to write. For local bulk generation let the host agent invoke the CLI. Keep secrets out of the spec and samples.
+
+### Choose the runtime
+
+| Target | Catalog kit | Portable screens |
+| --- | --- | --- |
+| react | React with Vite | React with Vite |
+| next | Prebuilt React client in App Router | App Router and hash navigation |
+| vue | React mounted inside Vue | Vue components |
+| nuxt | Prebuilt React client mounted in Nuxt | Vue components in Nuxt |
+| html | Vite assets, prerendered pages for site kits | Separate HTML pages with JavaScript actions |
+| react-native | Expo WebView pointed at your HTTPS web build | Expo native screens |
+| android | Use portable input | Kotlin and Jetpack Compose |
+| ios | Use portable input | SwiftUI and Xcode project |
+
+Next and Nuxt kits prepare client assets on startup. Restart dev after editing the client. For server-rendered components use the separate Next adapter in your host project.
+
+For a kit, --full copies all 154 entries and 31 feature sources. Only selected behaviors are enabled. Keep the default for a smaller source tree. Use application.json to locate the editable files, read AGENTS.md and connect your own server, permissions, authentication and payment logic. Regenerate into a new directory to review differences. Source generation and distribution builds are distinct steps.
+
+Portable projects accept up to 24 screens. They support text, input, disclosure, button, menu, table and bar chart. Give a menu item or button the ID of the destination page. Wire other actions to your own validated callbacks. Native projects stack these blocks vertically. They do not include the web catalog. Use Android Studio with Gradle 8.11.1, JDK 17 and SDK 35, or open NowhereApp.xcodeproj on a Mac. Change the sample identifier and configure signing before distribution. Run both simulator and device tests before shipping.
+
+### Where other projects fit
+
+These are integration ideas. Only the shadcn project and registry formats are already part of the export workflow.
+
+- [shadcn/ui](https://ui.shadcn.com/docs/registry) distributes editable component sources. Keep components.json and registry metadata compatible.
+- [json-render](https://github.com/vercel-labs/json-render) could feed a validated subset of its component graph to portable screens. Reject unresolved references, unknown bindings and arbitrary actions.
+- [Mitosis](https://github.com/BuilderIO/mitosis) could generate simple components across frameworks during development. Compare keyboard behavior and generated code size before replacing hand-written controls.
+- [Onlook](https://github.com/onlook-dev/onlook) suggests mapping visual selections to editable source. Start with the file paths in application.json and require review before writing changes.
+- [A2UI](https://a2ui.org/) can describe a live surface. Map a small allowlist to portable blocks and validate each update before rendering.
+- [AG-UI](https://docs.ag-ui.com/introduction) can carry agent events and state. Scope state to a session, authorize actions on the server and test reconnects and duplicate events.
+- [Microsoft Adaptive Cards](https://learn.microsoft.com/agents/design-guidelines/adaptive-cards-for-agent-design) could deliver a subset of text, inputs and actions in Teams. Check host capabilities and provide a fallback link for unsupported controls.

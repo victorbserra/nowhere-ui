@@ -193,15 +193,22 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
   const update = (text:string) => setDrafts(old=>({...old,[preset]:text}));
   const [format, changeFormat] = useState("react");
   const items = [12,18,9].map((value,index)=>({label:t("Day")+" "+(index+1),value}));
-  const example = JSON.stringify({version:1,title,language,accent:accent ?? "#154b80",layout:preset==="dashboard"?"grid":"stack",blocks:preset==="dashboard"?[
+  const base={version:1,language,accent:accent ?? "#154b80"};
+  const dashboard={...base,title,layout:"grid",blocks:[
     {type:"menu",label:t("Menu"),items:[{id:"overview",label:t("Overview")},{id:"orders",label:t("Orders")}]},
     {type:"bar-chart",label:t("Orders by day"),items},
     {type:"table",label:t("Daily report"),columns:[t("Day"),t("Orders")],rows:items.map(item=>[item.label,item.value])}
-  ]:[
+  ]};
+  const form={...base,title,layout:"stack",blocks:[
     {type:"input",id:"name",label:t("Name")},
     {type:"disclosure",label:t("Details"),text:t("Your app handles this request.")},
     {type:"button",id:"continue",label:t("Continue")}
-  ]},null,2);
+  ]};
+  const mobile={kind:"portable-app",version:1,name:t("Orders"),pages:[
+    {id:"overview",screen:{...dashboard,title:t("Overview")}},
+    {id:"orders",screen:{...form,title:t("Orders"),blocks:[...form.blocks,{type:"button",id:"overview",label:t("Overview")}]}}
+  ]};
+  const example=JSON.stringify(preset==="mobile"?mobile:preset==="dashboard"?dashboard:form,null,2);
   const [parts, choose] = useState<string[]>(["deferred-panel"]);
   const [src, setSrc] = useState(false);
   const [target, changeTarget] = useState("next");
@@ -214,6 +221,7 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
         <select className="min-h-11 rounded border border-border bg-card px-2" value={preset} onChange={e=>selectPreset(e.target.value)}>
           <option value="form">{t("Form")}</option>
           <option value="dashboard">{t("Dashboard")}</option>
+          <option value="mobile">{t("Mobile app with two screens")}</option>
         </select>
       </label>
       <ScreenEditor text={drafts[preset] ?? example} setText={update} target={format} setTarget={changeFormat}/></Suspense> : <>
@@ -229,7 +237,7 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
     {target === "nuxt" && <Checkbox label="app/" checked={nuxtApp} onCheckedChange={v => setNuxtApp(v === true)} />}
     <code className="text-sm">{root}components/nowhere/</code>
     <Checkbox label="src/" checked={src} onCheckedChange={v => setSrc(v === true)} />
-    <div className="grid grid-cols-2 gap-3">{supported(target).map(id =>
+    <div className="grid max-h-64 grid-cols-2 gap-3 overflow-y-auto break-words">{supported(target).map(id =>
       <Checkbox key={id} label={id} checked={parts.includes(id)} onCheckedChange={v => choose(v ? [...parts, id] : parts.filter(part => part !== id))} />
     )}</div>
     {parts.length > 0 && <>

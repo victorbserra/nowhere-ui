@@ -479,7 +479,7 @@ export function describe(id, catalog, features = []) {
  * `once` has the files that belong to the person, which are only written when they do not exist. `own` has the ones that do.
  * @returns {{ files: Record<string, string>, once: Record<string, string>, packages: Record<string, { version: string, license: string, dev?: boolean }>, warnings: string[] }}
  */
-export function compose(spec, library, { own = {}, samples = true } = {}) {
+export function compose(spec, library, { own = {}, samples = true, full = false } = {}) {
   const problems = validate(spec, library);
   if (problems.length) throw new SpecError(problems);
   const catalog = withParts(spec, library);
@@ -511,6 +511,10 @@ export function compose(spec, library, { own = {}, samples = true } = {}) {
     entries.push("App.tsx");
   }
 
+  // Include optional sources without activating incompatible features on the same screen.
+  if (full) for (const item of Object.values(library.items)) {
+    entries.push(item.file, ...Object.values(item.features ?? {}).map(feature=>feature.file));
+  }
   const unknown = [];
   const { files: sources, packages: imported } = collect(entries, { ...generated, ...once }, catalog, unknown);
   // The person may have packages of their own.

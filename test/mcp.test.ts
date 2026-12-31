@@ -30,7 +30,7 @@ test("inspect-only mode offers only review and planning tools", async () => {
   const reader = new Client({ name: "reader", version: "1" });
   try {
     await reader.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("../composer/cli.mjs", import.meta.url)), "mcp", "--inspect-only"], cwd: root }));
-    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["audit_source", "inspect_next", "inspect_ui", "plan_next", "plan_ui", "render_screen"]);
+    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["audit_source", "export_application", "inspect_next", "inspect_ui", "plan_next", "plan_ui", "render_screen"]);
     expect((await reader.callTool({ name: "audit_source", arguments: { folder: ".." } })).isError).toBe(true);
   } finally { await reader.close(); }
 }, 60000);
@@ -43,6 +43,12 @@ test("from a search to a project on disk", async () => {
   expect((await call("search_parts", { query: "reorder rows" })).data[0].id).toBe("table");
   expect((await call("describe_part", { id: "table", source: true })).data.source).toContain("export function Table");
   const { data: spec } = await call("get_kit");
+  const args = { spec, target:"vue", full:true };
+  const plan = await call("export_application", args);
+  expect(plan.data.items).toBe(154);
+  expect(plan.data.files).toContain("application.json");
+  expect((await call("export_application", {...args,file:"package.json"})).data.source).toContain('"vue"');
+  expect((await call("export_application", {...args,file:"../private"})).error).toBe(true);
   const configured = (await call("configure_performance", { spec, options: { shareReads: false } })).data;
   expect(configured.spec.performance.shareReads).toBe(false);
   expect((await call("configure_performance", { spec: configured.spec, reset: true })).data.resolved.shareReads).toBe(true);

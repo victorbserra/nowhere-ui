@@ -72,12 +72,13 @@ export function createServer(root = process.cwd(), inspectOnly = false) {
     folder: z.string().min(1).max(300).default(".")
   }, reads, ({ folder }) => auditSource(locate(folder)));
   tool("inspect_ui", "Inspect an existing web or native app and preview component files without writing.", {
-    target: z.enum(targets), folder: z.string().min(1).max(300).default("."), parts: z.array(z.string().max(60)).max(8).default([])
+    target: z.enum(targets), folder: z.string().min(1).max(300).default("."), parts: z.array(z.string().max(60)).max(nextParts.length).default([])
   }, reads, ({ target, folder, parts }) => adapt(locate(folder), catalog, target, parts));
   tool("inspect_next", "Inspect a local Next.js project and preview changes without writing. Let the host agent run the CLI after review.", {
     folder: z.string().min(1).max(300).default("."), parts: z.array(z.enum(nextParts)).max(nextParts.length).default([])
   }, reads, ({ folder, parts }) => adaptNext(locate(folder), catalog, parts));
   const known = Object.fromEntries(operations(catalog).map((one) => [one.name, one]));
+  tool("export_application", known.export_application.description, known.export_application.input, reads, known.export_application.run);
   tool("render_screen", known.render_screen.description, known.render_screen.input, reads, known.render_screen.run);
   tool("plan_ui", known.plan_ui.description, known.plan_ui.input, reads, known.plan_ui.run);
   if (inspectOnly) {

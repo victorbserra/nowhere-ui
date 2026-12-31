@@ -1,4 +1,4 @@
-import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon } from "@phosphor-icons/react";
 import { Tabs } from "radix-ui";
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/cn";
@@ -6,7 +6,8 @@ import { Alert } from "@/ui/alert/alert";
 import { Badge } from "@/ui/badge/badge";
 import { Button } from "@/ui/button/button";
 import { CopyButton } from "@/ui/copy-button/copy-button";
-import { notify, Toaster } from "@/ui/toast/toast";
+import { ApplicationExport } from "./application-export";
+import { Toaster } from "@/ui/toast/toast";
 import { Navigation } from "./navigation";
 import { Canvas } from "./canvas";
 import { editMap, handoff } from "./sketch";
@@ -18,7 +19,7 @@ import { Controls } from "./controls";
 import { DesignBar } from "./design";
 import { useWords } from "./i18n";
 import type { PreviewMessage } from "./preview";
-import { download, forPreview, packed, read, saveDraft, written, type Project } from "./project";
+import { forPreview, read, saveDraft, written, type Project } from "./project";
 import { Start } from "./start";
 import { LANGUAGE_NAMES, type Language } from "./words";
 
@@ -221,7 +222,7 @@ function Editor({ project, onLeave }: { project: Project; onLeave: () => void })
   }
   // What is missing has its own tab, in the language of the person.
   const warnings = result.warnings.filter((warning) => !warning.startsWith("site.url"));
-  const save = <Button tone="primary" disabled={broken} onClick={() => { download(packed(spec, result.files, project.assumed)); notify(t("Project ZIP ready")); }}><DownloadSimpleIcon aria-hidden />{t("Download project")}</Button>;
+  const save = <ApplicationExport disabled={broken} project={project} spec={spec} files={result.files} />;
   return (
     <Tabs.Root value={tab} onValueChange={visit} className="flex min-h-dvh flex-col lg:h-dvh">
       <Toaster />

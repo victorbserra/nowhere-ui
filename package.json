@@ -81,6 +81,7 @@
     "PERFORMANCE.md",
     "WEEKLY.md",
     "NEXT.md",
+    "examples/orders.json",
     "SECURITY.md"
   ],
   "engines": {

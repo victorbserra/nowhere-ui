@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { writeApplication } from "./application-local.mjs";
 import { renderScreen } from "./screen.mjs";
 import { auditSource } from "./audit.mjs";
 import { adapt } from "./next-local.mjs";
@@ -27,6 +28,7 @@ Start
                                    planned from choices: --name, --language en|pt|it|es, --currency, --modules blog,cart, --data
       --kit <${kits().join("|")}>
       --spec <file.json>
+  app <target> <new-folder>      Export an app using --kit or --spec, optional --full and --preview
   screen <target> <file.json>    Print one portable screen as source or --json
   audit                          Review local UI sources without running them
   vue | nuxt | react-native      Same inspect/plan/apply workflow for existing projects
@@ -69,10 +71,11 @@ In a CSV where 03/04/2026 could be two dates, add --dates dmy or --dates mdy.
 `;
 
 const OPTIONS = {
+  full: { type: "boolean" },
   kit: { type: "string" }, combo: { type: "string" }, port: { type: "string" }, purpose: { type: "string" }, spec: { type: "string" }, type: { type: "string" }, language: { type: "string" }, currency: { type: "string" }, modules: { type: "string" }, data: { type: "string" }, screen: { type: "string" }, name: { type: "string" }, title: { type: "string" }, id: { type: "string" }, area: { type: "string" }, dates: { type: "string" },
   "inspect-only": { type: "boolean" }, json: { type: "boolean" }, preview: { type: "boolean" }, config: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 };
-const COMMANDS = ["screen", "audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
+const COMMANDS = ["app", "screen", "audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, "")); } catch (error) { throw new Error(`Cannot read ${path}: ${error.message}`); } };
 /** In a terminal, text comes without quotes. */
 const readValue = (text) => { try { return JSON.parse(text); } catch { return text; } };
@@ -100,6 +103,7 @@ function planned(folder, options, catalog) {
 
 /** Each command returns what `--json` shows, and how to show it to a person. */
 function run(command, args, options) {
+  if(options.full && command!=="app") throw new Error("--full goes with app");
   const catalog = loadCatalog();
   const cwd = process.cwd();
   const dryRun = Boolean(options.preview);
@@ -135,16 +139,22 @@ function run(command, args, options) {
       const value = adapt(cwd, catalog, command, parts, mode === "apply" && !dryRun);
       return { value, print: () => console.log(JSON.stringify(value, null, 2)) };
     }
+    case "app":
     case "create": {
       need(1, "create <folder> --data sales.csv");
       if (!options.type) for (const only of ["language", "currency", "modules"]) if (options[only]) throw new Error(`--${only} goes with --type`);
       if ([options.kit, options.combo, options.spec, options.type ?? options.data].filter(Boolean).length > 1) throw new Error("Use only one of --kit, --combo, --spec, --type and --data");
       if (options.screen && !options.data) throw new Error("--screen goes with --data");
       if (options.type && options.screen) throw new Error("With --type, use --modules to choose the screens");
-      const made = options.type ? planned(args[0], options, catalog) : options.data
+      const made = options.type ? planned(command==="app" ? args[1] : args[0], options, catalog) : options.data
         ? specFromCsv(readFileSync(options.data), basename(options.data), catalog, { name: options.name, structures: options.screen?.split(","), dates: options.dates })
         : { spec: options.spec ? readJson(options.spec) : options.combo ? combo(options.combo).model : kit(options.kit ?? DEFAULT_KIT), notes: [] };
       const spec = options.name ? { ...made.spec, name: options.name } : made.spec;
+      if (command === "app") {
+        if(args.length!==2) throw new Error("Use app <target> <new-folder>");
+        const value=writeApplication(args[1],args[0],spec,catalog,{full:options.full,preview:dryRun,data:made.data,samples:!options.spec&&!options.data&&!options.type});
+        return {value,print(){console.log(value.runtime, value.screens+" screens",value.items+" catalog items",value.files.length+" files",dryRun?"(preview)":args[1]); for(const warning of value.warnings) console.warn(warning);}};
+      }
       const result = create(resolve(args[0]), spec, catalog, { dryRun, data: made.data });
       if (options.type && !dryRun) { writeFileSync(resolve(args[0], "NEXT-STEPS.md"), nextSteps(made, catalog)); result.written.push("NEXT-STEPS.md"); }
       result.warnings.unshift(...made.notes);

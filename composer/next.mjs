@@ -1,6 +1,7 @@
 import { compose } from "./compose.mjs";
 
-export const nextParts = ["deferred-panel", "button", "checkbox", "popover", "drawer", "dialog", "tabs", "split-panel"];
+import items from "../catalog/items.json" with { type: "json" };
+export const nextParts = ["deferred-panel", ...Object.values(items).flatMap(group => Object.keys(group))];
 
 export function nextBundle(catalog, parts, prefix = "") {
   if (!Array.isArray(parts) || !parts.length || parts.some(id => !nextParts.includes(id))) throw new Error("Choose supported Next.js parts");
@@ -14,7 +15,7 @@ export function nextBundle(catalog, parts, prefix = "") {
   if (Object.keys(components).length) {
     const output = compose({ version: 1, kind: "components", name: "Next", components }, catalog);
     for (const [path, source] of Object.entries(output.files)) {
-      if (path === "LICENSES.md") files[base + "licenses/" + Object.keys(components).sort().join("_") + ".md"] = source;
+      if (path === "LICENSES.md") files[base + "licenses/" + (unique.length>6 ? "catalog" : Object.keys(components).sort().join("_")) + ".md"] = source;
       if (!path.startsWith("src/") || path.startsWith("src/styles/")) continue;
       const local = path.slice(4);
       const up = "../".repeat(local.split("/").length - 1) || "./";
@@ -30,7 +31,7 @@ export function nextBundle(catalog, parts, prefix = "") {
     entries["deferred-panel"] = base + path;
     files[base + path] = catalog.files[path];
   }
-  for (const path of Object.values(entries)) {
+  for (const path of new Set(Object.values(entries))) {
     if (!files[path]) throw new Error("Missing entry " + path);
     files[path] = '"use client";\n\n' + files[path];
   }

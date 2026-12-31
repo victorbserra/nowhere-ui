@@ -1,3 +1,4 @@
+import { application, appTargets } from "./application.mjs";
 import { renderScreen, screenTargets, screenSpec } from "./screen.mjs";
 import { platformBundle, targets } from "./platform.mjs";
 import { nextBundle, nextParts } from "./next.mjs";
@@ -40,11 +41,21 @@ const checked = (value, catalog) => {
  */
 export const operations = (catalog = loadCatalog()) => [
   ...reviewOperations(catalog),
+  {name:"export_application",description:"Export a frontend from nowhere.json, portable-app or portable screen JSON. Android and iOS require portable input. Read the runtime and file list first. Pass file for one generated source. No filesystem access.", input:{
+    target:z.enum(appTargets),spec,full:z.boolean().default(false),file:z.string().max(300).optional()
+  },run({target,spec,full,file}){
+    const result=application(target,spec,catalog,{full});
+    if(file!==undefined){
+      if(!Object.hasOwn(result.files,file)) throw new Error("Choose a file from the generated application");
+      return {file,source:result.files[file]};
+    }
+    return {runtime:result.manifest.runtime,items:result.manifest.items.length,screens:result.manifest.screens,files:Object.keys(result.files),warnings:result.manifest.warnings};
+  }},
   { name: "render_screen", description: "Render one portable screen from versioned JSON. Returns editable source without writing files. Connect actions in the host app.", input: {
     target: z.enum(screenTargets), screen: screenSpec
   }, run: ({target, screen}) => renderScreen(target, screen) },
   { name: "plan_ui", description: "Plan portable parts for Next.js, Vue, Nuxt or React Native. All support button. Vue, Nuxt and React Native also support disclosure.", input: {
-    target: z.enum(targets), parts: z.array(z.string().max(60)).min(1).max(8), prefix: z.enum(["", "src/", "app/", "src/app/"]).default("")
+    target: z.enum(targets), parts: z.array(z.string().max(60)).min(1).max(nextParts.length), prefix: z.enum(["", "src/", "app/", "src/app/"]).default("")
   }, run({ target, parts, prefix }) {
     const { entries, dependencies, guidance } = platformBundle(catalog, target, parts, prefix);
     return { entries, dependencies, guidance, command: ["nowhere-ui", target, "plan", ...parts] };
