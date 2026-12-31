@@ -1,3 +1,4 @@
+import { performanceOptions } from "@/lib/performance";
 /**
  * Moves between the pages of a site without loading everything again. Links stay normal links:
  * with a new tab, a file, another site or an error, the browser does what it always does.
@@ -15,6 +16,7 @@ function linkOf(target: EventTarget | null) {
 }
 
 export function navigate<Page>({ load, show }: NavigateOptions<Page>) {
+  if (!performanceOptions.clientNavigation) return;
   let current = window.location.pathname;
   let latest = 0;
   // Only share the current import. Never keep a cache of page data or credentials.
@@ -73,6 +75,7 @@ export function navigate<Page>({ load, show }: NavigateOptions<Page>) {
 
 /** Gets the code of a page when the person points at its link, a moment before the click. */
 export function warm(load: (link: HTMLAnchorElement) => Promise<unknown> | undefined) {
+  if (!performanceOptions.prefetch) return () => {};
   const early = (event: Event) => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (navigator.onLine === false || document.hidden || connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? "")) return;

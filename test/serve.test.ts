@@ -17,6 +17,9 @@ test("from a situation to the files, by the API", async () => {
   expect(combos[0].id).toBe("team-updates-records");
   const { data: { model } } = await ask("get_combo", { id: "team-updates-records", apply: [3] });
   expect(model.screens.orders.zones.list[0].features).toContain("virtualize");
+  const tuned = await ask("configure_performance", { spec: model, options: { readAttempts: 1, prefetch: false } });
+  expect(tuned.data.spec.performance).toEqual({ readAttempts: 1, prefetch: false });
+  expect((await ask("configure_performance", { spec: model, options: { readAttempts: 9 } })).status).toBe(400);
   const checked = await ask("check_spec", { spec: model });
   expect(checked).toMatchObject({ status: 200, version: "0.1.0", data: { valid: true } });
   const made = await ask("make_project", { spec: model });

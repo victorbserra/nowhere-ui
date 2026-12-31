@@ -161,7 +161,7 @@ export function siteFiles(spec, catalog) {
     ...(isPublic(spec, page.screen) ? { description: page.screen.description, image: page.screen.image ?? site.image, markdown: `/${fileOf(page.path)}.md`, facts: facts(spec, page, catalog) } : {}),
   }));
   return {
-    "src/pages.json": `${JSON.stringify({ name: spec.name, url: site.url, latin: LATIN, pages }, null, 2)}\n`,
+    "src/pages.json": `${JSON.stringify({ name: spec.name, url: site.url, latin: LATIN, preloadFonts: spec.performance?.preloadFonts ?? true, preloadModules: spec.performance?.preloadModules ?? true, pages }, null, 2)}\n`,
     "src/prerender.tsx": 'import { StrictMode } from "react";\nimport { renderToString } from "react-dom/server";\nimport { App, load } from "@/App";\n\n/** Used by scripts/prerender.mjs, after the build. */\nexport const render = async (path: string) => renderToString(<StrictMode><App path={path} page={await load(path)} /></StrictMode>);\n',
     "scripts/prerender.mjs": PRERENDER,
   };
@@ -174,7 +174,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const { render } = await import("../.ssr/prerender.js");
-const { name, url, latin, pages } = JSON.parse(readFileSync(join(root, "src/pages.json"), "utf8"));
+const { name, url, latin, preloadFonts, preloadModules, pages } = JSON.parse(readFileSync(join(root, "src/pages.json"), "utf8"));
 const template = readFileSync(join(root, "dist/index.html"), "utf8");
 const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const at = (path) => (url ? new URL(path, url).href : path);
@@ -190,7 +190,7 @@ function needs(key, found = new Set()) {
 }
 const base = needs("index.html");
 // The letters most pages start with. The other alphabets come when a text needs them.
-const letters = latin ? (manifest["index.html"].assets ?? []).filter((file) => /-latin-(wght|opsz|standard|full)-normal-/.test(file)) : [];
+const letters = latin && preloadFonts ? (manifest["index.html"].assets ?? []).filter((file) => /-latin-(wght|opsz|standard|full)-normal-/.test(file)) : [];
 
 /** Screens of an app depend on who is there, so their HTML starts empty. */
 async function write(file, page, path) {
@@ -207,7 +207,7 @@ async function write(file, page, path) {
       \`<script type="application/ld+json">\${JSON.stringify({ "@context": "https://schema.org", "@graph": page.facts }).replace(/</g, "\\\\u003c")}</script>\`,
     ] : [meta("name", "robots", "noindex")]),
     ...letters.map((font) => \`<link rel="preload" as="font" type="font/woff2" crossorigin href="/\${font}" />\`),
-    ...[...new Set((page.files ?? []).flatMap((key) => [...needs(key)]))].filter((name) => !base.has(name)).map((name) => \`<link rel="modulepreload" crossorigin href="/\${name}" />\`),
+    ...[...new Set((preloadModules ? page.files ?? [] : []).flatMap((key) => [...needs(key)]))].filter((name) => !base.has(name)).map((name) => \`<link rel="modulepreload" crossorigin href="/\${name}" />\`),
   ].filter(Boolean).join("\\n    ");
   const app = page.files && !page.facts;
   const body = app ? "" : await render(path);

@@ -1,3 +1,4 @@
+import { defaults, performanceFiles } from "./performance.mjs";
 import { attr, chartCard, dataList, failed, fieldLines, fieldTypes, filterBar, formFields, html, importer, Imports, INVALID, js, metricRow, pageHeader, pascal, source, storeOf } from "./code.mjs";
 import { contrast, darkPrimary, readable, surfaces, toOklch } from "./color.mjs";
 import { advice, hrefOf, pageScreen, pathsOf, rootOf, review, starterOf, withParts } from "./page.mjs";
@@ -527,6 +528,8 @@ export function compose(spec, library, { own = {}, samples = true } = {}) {
 
   if (isApp) {
     if (!screens.length) files["src/App.tsx"] = 'export function App() {\n  return <main className="p-6">Import your components here.</main>;\n}\n';
+    Object.assign(files, performanceFiles(spec.performance));
+    if (sources.has("lib/performance.ts")) files["src/lib/performance.ts"] = "export const performanceOptions = " + JSON.stringify({ ...defaults, ...spec.performance }, null, 2) + ";\n";
     Object.assign(files, shell(spec, theme, packages, typefaces, sources.has("ui/theme-toggle/theme-toggle.tsx")));
     if (isSite) Object.assign(files, publicFiles(spec, catalog), siteFiles(spec, catalog));
     for (const { file, fields } of Object.values(spec.data ?? {}).filter(({ file }) => file)) {
@@ -557,7 +560,7 @@ function shell(spec, theme, packages, typefaces, choosesTheme) {
   const pick = (dev) => Object.fromEntries(Object.entries(packages).filter(([, info]) => Boolean(info.dev) === dev).map(([name, { version }]) => [name, version]));
   const attributes = [`lang=${js(spec.format?.locale ?? "en-US")}`, ...(theme.mode && theme.mode !== "system" ? [`data-theme="${theme.mode}"`] : []), ...(theme.density === "compact" ? ['data-density="compact"'] : []), ...(theme.look && theme.look !== "soft" ? [`data-look="${theme.look}"`] : [])];
   return {
-    "package.json": `${JSON.stringify({ name: slug(spec.name), private: true, version: "0.1.0", type: "module", scripts: { dev: "vite", build: isSite ? "tsc && vite build --manifest && vite build --ssr src/prerender.tsx --outDir .ssr && node scripts/prerender.mjs" : "tsc && vite build", preview: "vite preview" }, dependencies: pick(false), devDependencies: pick(true) }, null, 2)}\n`,
+    "package.json": `${JSON.stringify({ name: slug(spec.name), private: true, version: "0.1.0", type: "module", scripts: { dev: "vite", build: isSite ? "tsc && vite build --manifest && vite build --ssr src/prerender.tsx --outDir .ssr && node scripts/prerender.mjs" : "tsc && vite build", preview: "vite preview", speed: "node scripts/measure.mjs" }, dependencies: pick(false), devDependencies: pick(true) }, null, 2)}\n`,
     "index.html": `<!doctype html>\n<html ${attributes.join(" ")}>\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1" />\n    <title>${html(spec.name)}</title>\n${choosesTheme ? SAVED_THEME : ""}  </head>\n  <body>\n    <div id="root"></div>\n    <script type="module" src="/src/main.tsx"></script>\n  </body>\n</html>\n`,
     "vite.config.ts": 'import tailwindcss from "@tailwindcss/vite";\nimport react from "@vitejs/plugin-react";\nimport { fileURLToPath } from "node:url";\nimport { defineConfig' + (isSite ? ", type Plugin" : "") + ' } from "vite";\n\n' + (isSite ? '/** `npm run preview` finds /about in about/index.html, as the servers of static sites do. */\nconst pages: Plugin = {\n  name: "pages",\n  configurePreviewServer: (server) => void server.middlewares.use((request, _response, next) => {\n    request.url = request.url?.replace(/^([^.?]*[^/.?])(?=\\?|$)/, "$1/");\n    next();\n  }),\n};\n\n' : '') + 'export default defineConfig({\n' + (isSite ? "" : '  // Relative paths, so the build also works inside a subfolder.\n  base: "./",\n') + '  plugins: [react(), tailwindcss()' + (isSite ? ", pages" : "") + '],\n  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },\n});\n',
     "tsconfig.json": `${JSON.stringify({ compilerOptions: { target: "ES2023", lib: ["ES2023", "DOM", "DOM.Iterable"], module: "ESNext", moduleResolution: "bundler", jsx: "react-jsx", strict: true, noUnusedLocals: true, noUnusedParameters: true, skipLibCheck: true, noEmit: true, types: ["vite/client"], paths: { "@/*": ["./src/*"] } }, include: ["src"] }, null, 2)}\n`,

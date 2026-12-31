@@ -6,6 +6,8 @@ An open library of React parts, made for AI agents as well as for people. Descri
 
 ![The Playground, with a shop made from a few choices](https://raw.githubusercontent.com/victorbserra/nowhere-ui/main/.github/playground.jpg)
 
+See [performance settings](PERFORMANCE.md) and the [weekly device test plan](WEEKLY.md).
+
 ## Quick start
 
 Use Node.js 20.19 or a newer supported LTS version.
@@ -173,6 +175,7 @@ Use the same eight read-only operations over local MCP, HTTP MCP or POST /v1/{op
 |---|---|
 | audit_project | Inventory, prioritized findings, missing evidence and the next check |
 | recommend_improvements | Ordered fixes for observed issues |
+| configure_performance | Change loading and request options in a returned spec, or reset to defaults |
 | performance_plan | Regressions against a baseline or budget and strategies for the selected context |
 | design_review | Small targets, clipped labels and variants worth checking |
 | accessibility_review | Accessible name, keyboard, focus and text contrast checks where supplied |

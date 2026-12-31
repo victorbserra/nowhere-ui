@@ -22,6 +22,9 @@ test("from a search to a project on disk", async () => {
   expect((await call("search_parts", { query: "reorder rows" })).data[0].id).toBe("table");
   expect((await call("describe_part", { id: "table", source: true })).data.source).toContain("export function Table");
   const { data: spec } = await call("get_kit");
+  const configured = (await call("configure_performance", { spec, options: { shareReads: false } })).data;
+  expect(configured.spec.performance.shareReads).toBe(false);
+  expect((await call("configure_performance", { spec: configured.spec, reset: true })).data.resolved.shareReads).toBe(true);
   spec.screens.sales.zones.table[0].features = ["sort", "drag"];
   const checked = (await call("check_spec", { spec })).data;
   expect(checked.valid).toBe(false);

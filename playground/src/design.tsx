@@ -1,3 +1,4 @@
+import { defaults } from "../../composer/performance.mjs";
 import { LayoutPreview } from "./layout-preview";
 import { BracketsCurlyIcon, CaretDownIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useId, useRef, useState, type ReactNode } from "react";
@@ -177,7 +178,7 @@ export function DesignFile({ design, onApply }: { design: Design; onApply: (desi
 }
 
 function Part({ name, children, className }: { name: string; children: ReactNode; className?: string }) {
-  return <Popover label={name} className={cn("w-[34rem] p-4", className)} trigger={<Button size="sm" tone="quiet">{name}<CaretDownIcon aria-hidden /></Button>}><div className="flex flex-col gap-5">{children}</div></Popover>;
+  return <Popover label={name} className={cn("w-[34rem] p-4", className)} trigger={<Button size="sm" tone="quiet" className="pointer-coarse:min-h-11">{name}<CaretDownIcon aria-hidden /></Button>}><div className="flex flex-col gap-5">{children}</div></Popover>;
 }
 
 /** The second menu: how the project looks, seen at once in the preview. */
@@ -185,6 +186,16 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
   const { t } = useWords();
   if (spec.kind === "components") return null;
   const site = spec.kind === "site";
+  const speed = { ...defaults, ...spec.performance };
+  const patch = (values: Spec["performance"]) => onChange({ ...spec, performance: { ...spec.performance, ...values } });
+  const toggle = (key: Exclude<keyof typeof defaults, "timeoutMs" | "readAttempts">, label: string) =>
+    <Checkbox label={label} checked={speed[key]} onCheckedChange={(checked) => patch({ [key]: checked === true })} />;
+  const numberOption = (key: "timeoutMs" | "readAttempts", label: string, values: number[]) =>
+    <label className="flex flex-col gap-1 text-sm">{label}
+      <select className="min-h-11 rounded-md border border-border bg-card px-2" value={speed[key]} onChange={(event) => patch({ [key]: Number(event.target.value) })}>
+        {[...new Set([...values, speed[key]])].sort((a,b) => a-b).map(value => <option key={value}>{value}</option>)}
+      </select>
+    </label>;
   const inside = !site || Object.values(spec.areas ?? {}).some(({ frame }) => frame === "app");
   const design = designOf(spec);
   const { theme, layout, opening } = design;
@@ -212,6 +223,25 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
           { title: t("Color schemes"), content: <><SchemeTiles design={design} onChange={set} className="grid-cols-3 sm:grid-cols-4" /><PageColors design={design} onChange={set} /></> },
         ]} />
       </Popover>
+      <Part name={t("Performance")} className="w-[26rem]">
+        <div className="flex flex-col gap-3">
+          <strong>{t("Generated project")}</strong>
+          {site && toggle("clientNavigation", t("Navigate without reloading"))}
+          {(!site || speed.clientNavigation) && toggle("prefetch", t("Load pages on hover or focus"))}
+          {site && toggle("preloadFonts", t("Preload fonts"))}
+          {site && toggle("preloadModules", t("Preload page modules"))}
+        </div>
+        <div className="flex flex-col gap-3 border-t border-border pt-3">
+          {toggle("shareReads", t("Share simultaneous reads"))}
+          <div className="grid grid-cols-2 gap-3">
+            {numberOption("timeoutMs", t("Timeout (ms)"), [500,1000,3000,5000,10000,15000,30000,60000])}
+            {numberOption("readAttempts", t("Read attempts"), [1,2,3,4])}
+          </div>
+          {toggle("serverTiming", t("Include Node timing helper"))}
+          <p className="text-sm text-muted-foreground">{t("See SPEED.md after export. Server timing requires backend setup.")}</p>
+          <Button tone="quiet" onClick={() => onChange({ ...spec, performance: {} })}>{t("Reset performance settings")}</Button>
+        </div>
+      </Part>
       <Part name={t("Style")} className="w-80"><ThemeFields theme={theme} onChange={(next) => onChange({ ...spec, theme: next })} /></Part>
       <DesignFile design={design} onApply={set} />
       <p className="ms-auto text-xs text-muted-foreground max-xl:w-full">{t("A starting point for your AI, not a finished site.")}</p>

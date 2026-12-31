@@ -2,6 +2,36 @@
 
 Start with the smallest spec that supports the task. Compose the project and inspect its source. A public site and a signed-in application have different loading paths.
 
+## Change the generated project
+
+Open Performance in the Playground preview, or run these from a generated project with the CLI installed.
+
+```sh
+nowhere-ui set performance.prefetch false
+nowhere-ui set performance.readAttempts 1
+nowhere-ui set performance.serverTiming true
+nowhere-ui check
+npm run build
+npm run preview
+# In another terminal use the actual preview address
+npm run speed -- http://127.0.0.1:4173/ 10
+```
+
+Existing projects with a custom package.json can use `node scripts/measure.mjs URL 10`.
+The MCP operation `configure_performance` takes a spec, optional reset and options, and returns a revised spec. Pass that spec to create_project locally or make_project over HTTP. No server is contacted by the configuration tool.
+
+| Setting | Default | Scope |
+| --- | --- | --- |
+| clientNavigation | true | Site links. Turning it off also skips the site navigation prefetch handler. |
+| preloadFonts, preloadModules | true | Site build hints for Latin fonts and page-specific modules |
+| prefetch | true | Hover and focus for eligible links |
+| shareReads | true | Simultaneous read calls to the same URL within the current client |
+| timeoutMs | 15000 | Per request attempt, from 500 to 60000 |
+| readAttempts | 3 | GET attempts from 1 to 4. Mutations default to one. |
+| serverTiming | false | Generate an optional Node helper. Connect it as shown in SPEED.md. |
+
+Feed performance_plan a metrics object. Each entry has observed and budget, with optional baseline. Supported keys include initialKiB, lcpMs, inpMs, cls, ttfbMs, authMs, dbMs, backendMs and renderMs. Here renderMs means server rendering. Never add overlapping spans together. Send only aggregate numbers.
+
 ## First visit
 
 - For a public site, keep the headline, primary action and navigation in generated HTML. Check the page with JavaScript disabled. Give images dimensions and reserve space for any loading placeholder.

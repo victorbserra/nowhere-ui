@@ -47,6 +47,7 @@ Change
   unset <path>                   unset screens.sales.zones.charts[0]
   insert <path> <value>          Add to a list: insert screens.sales.zones.table[0].features drag
   apply                          Bring the project in line with nowhere.json
+  set performance.prefetch false Disable speculative page loads
   check                          Show what "apply" would do
 
 AI

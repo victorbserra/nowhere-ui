@@ -1,3 +1,4 @@
+import { performanceOptions } from "@/lib/performance";
 /** An answer that was not a success. `status` is undefined when no answer came. */
 export class ApiError extends Error {
   constructor(message: string, readonly status?: number, readonly retryAfter?: number) { super(message); }
@@ -33,7 +34,7 @@ const pause = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
   signal?.addEventListener("abort", stop, { once: true });
 });
 
-async function once<T>(url: string, { method = "GET", body, headers, signal, timeout = 15_000 }: RequestOptions): Promise<T> {
+async function once<T>(url: string, { method = "GET", body, headers, signal, timeout = performanceOptions.timeoutMs }: RequestOptions): Promise<T> {
   const limit = AbortSignal.timeout(timeout);
   let response: Response;
   try {
@@ -59,7 +60,7 @@ async function once<T>(url: string, { method = "GET", body, headers, signal, tim
 
 /** Talks JSON with a server: gives up in time, tries reads again when the problem can pass, and respects how long the server asks to wait. */
 export async function request<T = unknown>(url: string, options: RequestOptions = {}): Promise<T> {
-  const tries = options.tries ?? ((options.method ?? "GET") === "GET" ? 3 : 1);
+  const tries = options.tries ?? ((options.method ?? "GET") === "GET" ? performanceOptions.readAttempts : 1);
   for (let attempt = 1; ; attempt++) {
     try { return await once<T>(url, options); } catch (error) {
       if (!(error instanceof ApiError) || attempt >= tries || (error.status !== undefined && !PASSING.has(error.status))) throw error;
@@ -74,6 +75,7 @@ export async function request<T = unknown>(url: string, options: RequestOptions 
 const pending = new Map<string, Promise<unknown>>();
 /** Parts that ask for the same address at the same time share one request. */
 export function read<T = unknown>(url: string): Promise<T> {
+  if (!performanceOptions.shareReads) return request<T>(url);
   let promise = pending.get(url);
   if (!promise) {
     promise = request(url).finally(() => pending.delete(url));

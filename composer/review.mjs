@@ -2,7 +2,7 @@ import { z } from "zod";
 import { combos, combo } from "./catalog.mjs";
 import { compose } from "./compose.mjs";
 
-export const reviewInstructions = `For an existing project start with audit_project. Report only measured evidence. Use reuse_analysis and migration_plan before changing anything. Collect matching desktop and mobile captures, including open panels. Run visual_parity before accepting a change. Never send credentials, customer data, screenshots or source to a public endpoint.`;
+export const reviewInstructions = `For an existing project start with audit_project. Report only measured evidence. Use reuse_analysis and migration_plan before changing anything. Collect matching desktop and mobile captures, including open panels. Run visual_parity before accepting a change. Use configure_performance for reproducible changes and follow SPEED.md. Never send credentials, customer data, screenshots or source to a public endpoint.`;
 
 const id = z.string().trim().min(1).max(96);
 const number = z.number().nonnegative().max(1e9);
@@ -16,7 +16,7 @@ const control = z.object({
 const input = {
   parts: z.array(id).max(500).optional().describe("Component names only. File stems or kebab-case ids."),
   controls: z.array(control).max(200).optional().describe("Measured interactive elements with stable ids. Use neutral names and route ids."),
-  metrics: z.object({ initialKiB: metric.optional(), lcpMs: metric.optional(), inpMs: metric.optional(), cls: metric.optional() }).strict().optional(),
+  metrics: z.object({ initialKiB: metric.optional(), lcpMs: metric.optional(), inpMs: metric.optional(), cls: metric.optional(), ttfbMs: metric.optional(), backendMs: metric.optional(), dbMs: metric.optional(), renderMs: metric.optional(), authMs: metric.optional() }).strict().optional(),
   context: z.enum(["public", "workspace", "conversation", "checkout"]).optional(),
 };
 const digest = z.string().regex(/^[a-f0-9]{64}$/i);
@@ -64,6 +64,11 @@ const fixes = {
   initialKiB: "Trace initial imports. Split optional panels and shared dictionaries. Recheck all initial chunks.",
   lcpMs: "Check server timing, render-blocking styles and discovery of the largest visible element.",
   inpMs: "Profile the slow interaction. Split long tasks and limit rendering to affected rows.",
+  ttfbMs: "Compare direct and proxied requests, connection reuse and backend spans in the same region.",
+  backendMs: "Trace the critical path. Run independent reads in parallel after authorization.",
+  authMs: "Share verified identity within this request only. Keep permission checks for each resource.",
+  dbMs: "Inspect query plans and repeated lookups. Batch within the same access scope.",
+  renderMs: "Profile server rendering. Pre-render public content and stream independent sections where supported.",
   cls: "Reserve image and placeholder dimensions. Compare font metrics before and after loading."
 };
 function evidence({ controls = [], metrics = {}, context }) {

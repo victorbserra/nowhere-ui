@@ -1,3 +1,4 @@
+import { settings, defaults } from "./performance.mjs";
 import { reviewOperations } from "./review.mjs";
 import { z } from "zod";
 import { combo, comboCards, combos, DEFAULT_KIT, kit, kits, loadCatalog } from "./catalog.mjs";
@@ -66,6 +67,18 @@ export const operations = (catalog = loadCatalog()) => [
     run: ({ id, source }) => ({ ...explain(id, catalog, kits().map(kit)), options: schemaOf(id, catalog), ...(source ? { source: catalog.files[catalog.items[id].file] } : {}) }) },
   { name: "get_kit", description: "A complete spec to start from. company-site is a public site with five pages. company-with-shop is a site with two areas: a public shop and an office that works as an app. sales-dashboard follows results. customers creates, imports and changes records, with settings and sign-in. assistant talks to an AI agent, with approvals.", input: { id: z.enum(kits()).default(DEFAULT_KIT) },
     run: ({ id }) => kit(id) },
+  { name: "configure_performance", description: "Return a revised project spec. Site-only: clientNavigation, preloadFonts and preloadModules. serverTiming generates an optional Node helper. Does not contact a server.", input: {
+      spec, reset: z.boolean().default(false),
+      options: z.object(Object.fromEntries(Object.entries(settings).map(([key, rule]) => [key, (rule.type === "boolean" ? z.boolean() : z.number().int().min(rule.minimum).max(rule.maximum)).optional()]))).strict().default({})
+    },
+    run({ spec: value, options, reset }) {
+      const problems = validate(value, catalog);
+      if (problems.length) return { valid: false, problems };
+      if (value.kind === "components") return { valid: false, problems: [{ path: "spec.kind", message: "Choose an app or site" }] };
+      const next = { ...value, performance: { ...(reset ? {} : value.performance), ...options } };
+      return { valid: true, spec: next, resolved: { ...defaults, ...next.performance },
+        next: "Generate with the returned spec. Follow SPEED.md and compare measurements with performance_plan." };
+    } },
   { name: "check_spec", description: "Checks a spec without writing anything. Returns every problem with its fix, or the files and packages it would create.", input: { spec },
     run({ spec: value }) {
       const problems = validate(value, catalog);

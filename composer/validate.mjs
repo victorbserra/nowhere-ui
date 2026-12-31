@@ -1,3 +1,4 @@
+import { settings } from "./performance.mjs";
 import { contrast, surfaces } from "./color.mjs";
 import { checkContent, checkProps, isPublic, areaOf, pathsOf, rootOf, withParts } from "./page.mjs";
 
@@ -60,7 +61,7 @@ export function validate(spec, library) {
     for (const [key, item] of Object.entries(value)) each(key, item, `${path}.${key}`);
   };
 
-  if (!object(spec, "spec", ["$schema", "version", "kind", "name", "site", "areas", "theme", "layout", "format", "features", "data", "parts", "screens", "components"], ["version", "name"])) return problems;
+  if (!object(spec, "spec", ["$schema", "version", "kind", "name", "site", "areas", "theme", "layout", "performance", "format", "features", "data", "parts", "screens", "components"], ["version", "name"])) return problems;
   if (own(spec, "version") && spec.version !== 1) fail("spec.version", "Must be 1");
   if (own(spec, "name")) text(spec.name, "spec.name");
   if (own(spec, "kind")) oneOf(spec.kind, "spec.kind", ["app", "site", "components"]);
@@ -89,6 +90,14 @@ export function validate(spec, library) {
     if (mode !== undefined) oneOf(mode, "spec.theme.mode", ["system", "light", "dark"]);
   }
   if (own(spec, "layout") && object(spec.layout, "spec.layout", Object.keys(LAYOUT))) for (const [name, options] of Object.entries(LAYOUT)) if (spec.layout[name] !== undefined) oneOf(spec.layout[name], `spec.layout.${name}`, options);
+  if (own(spec, "performance") && object(spec.performance, "spec.performance", Object.keys(settings))) {
+    for (const [key, rule] of Object.entries(settings)) {
+      if (!own(spec.performance, key)) continue;
+      const value = spec.performance[key];
+      if (rule.type === "boolean" ? typeof value !== "boolean" : !Number.isInteger(value) || value < rule.minimum || value > rule.maximum)
+        fail("spec.performance." + key, rule.type === "boolean" ? "Expected true or false" : "Expected an integer between " + rule.minimum + " and " + rule.maximum);
+    }
+  }
   if (own(spec, "format") && object(spec.format, "spec.format", ["locale", "currency"])) {
     const { locale, currency } = spec.format;
     try { if (locale !== undefined && typeof locale !== "string") throw locale; new Intl.NumberFormat(locale); } catch { fail("spec.format.locale", "Must be a language tag like en-US or pt-BR"); }

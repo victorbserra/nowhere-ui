@@ -78,6 +78,8 @@
     "playground/dist",
     "scripts/prepare-npm.mjs",
     "SKETCH.md",
+    "PERFORMANCE.md",
+    "WEEKLY.md",
     "SECURITY.md"
   ],
   "engines": {
