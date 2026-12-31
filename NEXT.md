@@ -13,7 +13,7 @@ Inspect reads package metadata and checks directory names and tsconfig.json. It 
 
 ## Connect a local agent
 
-Run `nowhere-ui mcp --inspect-only --config` from a stable installation. Register the printed command in the client's MCP settings and set its working directory to the project root. This mode registers audit_source, inspect_next, plan_next, inspect_ui and plan_ui. Omitting --inspect-only enables the full local tool set including project writes. Let the host agent use its own permission checks for shell commands.
+Run `nowhere-ui mcp --inspect-only --config` from a stable installation. Register the printed command in the client's MCP settings and set its working directory to the project root. This mode registers audit_source, inspect_next, plan_next, inspect_ui, plan_ui and render_screen. Omitting --inspect-only enables the full local tool set including project writes. Let the host agent use its own permission checks for shell commands.
 
 1. Call `inspect_next` with `{"folder":".","parts":["deferred-panel"]}`. Check routes, missing packages and conflicts. Use a workspace-relative folder for a monorepo.
 2. Use `plan_next` with `{"src":true,"parts":["button"]}` for the portable plan. The HTTP version has no local filesystem access. The Playground uses this same component selection under Framework → Next.js. Its ZIP includes next-plan.json. Review paths before copying files.
@@ -88,3 +88,49 @@ Pick the command matching the app. Review the proposed paths. After approval, re
 With `mcp --inspect-only`, call `inspect_ui` with `{"target":"nuxt","folder":".","parts":["button","disclosure"]}`. Use `plan_ui` locally or over HTTP with `{"target":"nuxt","prefix":"app/","parts":["button","disclosure"]}` for portable paths and guidance. The agent decides whether to run the CLI under the client's permissions. Neither tool executes shell commands.
 
 `audit_source` checks Vue templates for missing image descriptions, dimensions, button names and list keys. It checks React Native named imports for missing touch semantics and index-based FlatList keys. Dynamic attributes, wrappers and custom components require manual review. Verify findings against the running app.
+
+## Portable screens
+
+In the Playground choose **Framework → Portable screen**. The starter uses the current project name and accent. Edit the JSON, check the HTML preview and download the source together with `screen.json`. Keep a copy before leaving the editor. This standalone draft covers one screen with up to 32 blocks. Existing project routes, layouts and business logic stay in the host.
+
+Save this example as `screen.json`.
+
+```json
+{
+  "version": 1,
+  "title": "Contact",
+  "language": "en",
+  "accent": "#154b80",
+  "blocks": [
+    {
+      "type": "text",
+      "text": "How can we help?"
+    },
+    {
+      "type": "input",
+      "label": "Name",
+      "id": "name"
+    },
+    {
+      "type": "disclosure",
+      "label": "Details",
+      "text": "Your app handles this request."
+    },
+    {
+      "type": "button",
+      "label": "Continue",
+      "id": "continue"
+    }
+  ]
+}
+```
+
+Run `nowhere-ui screen vue screen.json` to print the source. Choose `react`, `next`, `vue`, `nuxt`, `react-native` or `html`. Add `--json` for the filename, source code and normalized spec. The MCP tool `render_screen` and HTTP endpoint `POST /v1/render_screen` take an object with `target` and `screen` (the parsed JSON above). The tool works in inspect-only mode. It returns source without touching the host filesystem.
+
+Use unique lowercase IDs for inputs and buttons. The accent is a six-digit hex color. Pick en, pt, it or es for language and supply translated copy. The HTML preview has no action handler. Connect actions after export.
+
+- React, Next.js and React Native receive `onAction(id, values)`. For Next.js, pass the handler from a client component.
+- Vue and Nuxt emit `action` with the same arguments. Use `@action="handleAction"`.
+- HTML dispatches a bubbling `nowhere-action` event. Read `event.detail.id` and `event.detail.values`.
+
+For this example the button gives the host `continue` and a snapshot such as `{"name":"Demo"}`. Validate submissions in the host. The generated screen makes no requests. Test native accessibility on devices and check hydration inside your framework before release.

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { renderScreen } from "./screen.mjs";
 import { auditSource } from "./audit.mjs";
 import { adapt } from "./next-local.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,6 +27,7 @@ Start
                                    planned from choices: --name, --language en|pt|it|es, --currency, --modules blog,cart, --data
       --kit <${kits().join("|")}>
       --spec <file.json>
+  screen <target> <file.json>    Print one portable screen as source or --json
   audit                          Review local UI sources without running them
   vue | nuxt | react-native      Same inspect/plan/apply workflow for existing projects
   next                           Inspect an existing Next.js project locally
@@ -70,7 +72,7 @@ const OPTIONS = {
   kit: { type: "string" }, combo: { type: "string" }, port: { type: "string" }, purpose: { type: "string" }, spec: { type: "string" }, type: { type: "string" }, language: { type: "string" }, currency: { type: "string" }, modules: { type: "string" }, data: { type: "string" }, screen: { type: "string" }, name: { type: "string" }, title: { type: "string" }, id: { type: "string" }, area: { type: "string" }, dates: { type: "string" },
   "inspect-only": { type: "boolean" }, json: { type: "boolean" }, preview: { type: "boolean" }, config: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 };
-const COMMANDS = ["audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
+const COMMANDS = ["screen", "audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, "")); } catch (error) { throw new Error(`Cannot read ${path}: ${error.message}`); } };
 /** In a terminal, text comes without quotes. */
 const readValue = (text) => { try { return JSON.parse(text); } catch { return text; } };
@@ -110,6 +112,11 @@ function run(command, args, options) {
   if (options.dates && !["dmy", "mdy"].includes(options.dates)) throw new Error('--dates must be "dmy" or "mdy"');
 
   switch (command) {
+    case "screen": {
+      need(2, "screen <target> <file.json>");
+      const value = renderScreen(args[0], readJson(args[1]));
+      return { value, print: () => process.stdout.write(value.code) };
+    }
     case "audit": {
       if (args.length) throw new Error("Run audit from the project directory");
       const value = auditSource(cwd);

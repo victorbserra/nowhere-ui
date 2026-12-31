@@ -78,6 +78,7 @@ export function createServer(root = process.cwd(), inspectOnly = false) {
     folder: z.string().min(1).max(300).default("."), parts: z.array(z.enum(nextParts)).max(nextParts.length).default([])
   }, reads, ({ folder, parts }) => adaptNext(locate(folder), catalog, parts));
   const known = Object.fromEntries(operations(catalog).map((one) => [one.name, one]));
+  tool("render_screen", known.render_screen.description, known.render_screen.input, reads, known.render_screen.run);
   tool("plan_ui", known.plan_ui.description, known.plan_ui.input, reads, known.plan_ui.run);
   if (inspectOnly) {
     const plan = known.plan_next;

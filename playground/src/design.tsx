@@ -3,7 +3,7 @@ import { download } from "./project";
 import { defaults } from "../../composer/performance.mjs";
 import { LayoutPreview } from "./layout-preview";
 import { BracketsCurlyIcon, CaretDownIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Alert } from "@/ui/alert/alert";
 import { Button } from "@/ui/button/button";
@@ -183,8 +183,18 @@ function Part({ name, children, className }: { name: string; children: ReactNode
   return <Popover label={name} className={cn("w-[34rem] p-4", className)} trigger={<Button size="sm" tone="quiet" className="pointer-coarse:min-h-11">{name}<CaretDownIcon aria-hidden /></Button>}><div className="flex flex-col gap-5">{children}</div></Popover>;
 }
 
-function FrameworkExport() {
-  const { t } = useWords();
+const ScreenEditor = lazy(() => import("./screen-editor"));
+
+function FrameworkExport({title, accent}: {title:string; accent?:string}) {
+  const { t, language } = useWords();
+  const [portable, show] = useState(false);
+  const [source, update] = useState<string>();
+  const [format, changeFormat] = useState("react");
+  const example = JSON.stringify({version:1,title,language,accent:accent ?? "#154b80",blocks:[
+    {type:"input",id:"name",label:t("Name")},
+    {type:"disclosure",label:t("Details"),text:t("Your app handles this request.")},
+    {type:"button",id:"continue",label:t("Continue")}
+  ]},null,2);
   const [parts, choose] = useState<string[]>(["deferred-panel"]);
   const [src, setSrc] = useState(false);
   const [target, changeTarget] = useState("next");
@@ -192,6 +202,8 @@ function FrameworkExport() {
   const root = (src ? "src/" : "") + (target === "nuxt" && nuxtApp ? "app/" : "");
   const bundle = platformBundle(catalog, target, parts.length ? parts : ["button"], root);
   return <Part name="Framework" className="w-[25rem]">
+    <Checkbox label={t("Portable screen")} checked={portable} onCheckedChange={v=>show(v===true)} />
+    {portable ? <Suspense fallback={<p role="status">…</p>}><ScreenEditor text={source ?? example} setText={update} target={format} setTarget={changeFormat}/></Suspense> : <>
     <label className="grid gap-2">{t("Existing project")}
       <select className="min-h-11 rounded border border-border bg-card px-2" value={target} onChange={event => {
         changeTarget(event.target.value);
@@ -210,6 +222,7 @@ function FrameworkExport() {
     {parts.length > 0 && <>
       <code className="break-words text-sm">nowhere-ui {target} plan {parts.join(" ")}</code>
       <Button onClick={() => download({ ...bundle.files, [target + "-plan.json"]: JSON.stringify({ target, entries: bundle.entries, dependencies: bundle.dependencies, guidance: bundle.guidance }, null, 2) })}>{t("Download selected parts")}</Button>
+    </>}
     </>}
   </Part>;
 }
@@ -256,7 +269,7 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
           { title: t("Color schemes"), content: <><SchemeTiles design={design} onChange={set} className="grid-cols-3 sm:grid-cols-4" /><PageColors design={design} onChange={set} /></> },
         ]} />
       </Popover>
-      <FrameworkExport />
+      <FrameworkExport title={spec.name} accent={color} />
       <Part name={t("Performance")} className="w-[26rem]">
         <div className="flex flex-col gap-3">
           <strong>{t("Generated project")}</strong>

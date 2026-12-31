@@ -1,3 +1,4 @@
+import { renderScreen, screenTargets, screenSpec } from "./screen.mjs";
 import { platformBundle, targets } from "./platform.mjs";
 import { nextBundle, nextParts } from "./next.mjs";
 import { settings, defaults } from "./performance.mjs";
@@ -39,6 +40,9 @@ const checked = (value, catalog) => {
  */
 export const operations = (catalog = loadCatalog()) => [
   ...reviewOperations(catalog),
+  { name: "render_screen", description: "Render one portable screen from versioned JSON. Returns editable source without writing files. Connect actions in the host app.", input: {
+    target: z.enum(screenTargets), screen: screenSpec
+  }, run: ({target, screen}) => renderScreen(target, screen) },
   { name: "plan_ui", description: "Plan portable parts for Next.js, Vue, Nuxt or React Native. All support button. Vue, Nuxt and React Native also support disclosure.", input: {
     target: z.enum(targets), parts: z.array(z.string().max(60)).min(1).max(8), prefix: z.enum(["", "src/", "app/", "src/app/"]).default("")
   }, run({ target, parts, prefix }) {

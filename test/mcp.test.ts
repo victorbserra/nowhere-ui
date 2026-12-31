@@ -30,7 +30,7 @@ test("inspect-only mode offers only review and planning tools", async () => {
   const reader = new Client({ name: "reader", version: "1" });
   try {
     await reader.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("../composer/cli.mjs", import.meta.url)), "mcp", "--inspect-only"], cwd: root }));
-    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["audit_source", "inspect_next", "inspect_ui", "plan_next", "plan_ui"]);
+    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["audit_source", "inspect_next", "inspect_ui", "plan_next", "plan_ui", "render_screen"]);
     expect((await reader.callTool({ name: "audit_source", arguments: { folder: ".." } })).isError).toBe(true);
   } finally { await reader.close(); }
 }, 60000);
@@ -122,4 +122,10 @@ test("portable plans match local React Native inspection", async () => {
   expect(local.data.entries.button).toBe("src/components/nowhere/NowhereButton.tsx");
   expect(portable.data.entries).toEqual(local.data.entries);
   expect(existsSync(join(root, "native/src/components"))).toBe(false);
+});
+
+test("render_screen returns a portable Vue component without writes",async ()=>{
+  const response = await call("render_screen", {target:"vue",screen:{"version":1,"title":"Contact","language":"en","accent":"#154b80","blocks":[{"type":"text","text":"How can we help?"},{"type":"input","label":"Name","id":"name"},{"type":"disclosure","label":"Details","text":"Your app handles this request."},{"type":"button","label":"Continue","id":"continue"}]}});
+  expect(response.data.code).toContain("defineEmits");
+  expect(existsSync(join(root,"NowhereScreen.vue"))).toBe(false);
 });

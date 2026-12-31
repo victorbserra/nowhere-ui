@@ -18,6 +18,7 @@ test("from a situation to the files, by the API", async () => {
   const { data: { model } } = await ask("get_combo", { id: "team-updates-records", apply: [3] });
   expect(model.screens.orders.zones.list[0].features).toContain("virtualize");
   expect((await ask("plan_next", { parts: ["deferred-panel"], src: true })).data.entries["deferred-panel"]).toBe("src/components/nowhere/lib/use-deferred-panel.ts");
+  expect((await ask("render_screen", {target:"html",screen:{"version":1,"title":"Contact","language":"en","accent":"#154b80","blocks":[{"type":"text","text":"How can we help?"},{"type":"input","label":"Name","id":"name"},{"type":"disclosure","label":"Details","text":"Your app handles this request."},{"type":"button","label":"Continue","id":"continue"}]}})).data.code).toContain("<h1>Contact</h1>");
   const tuned = await ask("configure_performance", { spec: model, options: { readAttempts: 1, prefetch: false } });
   expect(tuned.data.spec.performance).toEqual({ readAttempts: 1, prefetch: false });
   expect((await ask("configure_performance", { spec: model, options: { readAttempts: 9 } })).status).toBe(400);
