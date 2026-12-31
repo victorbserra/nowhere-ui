@@ -1,3 +1,4 @@
+import type {ComponentApi} from "@a2ui/web_core";
 import {test,expect} from "vitest";
 import {bindParts,createRuntime,parts} from "../composer/a2ui.mjs";
 import {readRun,runResponse} from "../composer/ag-ui.mjs";
@@ -6,7 +7,7 @@ test("all parts resolve through an explicit slot, never arbitrary agent props",(
   expect(parts.length).toBe(154);
   const definitions=bindParts((api,render)=>({...api,render}),Object.fromEntries(parts.map(p=>[p.id,{demo:()=>p.id}])));
   const id="https://example.org/catalog";
-  const processor=createRuntime(id,definitions);
+  const processor=createRuntime<ComponentApi>(id,definitions);
   try{
     definitions.forEach(({name,schema,render},i)=>{
       expect(schema.safeParse({slot:"other"}).success).toBe(false);
