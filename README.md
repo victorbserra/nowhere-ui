@@ -227,3 +227,5 @@ Projects have no server and no database. Data comes from CSV files or from your 
 | `stories` | Elements in Storybook: `npm run storybook`. It never goes into a project |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to help. MIT license.
+
+[Performance guide for generated projects](PERFORMANCE.md)

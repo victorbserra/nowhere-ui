@@ -18,5 +18,10 @@ async function withFresh<T>(load: () => Promise<T>): Promise<T> {
 
 /** A screen whose code only comes when it opens, or a moment before, with `preload`. */
 export function screen(load: () => Promise<ComponentType>) {
-  return { Screen: lazy(() => withFresh(load).then((Screen) => ({ default: Screen }))), preload: load };
+  let code: Promise<ComponentType> | undefined;
+  const preload = () => code ??= load().catch(error => {
+    code = undefined;
+    throw error;
+  });
+  return { Screen: lazy(() => withFresh(preload).then((Screen) => ({ default: Screen }))), preload };
 }

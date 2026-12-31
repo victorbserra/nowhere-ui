@@ -17,13 +17,22 @@ function linkOf(target: EventTarget | null) {
 export function navigate<Page>({ load, show }: NavigateOptions<Page>) {
   let current = window.location.pathname;
   let latest = 0;
+  // Only share the current import. Never keep a cache of page data or credentials.
+  const pending = new Map<string, Promise<Page | undefined>>();
+  function request(path: string) {
+    const current = pending.get(path);
+    if (current) return current;
+    const next = load(path).finally(() => { pending.delete(path); });
+    pending.set(path, next);
+    return next;
+  }
   window.history.scrollRestoration = "manual";
 
   async function go(url: URL, change: () => void, scroll?: number) {
     const run = ++latest;
     let page: Page | undefined;
     // A failure is often a new version of the site, whose files have other names. A full load gets them.
-    try { page = await load(url.pathname); } catch { page = undefined; }
+    try { page = await request(url.pathname); } catch { page = undefined; }
     if (run !== latest) return;
     if (!page) return void window.location.assign(url.href);
     change();
@@ -31,6 +40,7 @@ export function navigate<Page>({ load, show }: NavigateOptions<Page>) {
     show(url.pathname, page);
     // After React draws.
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (run !== latest) return;
       const place = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
       // Tells people who use a screen reader or the keyboard that the page is another one.
       document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
@@ -58,14 +68,16 @@ export function navigate<Page>({ load, show }: NavigateOptions<Page>) {
     timer = window.setTimeout(() => { if (window.location.pathname === current) window.history.replaceState({ y: window.scrollY }, ""); }, 150);
   }, { passive: true });
 
-  warm((link) => (link.pathname === current ? undefined : load(link.pathname)));
+  warm((link) => (link.pathname === current ? undefined : request(link.pathname)));
 }
 
 /** Gets the code of a page when the person points at its link, a moment before the click. */
 export function warm(load: (link: HTMLAnchorElement) => Promise<unknown> | undefined) {
   const early = (event: Event) => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (navigator.onLine === false || document.hidden || connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? "")) return;
     const link = linkOf(event.target);
-    if (link) load(link)?.catch(() => {});
+    if (link && !link.hasAttribute("data-no-prefetch")) load(link)?.catch(() => {});
   };
   document.addEventListener("pointerover", early, { passive: true });
   document.addEventListener("focusin", early);
