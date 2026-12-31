@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import orders from "../examples/orders.json";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 const root = mkdtempSync(join(tmpdir(), "nowhere-ui-mcp-"));
@@ -13,6 +14,16 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   const text = (result.content as { text: string }[])[0].text;
   return { error: Boolean(result.isError), text, data: result.isError ? null : JSON.parse(text) };
 };
+
+test.each(["android","ios"])("MCP returns the editable %s page for a portable spec",async target=>{
+  const args={target,spec:orders};
+  const plan=await call("export_application",args);
+  expect(plan.error).toBe(false);
+  const file=plan.data.screens[1].file;
+  const source=await call("export_application",{...args,file});
+  expect(source.data.source).toContain(target==="ios"?"Toggle(":"Switch(");
+  expect(source.data.source).toContain("Order preferences");
+});
 
 test("Next inspection stays local and returns no private package fields", async () => {
   mkdirSync(join(root, "existing/app"), { recursive: true });

@@ -30,9 +30,9 @@ function screenCode(screen,i,ios) {
           Switch(checked = fields[${q(b.id)}] == "true", onCheckedChange = null)
         }`;
       case "textarea":return ios?`${text(b.label)}
-        TextField(${q(b.label)}, text: $fields[${q(b.id)}, default: ""], axis: .vertical).lineLimit(3...6).textFieldStyle(.roundedBorder)`:
+        TextField(${q(b.label)}, text: Binding(get: { fields[${q(b.id)}] ?? "" }, set: { fields[${q(b.id)}] = $0 }), axis: .vertical).lineLimit(3...6).textFieldStyle(.roundedBorder)`:
         `OutlinedTextField(value = fields[${q(b.id)}] ?: "", onValueChange = { fields[${q(b.id)}] = it }, label = { ${text(b.label)} }, minLines = 3, maxLines = 6, modifier = Modifier.fillMaxWidth())`;
-      case "input":return ios?`TextField(${q(b.label)}, text: $fields[${q(b.id)}, default: ""]).textFieldStyle(.roundedBorder)`:
+      case "input":return ios?`TextField(${q(b.label)}, text: Binding(get: { fields[${q(b.id)}] ?? "" }, set: { fields[${q(b.id)}] = $0 })).textFieldStyle(.roundedBorder)`:
         `OutlinedTextField(value = fields[${q(b.id)}] ?: "", onValueChange = { fields[${q(b.id)}] = it }, label = { ${text(b.label)} })`;
       case "disclosure":return ios?`DisclosureGroup { ${text(b.text)} } label: { ${text(b.label)} }`:
         `var expanded${n} by remember { mutableStateOf(false) }

@@ -31,6 +31,11 @@ test.each(["android","ios"])("native %s exposes editable actions and escapes int
     expect(files["app/build.gradle.kts"]).toContain("jvmToolchain(17)");
   }
   const page=files[manifest.screens[1].file];
+  if(target==="ios"){
+    expect(page).not.toContain("$fields[");
+    expect(page).toContain('fields["notes"] = $0');
+    expect(page).toContain('fields["name"] = $0');
+  }
   expect(page).toContain(target==="ios"?'\\\\(amount)':'\\${amount}');
   expect(page).toContain(target==="ios"?"Toggle(":"Switch(");
   expect(page).toContain(target==="ios"?"ProgressView(":"LinearProgressIndicator(");

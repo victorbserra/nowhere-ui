@@ -251,7 +251,7 @@ Portable projects accept up to 24 screens. They support heading, text, divider, 
 
 ### Native build checks
 
-The Native apps workflow exports the two-page example from source on Linux and macOS. It builds an Android debug APK and an unsigned simulator app for iOS. Download artifacts from a successful run within seven days. The APK is for testing. Unzip simulator.zip and install the app on a booted iOS simulator with `xcrun simctl install booted NowhereApp.app`. This does not test device interactions or signing for distribution.
+The Native apps workflow exports the two-page example from source on Linux and macOS. It runs assembleDebug directly using Gradle 8.11.1 and builds an Android debug APK and an unsigned simulator app for iOS. Download artifacts from a successful run within seven days. The APK is for testing. Unzip simulator.zip and install the app on a booted iOS simulator with `xcrun simctl install booted NowhereApp.app`. This does not test device interactions or signing for distribution.
 
 ### Where other projects fit
 
