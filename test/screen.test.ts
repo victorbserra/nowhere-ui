@@ -64,3 +64,17 @@ test("dashboard shape and safe labels",()=>{
   expect(code).toContain('<td>&lt;test&gt;</td>');
   expect(code).toContain('<th scope="col">Day</th>');
 });
+
+import mobileOrders from "../examples/orders.json";
+import inventory from "../catalog/items.json";
+test("portable examples cover 34 block types and 32 matching catalog ids",()=>{
+  const types=new Set(mobileOrders.pages.flatMap(p=>p.screen.blocks.map(b=>b.type)));
+  expect(types.size).toBe(34);
+  const ids=Object.values(inventory).flatMap(group=>Object.keys(group));
+  expect([...types].filter(type=>!ids.includes(type)).sort()).toEqual(["bar-chart","disclosure"]);
+  for(const {screen} of mobileOrders.pages)for(const target of screenTargets){
+    const {code}=renderScreen(target,screen);
+    if(target==="vue"||target==="nuxt")compileScript(parse(code).descriptor,{id:"orders"});
+    else if(target!=="html")parseTSX(code,{sourceType:"module",plugins:["typescript","jsx"]});
+  }
+});

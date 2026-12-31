@@ -264,3 +264,9 @@ These are integration ideas. Only the shadcn project and registry formats are al
 - [A2UI](https://a2ui.org/) can describe a live surface. Map a small allowlist to portable blocks and validate each update before rendering.
 - [AG-UI](https://docs.ag-ui.com/introduction) can carry agent events and state. Scope state to a session, authorize actions on the server and test reconnects and duplicate events.
 - [Microsoft Adaptive Cards](https://learn.microsoft.com/agents/design-guidelines/adaptive-cards-for-agent-design) could deliver a subset of text, inputs and actions in Teams. Check host capabilities and provide a fallback link for unsupported controls.
+
+## Portable gallery
+
+Select **Framework → Portable screen → Mobile app · 34 blocks**. The five screens of examples/orders.json exercise every portable type. Run the commands above with android, ios or react-native. Only 32 IDs directly match the web catalog. The two additional types are bar-chart and disclosure. These are portable subsets, not copies of every web prop.
+
+Use id and label for checkbox and number-input. Add options (2–8 distinct strings) for radio-group and rating. Your action receives strings, including true/false for toggles and the selected label for choices. Validate numbers and actions on your server. For accordion, faq, description-list, stats and timeline, pass items with label and text. List takes strings. Code-block, kbd, badge and quote take text. Spinner takes a label. Other new display blocks take label and text. The preview renders HTML. Native projects use platform controls.

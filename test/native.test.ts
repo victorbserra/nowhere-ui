@@ -43,3 +43,21 @@ test.each(["android","ios"])("native %s exposes editable actions and escapes int
   expect(page).toContain(target==="ios"?'select("continue", fields)':'select("continue", fields.toMap())');
   expect(Object.keys(files).some(p=>p.endsWith(target==="ios"?"Actions.swift":"Actions.kt"))).toBe(true);
 });
+
+test("options preserve selected radio values and checkbox state",()=>{
+  const screen=orders.pages[2].screen;
+  const doc=new DOMParser().parseFromString(renderScreen("html",screen).code,"text/html");
+  const events:unknown[]=[];
+  doc.addEventListener("nowhere-action",event=>events.push((event as CustomEvent).detail.values));
+  new Function("document","CustomEvent",doc.querySelector("script")!.textContent!)(doc,CustomEvent);
+  const click=(s:string)=>doc.querySelector<HTMLInputElement>(s)!.click();
+  click('[data-action="confirm"]');
+  click('[name="gift"]');
+  click('[value="Delivery"]');
+  click('[value="Pickup"]');
+  click('[value="★★"]');
+  doc.querySelector<HTMLInputElement>('[name="quantity"]')!.value="3";
+  click('[data-action="confirm"]');
+  expect(events).toEqual([{gift:"false",quantity:"",shipping:"",score:""},{gift:"true",quantity:"3",shipping:"Pickup",score:"★★"}]);
+  expect(()=>renderScreen("html",{...screen,blocks:[{type:"rating",label:"Rate",id:"rating",options:["A","A"]}]})).toThrow();
+});

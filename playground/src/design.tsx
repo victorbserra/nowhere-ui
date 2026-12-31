@@ -211,7 +211,35 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
       {type:"divider"},{type:"switch",id:"updates",label:t("Send updates")},
       {type:"textarea",id:"notes",label:t("Notes")},...form.blocks,{type:"button",id:"overview",label:t("Overview")}]}}
   ]};
-  const example=JSON.stringify(preset==="mobile"?mobile:preset==="dashboard"?dashboard:form,null,2);
+  const methods=[{label:t("Delivery"),text:t("Two business days")},{label:t("Pickup"),text:t("Available today")}];
+  const gallery={...mobile,pages:[
+    {id:"overview",screen:{...dashboard,title:t("Overview"),blocks:[
+      {type:"menu",label:t("Menu"),items:[{id:"orders",label:t("Orders")},{id:"options",label:t("Options")},{id:"summary",label:t("Summary")},{id:"details",label:t("Details")}]},
+      ...dashboard.blocks.slice(1)]}},
+    mobile.pages[1],
+    {id:"options",screen:{...base,title:t("Options"),blocks:[
+      {type:"checkbox",id:"gift",label:t("Gift wrap")},
+      {type:"number-input",id:"quantity",label:t("Quantity")},
+      {type:"radio-group",id:"shipping",label:t("Shipping"),options:methods.map(m=>m.label)},
+      {type:"rating",id:"score",label:t("Service"),options:["★","★★","★★★"]},
+      {type:"button",id:"summary",label:t("Continue")},{type:"button",id:"overview",label:t("Overview")}
+    ]}},
+    {id:"summary",screen:{...base,title:t("Summary"),blocks:[
+      {type:"page-header",label:t("Orders"),text:"#123"},
+      {type:"metric",label:t("Quantity"),text:"3"},{type:"badge",text:t("Pickup")},
+      {type:"banner",...methods[0]},{type:"card",...methods[1]},
+      {type:"alert",label:t("Pickup"),text:t("Available today")},
+      {type:"message",label:t("Service"),text:"★★★★★"},
+      {type:"empty-state",label:t("Notes"),text:"—"},{type:"button",id:"overview",label:t("Overview")}
+    ]}},
+    {id:"details",screen:{...base,title:t("Details"),blocks:[
+      {type:"text",text:t("Shipping")},{type:"list",items:methods.map(m=>m.label)},
+      ...["accordion","faq","description-list","stats","timeline"].map(type=>({type,items:methods})),
+      {type:"quote",text:t("Available today")},{type:"kbd",text:"Enter"},{type:"code-block",text:"order.status"},
+      {type:"spinner",label:t("Order progress")},{type:"button",id:"overview",label:t("Overview")}
+    ]}}
+  ]};
+  const example=JSON.stringify(preset==="gallery"?gallery:preset==="mobile"?mobile:preset==="dashboard"?dashboard:form,null,2);
   const [parts, choose] = useState<string[]>(["deferred-panel"]);
   const [src, setSrc] = useState(false);
   const [target, changeTarget] = useState("next");
@@ -224,10 +252,11 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
         <select className="min-h-11 rounded border border-border bg-card px-2" value={preset} onChange={e=>selectPreset(e.target.value)}>
           <option value="form">{t("Form")}</option>
           <option value="dashboard">{t("Dashboard")}</option>
+          <option value="gallery">{t("Mobile app · 34 blocks")}</option>
           <option value="mobile">{t("Mobile app with two screens")}</option>
         </select>
       </label>
-      <ScreenEditor text={drafts[preset] ?? example} setText={update} target={format} setTarget={changeFormat}/></Suspense> : <>
+      <ScreenEditor key={preset} text={drafts[preset] ?? example} setText={update} target={format} setTarget={changeFormat}/></Suspense> : <>
     <label className="grid gap-2">{t("Existing project")}
       <select className="min-h-11 rounded border border-border bg-card px-2" value={target} onChange={event => {
         changeTarget(event.target.value);

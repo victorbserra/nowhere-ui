@@ -41,7 +41,7 @@ export default function ScreenEditor({text, setText, target, setTarget}: {
         </select>
       </label>}
       <div className="grid gap-2 text-sm">{t("HTML preview. Connect actions in your app.")}
-        <iframe title={t("Portable screen")} sandbox="" className="h-72 w-full rounded border bg-white" srcDoc={preview}/>
+        <iframe key={active} title={t("Portable screen")} sandbox="" className="h-72 w-full rounded border bg-white" srcDoc={preview}/>
       </div>
     </>}
   </>;
