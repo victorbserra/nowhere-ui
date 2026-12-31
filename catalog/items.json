@@ -3565,6 +3565,32 @@
       "export": "DateField",
       "purpose": "Type a day or a time part by part, such as a birthday",
       "avoid": "Days close to today: use date, with its calendar",
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "kind": {
+          "type": "choice",
+          "options": [
+            "date",
+            "time"
+          ],
+          "default": "date"
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "small",
+            "normal"
+          ],
+          "default": "normal"
+        }
+      },
+      "example": {
+        "use": "date-field",
+        "label": "Start date"
+      },
       "words": [
         "birthday",
         "date",

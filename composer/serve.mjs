@@ -5,7 +5,11 @@ import { z } from "zod";
 import { VERSION } from "./compose.mjs";
 import { operations } from "./operations.mjs";
 
-const INSTRUCTIONS = `Plans React sites and apps from tested parts, and checks the plan. Nothing here is written by an AI, and the same question always has the same answer. Nothing you send is kept.
+import { reviewInstructions } from "./review.mjs";
+
+const INSTRUCTIONS = `${reviewInstructions}
+
+Plans React sites and apps from tested parts, and checks the plan. Nothing here is written by an AI, and the same question always has the same answer. Nothing you send is kept.
 
 1. find_combos with the situation in the words of the person. Each combo is a solved case with its reasons. Read one or two with get_combo.
    No combo is close? plan_project makes a complete spec from a type, a name, a language and the columns of the data.

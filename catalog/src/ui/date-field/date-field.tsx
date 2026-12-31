@@ -7,8 +7,8 @@ export interface DateFieldProps {
   label: string;
   /** `date` is "YYYY-MM-DD" and `time` is "HH:MM" of 24 hours. Empty when it is not complete. */
   kind?: "date" | "time";
-  value: string;
-  onValueChange: (value: string) => void;
+  value?: string;
+  onValueChange?: (value: string) => void;
   min?: string;
   max?: string;
   size?: "small" | "normal";
@@ -29,8 +29,8 @@ export function DateField({ label, kind = "date", value, onValueChange, min, max
   return (
     <I18nProvider locale={locale}>
       {kind === "date"
-        ? <AriaDate {...common} value={value ? parseDate(value) : null} minValue={min ? parseDate(min) : undefined} maxValue={max ? parseDate(max) : undefined} onChange={(day) => onValueChange(day?.toString() ?? "")}>{parts}</AriaDate>
-        : <TimeField {...common} value={value ? parseTime(value) : null} minValue={min ? parseTime(min) : undefined} maxValue={max ? parseTime(max) : undefined} onChange={(time) => onValueChange(time?.toString().slice(0, 5) ?? "")}>{parts}</TimeField>}
+        ? <AriaDate {...common} value={value === undefined ? undefined : value ? parseDate(value) : null} minValue={min ? parseDate(min) : undefined} maxValue={max ? parseDate(max) : undefined} onChange={(day) => onValueChange?.(day?.toString() ?? "")}>{parts}</AriaDate>
+        : <TimeField {...common} value={value === undefined ? undefined : value ? parseTime(value) : null} minValue={min ? parseTime(min) : undefined} maxValue={max ? parseTime(max) : undefined} onChange={(time) => onValueChange?.(time?.toString().slice(0, 5) ?? "")}>{parts}</TimeField>}
     </I18nProvider>
   );
 }

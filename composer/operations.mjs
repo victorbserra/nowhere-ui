@@ -1,3 +1,4 @@
+import { reviewOperations } from "./review.mjs";
 import { z } from "zod";
 import { combo, comboCards, combos, DEFAULT_KIT, kit, kits, loadCatalog } from "./catalog.mjs";
 import { compose, SpecError, validate } from "./compose.mjs";
@@ -34,6 +35,7 @@ const checked = (value, catalog) => {
  * The MCP of the computer, the API and the public MCP are made from this list. `api: true` is too long for a conversation.
  */
 export const operations = (catalog = loadCatalog()) => [
+  ...reviewOperations(catalog),
   { name: "find_combos", description: "Start here. Finds the solved situations closest to what the person needs, best first, each with what can vary and when not to use it. Compare them, then read the best one or two with get_combo. None close: start from get_kit and list_modules.", input: { situation: z.string().min(1).max(2000).describe("Who uses it, for what, how often, how much data") },
     run: ({ situation }) => { const found = findCombos(situation, comboCards()); return found.length ? { combos: found } : { combos: [], others: comboCards().map(({ id, title }) => ({ id, title })) }; } },
   { name: "get_combo", description: "A solved situation: a complete spec that works (model), the reason of each choice (why), what changes when the need is another (varies), when not to use it (avoid) and how to check the result (check). Reason from it, do not copy it: keep the choices whose reason is still true, and change the others. apply gives the model with some variations already made, by their position in varies.",

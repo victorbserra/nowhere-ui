@@ -8,10 +8,14 @@ import { validate, VERSION } from "./compose.mjs";
 import { explain, search } from "./edit.mjs";
 import { addModule, missing, MODULES, modules } from "./modules.mjs";
 import { change as changeOf, operations, spec } from "./operations.mjs";
-import { apply, change, create, newModule, newPart, newScreen, openScreen, readSpec, specFromCsv } from "./project.mjs";
+import { inventoryParts, apply, change, create, newModule, newPart, newScreen, openScreen, readSpec, specFromCsv } from "./project.mjs";
 import { schema, schemaOf } from "./schema.mjs";
 
-const INSTRUCTIONS = `Builds React sites and apps from tested parts. A file, nowhere.json (the spec), says what the project has, and the server writes the code.
+import { reviewInstructions } from "./review.mjs";
+
+const INSTRUCTIONS = `${reviewInstructions}
+
+Builds React sites and apps from tested parts. A file, nowhere.json (the spec), says what the project has, and the server writes the code.
 
 Begin with find_combos, giving the situation in the words of the person. A combo is a solved case: a spec that works, the reason of each choice, what changes when the need is another, and how to check. Reason from one or two of them with get_combo, keeping only the choices whose reason is still true.
 Without a close combo, plan_project makes a complete spec from a type (site, shop, tool, system, dashboard, assistant), a name, a language and the columns of the data. Read assumed to the person and confirm it. Then create_project with that spec.
@@ -61,6 +65,12 @@ export function createServer(root = process.cwd()) {
   const brief = (report, dryRun) => ({ ...(dryRun ? { preview: true } : {}), ...Object.fromEntries(Object.entries(report).filter(([, value]) => !Array.isArray(value) || value.length)), ...(!dryRun && (report.installed.length || report.uninstalled.length) ? { next: "npm install" } : {}) });
 
   const known = Object.fromEntries(operations(catalog).map((one) => [one.name, one]));
+  for (const op of Object.values(known).filter(item => item.review)) {
+    if (op.name === "visual_parity") tool(op.name, op.description, op.input, reads, op.run);
+    else tool(op.name, op.description + " Optional folder lists component names inside the server root.", {
+      ...op.input, folder: z.string().min(1).max(300).optional().describe("Directory with component files, e.g. components/ui. Only direct file names are read.")
+    }, reads, ({ folder, ...data }) => op.run(folder ? { ...data, parts: [...new Set([...(data.parts ?? []), ...inventoryParts(locate(folder))])] } : data));
+  }
   for (const name of ["find_combos", "get_combo", "plan_project", "get_kit", "check_spec"]) tool(name, known[name].description, known[name].input, reads, known[name].run);
   tool("search_parts", known.search_parts.description, { ...known.search_parts.input, folder: z.string().optional().describe("Also looks at the parts of this project") }, reads, ({ query, level, folder: path }) => search(query, catalog, { level, spec: path ? readSpec(locate(path)) : undefined }));
   tool("describe_part", known.describe_part.description, { ...known.describe_part.input, folder: z.string().optional().describe("For a part of this project") }, reads, ({ id, source, folder: path }) => {

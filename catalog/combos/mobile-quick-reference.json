@@ -1,0 +1,116 @@
+{
+  "title": "A mobile quick reference with a bottom sheet",
+  "situation": "A person working on a small screen needs instructions without losing their place.",
+  "words": [
+    "sheet",
+    "mobile",
+    "bottom",
+    "instructions",
+    "reference",
+    "celular",
+    "instruções",
+    "painel inferior",
+    "guia rápido",
+    "móvil",
+    "pannello"
+  ],
+  "model": {
+    "version": 1,
+    "name": "Workshop companion",
+    "screens": {
+      "home": {
+        "title": "Workshop",
+        "structure": "page",
+        "zones": {
+          "content": [
+            {
+              "use": "heading",
+              "text": "Field workshop",
+              "size": "large"
+            },
+            {
+              "use": "text",
+              "text": "Check your materials before leaving the studio."
+            },
+            {
+              "use": "sheet",
+              "trigger": [
+                {
+                  "use": "button",
+                  "text": "Packing checklist"
+                }
+              ],
+              "title": "Packing checklist",
+              "children": [
+                {
+                  "use": "accordion",
+                  "items": [
+                    {
+                      "title": "Sketching",
+                      "text": "Pencil, eraser and sketchbook."
+                    },
+                    {
+                      "title": "Painting",
+                      "text": "Water, brushes and a mixing tray."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "use": "text",
+              "text": "Practice entering a workshop date. This example does not save it."
+            },
+            {
+              "use": "date-field",
+              "label": "Workshop date"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "why": [
+    {
+      "choice": "A sheet with short expandable groups",
+      "because": "An occasional check takes little screen space and leaves the main task in place."
+    }
+  ],
+  "varies": [
+    {
+      "when": "The reference is used continuously",
+      "then": "Keep the groups visible in the page.",
+      "changes": [
+        {
+          "op": "set",
+          "path": "screens.home.zones.content[2]",
+          "value": {
+            "use": "accordion",
+            "items": [
+              {
+                "title": "Sketching",
+                "text": "Pencil, eraser and sketchbook."
+              },
+              {
+                "title": "Painting",
+                "text": "Water, brushes and a mixing tray."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "avoid": [
+    {
+      "when": "Desktop navigation",
+      "use": "A side drawer or a persistent sidebar"
+    }
+  ],
+  "check": [
+    "Open the checklist on a phone, expand Painting, then dismiss and check focus."
+  ],
+  "near": [
+    "shop-inside-company-site"
+  ]
+}

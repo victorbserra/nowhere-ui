@@ -69,3 +69,22 @@ test("does not write outside its folder", async () => {
   expect(await call("create_project", { folder: "x", csv: "orders/package.json" })).toMatchObject({ error: true, text: expect.stringContaining("not a CSV") });
   for (const folder of ["../escape", tmpdir()]) expect(await call("create_project", { folder, spec })).toMatchObject({ error: true, text: expect.stringContaining("outside") });
 });
+test("local inventory reads names only, respects the root and produces reversible steps", async () => {
+  writeFileSync(join(root, "Button.tsx"), "private text");
+  const scan = await call("audit_project", { folder: "." });
+  expect(scan.data.inventory.matches).toContainEqual(expect.objectContaining({ id: "button" }));
+  expect(scan.text).not.toContain("private text");
+  expect((await call("migration_plan", { folder: ".." })).error).toBe(true);
+  const { data } = await call("migration_plan", { parts: ["Button", "private-widget"] });
+  expect(data.keep).toEqual(["private-widget"]);
+  expect(data.steps[0].rollback).toContain("Button");
+});
+
+test("generate an editable demo from a combo and reject conflicting row order", async () => {
+  const { model } = (await call("get_combo", { id: "manual-priority" })).data;
+  expect((await call("create_project", { folder: "queue", spec: model })).error).toBe(false);
+  expect(existsSync(join(root,"queue/src/ui/table/drag.tsx"))).toBe(true);
+  expect(existsSync(join(root,"queue/public/data/customers.csv"))).toBe(true);
+  model.screens.customers.zones.list[0].features.push("sort");
+  expect((await call("check_spec", { spec:model })).data.valid).toBe(false);
+});

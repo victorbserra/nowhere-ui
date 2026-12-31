@@ -233,3 +233,12 @@ export function removeParts(root, parts, catalog, { dryRun = false } = {}) {
   }
   return apply(root, catalog, { spec: { ...spec, components }, dryRun });
 }
+
+/** Read only immediate UI component names. Directory entries that are links are ignored. */
+export function inventoryParts(folder) {
+  const names = readdirSync(folder, { withFileTypes: true })
+    .filter(entry => entry.isFile() && !/\.(test|spec|stories|d)\./i.test(entry.name) && /\.(jsx?|tsx?|vue|svelte)$/i.test(entry.name))
+    .map(entry => entry.name.replace(/\.[^.]+$/, "")).sort();
+  if (names.length > 500) throw new Error("Choose a smaller folder of up to 500 components.");
+  return names;
+}

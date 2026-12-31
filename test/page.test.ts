@@ -101,7 +101,6 @@ describe("a free page", () => {
         "combobox",
         "command",
         "date",
-        "date-field",
         "dialog",
         "field",
         "file-upload",

@@ -55,3 +55,28 @@ test("each one has a limit of their own", async () => {
   const inside = createHandler({ base: "/api/ui" });
   expect((await inside(new Request("https://site.example/api/ui/openapi.json"))).status).toBe(200);
 });
+test("reviews use observed evidence, identify regressions and report incomplete captures", async () => {
+  const sample = { parts: ["Sheet","table"], context:"public", metrics:{ initialKiB:{observed:104,baseline:100,budget:120} },
+    controls:[{id:"menu", role:"button", name:"", focusVisible:false, width:18, textClipped:true}] };
+  const { data } = await ask("audit_project", sample);
+  expect(data.issues[0].priority).toBe(0);
+  expect(data.missing).toContain("metrics.cls");
+  expect(data.inventory.packages).toHaveLength(11);
+  expect(data.inventory.packages.every((p: any) => p.demos.length)).toBe(true);
+  expect(data.inventory.dragAndDrop[0].demos).toContain("manual-priority");
+  expect((await ask("design_review",sample)).data.issues).toHaveLength(2);
+  expect((await ask("performance_plan",sample)).data.issues[0].priority).toBe(2);
+  expect((await ask("accessibility_review",sample)).data.issues).toHaveLength(2);
+  expect((await ask("recommend_improvements",sample)).data.actions).toEqual(data.issues);
+  expect((await ask("reuse_analysis",{folder:"."})).status).toBe(400);
+  const frame={viewport:[390,844],state:"open",theme:"light",locale:"en",route:"home",fixture:"demo",count:2,image:"a".repeat(64),controls:"b".repeat(64)};
+  const compare = async (after: unknown[]) => (await ask("visual_parity",{before:[frame],after})).data.status;
+  expect(await compare([frame])).toBe("match");
+  expect(await compare([{...frame,count:3}])).toBe("changed");
+  expect(await compare([{...frame,image:"c".repeat(64)}])).toBe("changed");
+  expect(await compare([{...frame,controls:"a".repeat(64)}])).toBe("changed");
+  expect(await compare([{...frame,locale:"pt"}])).toBe("incomplete");
+  expect(await compare([{...frame,image:undefined}])).toBe("incomplete");
+  expect(await compare([])).toBe("incomplete");
+  expect((await ask("visual_parity",{before:[frame,frame],after:[]})).status).toBe(400);
+});

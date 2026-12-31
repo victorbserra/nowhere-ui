@@ -165,6 +165,66 @@ nowhere-ui add button table:sort,filter
 
 It also offers the schema and the kits as resources, and a `build-app` prompt.
 
+### Review an existing interface
+
+Use the same eight read-only operations over local MCP, HTTP MCP or POST /v1/{operation}. The agent collects evidence in the browser or build tool. The service never visits a URL or executes the project.
+
+| Operation | Output |
+|---|---|
+| audit_project | Inventory, prioritized findings, missing evidence and the next check |
+| recommend_improvements | Ordered fixes for observed issues |
+| performance_plan | Regressions against a baseline or budget and strategies for the selected context |
+| design_review | Small targets, clipped labels and variants worth checking |
+| accessibility_review | Accessible name, keyboard, focus and text contrast checks where supplied |
+| reuse_analysis | Name matches, unmatched parts, packages and demo coverage |
+| migration_plan | One candidate at a time with inspection, a sample when available, a gate and rollback |
+| visual_parity | Matching, changed and unverified views |
+
+For the first seven operations, pass any relevant subset of this example. Use the local MCP option `folder` to include direct component file names from a directory such as `src/components/ui` below the server root. It skips symlinks and never reads component contents. With HTTP, supply names in `parts`. A matching name is a lead to investigate. Verify the component's contract before adopting it.
+
+```json
+{
+  "context": "public",
+  "parts": ["Button", "DateField", "Sheet"],
+  "metrics": { "initialKiB": { "observed": 105, "baseline": 100, "budget": 110 } },
+  "controls": [
+    { "id": "menu", "role": "button", "name": "Menu", "width": 44, "height": 44,
+      "keyboard": true, "focusVisible": true, "textClipped": false, "contrast": 6 }
+  ]
+}
+```
+
+Choose public, workspace, conversation or checkout. Compare measurements collected under the same conditions. Include initialKiB, lcpMs, inpMs and cls when available. Send dimensions in CSS pixels and measured text contrast ratios. Empty reports do not establish accessibility or speed.
+
+For `visual_parity`, submit `before` and `after` arrays. Each capture needs route, state, theme, locale, fixture, viewport (width and height), count (number of controls), image and controls. Use SHA-256 hex digests for the last two fields. Never include raw screenshots or credentials. For example, in a local Node test with a Playwright page and a stable fixture:
+
+```js
+import { createHash } from "node:crypto";
+const hash = data => createHash("sha256").update(data).digest("hex");
+async function capture(page, identity) {
+  await page.evaluate(() => document.fonts.ready);
+  const elements = await page.locator("button,a,input,select,textarea,[role=button]").evaluateAll(nodes =>
+    nodes.filter(n => n.getClientRects().length).map(n => {
+      const { x, y, width, height } = n.getBoundingClientRect();
+      return [n.role || n.tagName, n.ariaLabel || n.textContent.trim(), n.getAttribute("href"), x, y, width, height];
+    })
+  );
+  const { width, height } = page.viewportSize();
+  return { ...identity, viewport: [width, height], count: elements.length,
+    controls: hash(JSON.stringify(elements)), image: hash(await page.screenshot({ animations: "disabled" })) };
+}
+```
+
+Pass the same identity (route, state, theme, locale, fixture) for each pair. Fix the browser version, scale, data, clock and interaction method. Capture mobile and desktop, closed and open panels, and keyboard focus as separate states. Exact image bytes are compared. Missing digests or unpaired views never count as a match. A changed fingerprint calls for inspection. A match covers only the submitted views.
+
+### Generate a working demo
+
+1. Call `get_combo` with `{"id":"manual-priority"}` or `{"id":"mobile-quick-reference"}`. Inspect the returned model and its checks.
+2. Call `check_spec` with the model as `spec`. With local MCP, use `create_project` with that spec and a new folder. Set `preview: true` for a dry run. With HTTP, POST the spec to `/v1/make_project` with `samples: true` for invented kit rows. Write returned files in an empty folder.
+3. Install dependencies and run `npm run build`, then `npm run preview`. Check the generated project locally. Keep credentials and any real data out of demo fixtures.
+
+The call queue uses dnd-kit for manual row ordering. Focus a handle, press Space, use an arrow and press Space again. Sort and virtualization conflict with this drag implementation. The mobile example combines a bottom sheet, an accordion and a segmented date field. Neither demo provisions a shared backend. The catalog includes other optional parts and integrations. See `reuse_analysis` for coverage calculated from the generated projects.
+
 ## As an API
 
 `nowhere-ui serve` opens, only on this computer, an API (`/v1/find_combos` and the others, described in `/openapi.json`) and an MCP at `/mcp`. They plan, check and give the files back, and never touch a folder, call an AI or keep what they receive. `createHandler` from `nowhere-ui/serve` is the same thing for a route of your site: tell it who is asking with `client`, because the limit of use is for each one.
