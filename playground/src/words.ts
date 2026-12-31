@@ -253,7 +253,7 @@ export const WORDS: Record<string, [pt: string, it: string, es: string]> = {
   "Include all {count} catalog items": ["Incluir os {count} itens do catálogo","Includi tutte le {count} voci del catalogo","Incluir los {count} elementos del catálogo"],
   "Keep this off to include only the parts you use.": ["Deixe desmarcado para incluir apenas o que o projeto usa.","Lascia disattivato per includere solo le parti usate.","Deja sin marcar para incluir solo lo que usas."],
   "Expo opens your hosted HTTPS app.": ["O Expo abre seu aplicativo hospedado em HTTPS.","Expo apre la tua app ospitata su HTTPS.","Expo abre tu aplicación alojada en HTTPS."],
-  "React renders the catalog inside this app.": ["O React exibe o catálogo dentro deste aplicativo.","React mostra il catalogo in questa app.","React muestra el catálogo dentro de esta aplicación."],
+  "Native Vue components. Nuxt uses server rendering.": ["Componentes Vue nativos. O Nuxt renderiza no servidor.","Componenti Vue nativi. Nuxt esegue il rendering sul server.","Componentes Vue nativos. Nuxt renderiza en el servidor."],
   "The catalog runs on the client.": ["O catálogo roda no navegador.","Il catalogo viene eseguito nel browser.","El catálogo se ejecuta en el navegador."],
   "The build includes JavaScript.": ["O projeto inclui JavaScript.","Il progetto include JavaScript.","El proyecto incluye JavaScript."],
   "Download ZIP": ["Baixar ZIP","Scarica ZIP","Descargar ZIP"],

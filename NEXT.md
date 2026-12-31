@@ -58,7 +58,7 @@ Run the host's type checks and production build. Compare the same route, session
 
 ## Existing Vue, Nuxt and React Native apps
 
-Open **Framework** in the Playground and select the target and source directory. Download the selected files and their plan, or use the CLI in an existing app. The full project generator still targets React web. These adapters add individual components without replacing the router, theme, build configuration or package manifest.
+Open **Framework** in the Playground and select the target and source directory. Download the selected files and their plan, or use the CLI in an existing app. The project generator can also export a Vue 3 or Nuxt 4 app without React. These adapters add individual components without replacing the router, theme, build configuration or package manifest.
 
 ```sh
 nowhere-ui audit --json
@@ -236,14 +236,18 @@ The MCP operation `export_application` accepts target, spec, optional full and o
 | --- | --- | --- |
 | react | React with Vite | React with Vite |
 | next | Prebuilt React client in App Router | App Router and hash navigation |
-| vue | React mounted inside Vue | Vue components |
-| nuxt | Prebuilt React client mounted in Nuxt | Vue components in Nuxt |
+| vue | Vue 3 SFCs with Vite (preview) | Vue components |
+| nuxt | Vue SFCs with Nuxt SSR (preview) | Vue components in Nuxt |
 | html | Vite assets, prerendered pages for site kits | Separate HTML pages with JavaScript actions |
 | react-native | Expo WebView pointed at your HTTPS web build | Expo native screens |
 | android | Use portable input | Kotlin and Jetpack Compose |
 | ios | Use portable input | SwiftUI and Xcode project |
 
-Next and Nuxt kits prepare client assets on startup. Restart dev after editing the client. For server-rendered components use the separate Next adapter in your host project.
+Vue and Nuxt export 154 editable base components with Tailwind 4 and shared theme tokens. This adapter is a preview. The Playground editor uses React for its canvas. Verify the exported project in its own framework. Interactions, icons and layouts can differ. React-specific extensions and custom JSX are not ported. Data bundled in the app is public. Connect actions to a backend before using forms, agent responses or checkout.
+
+Use `plan_ui` with `target`, `parts` and optionally `file` to read one planned component. For standalone components supply the theme and Tailwind styles in your app. Pass reactive settings as `:config`, use `v-model` for values and handle `@action` in the host.
+
+Next kits prepare client assets on startup. Restart dev after editing the client. For server-rendered components use the separate Next adapter in your host project.
 
 For a kit, --full copies all 154 entries and 31 feature sources. Only selected behaviors are enabled. Keep the default for a smaller source tree. Use application.json to locate the editable files, read AGENTS.md and connect your own server, permissions, authentication and payment logic. Regenerate into a new directory to review differences. Source generation and distribution builds are distinct steps.
 

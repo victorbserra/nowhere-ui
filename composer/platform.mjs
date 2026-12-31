@@ -1,41 +1,8 @@
+import {vueIds,vueBundle} from "./vue-parts.mjs";
 import { nextBundle, nextParts } from "./next.mjs";
 
 export const targets = ["next", "vue", "nuxt", "react-native"];
-export const supported = target => target === "next" ? nextParts : ["button", "disclosure"];
-
-const vue = {
-  button: `<script setup lang="ts">
-defineProps<{ label: string; busy?: boolean; disabled?: boolean }>();
-defineEmits<{ click: [event: MouseEvent] }>();
-</script>
-
-<template>
-  <button type="button" :aria-busy="!!busy" :disabled="busy || disabled" @click="$emit('click', $event)">
-    <span v-if="busy" aria-hidden="true">… </span>{{ label }}
-  </button>
-</template>
-
-<style scoped>
-button { min-height: 44px; padding: 0.5rem 1rem; border-radius: 0.5rem; }
-button:disabled { opacity: 0.6; }
-</style>
-`,
-  disclosure: `<script setup lang="ts">
-defineProps<{ label: string }>();
-</script>
-
-<template>
-  <details>
-    <summary>{{ label }}</summary>
-    <slot />
-  </details>
-</template>
-
-<style scoped>
-summary { min-height: 44px; line-height: 44px; cursor: pointer; }
-</style>
-`
-};
+export const supported = target => target === "next" ? nextParts : target==="vue" || target==="nuxt" ? vueIds : ["button", "disclosure"];
 
 const native = {
   button: `import { ActivityIndicator, Pressable, Text } from "react-native";
@@ -74,15 +41,13 @@ export function platformBundle(catalog, target, parts, prefix = "") {
   if (target === "next") return nextBundle(catalog, parts, prefix);
   if (!targets.includes(target) || !["", "src/", "app/", "src/app/"].includes(prefix)) throw new Error("Unsupported target or source root");
   if (!parts.length || parts.some(id => !supported(target).includes(id))) throw new Error("Unsupported component");
+  if(target==="vue" || target==="nuxt") return vueBundle(parts,prefix);
   const files = {}, entries = {};
-  const mobile = target === "react-native";
   for (const part of parts) {
     const name = part === "button" ? "NowhereButton" : "NowhereDisclosure";
-    const path = prefix + "components/nowhere/" + name + (mobile ? ".tsx" : ".vue");
+    const path = prefix + "components/nowhere/" + name + ".tsx";
     entries[part] = path;
-    files[path] = (mobile ? native : vue)[part];
+    files[path] = native[part];
   }
-  return { entries, files, dependencies: {}, guidance: mobile
-    ? "Import the named exports. Pass label and onPress to NowhereButton. Test touch and screen readers on device."
-    : "Import the default .vue components directly. Pass label and listen for click. Check SSR and hydration." };
+  return { entries, files, dependencies: {}, guidance: "Import the named exports. Pass label and onPress to NowhereButton. Test touch and screen readers on device." };
 }

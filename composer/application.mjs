@@ -1,3 +1,4 @@
+import {vueApplication} from "./vue-application.mjs";
 import { portableApplication } from "./portable-app.mjs";
 import { compose } from "./compose.mjs";
 import { screenTargets } from "./screen.mjs";
@@ -9,8 +10,6 @@ const desc = {
   react: "React application with Vite",
   html: "Static HTML distribution with React and JavaScript assets",
   next: "Next.js App Router with a React client application",
-  vue: "Vue 3 application with a React catalog mounted on the client",
-  nuxt: "Nuxt application with a prebuilt React client",
   "react-native": "Expo WebView with a separately hosted React application"
 };
 
@@ -32,21 +31,7 @@ function addHost(files, target, spec) {
   const title = JSON.stringify(spec.name).replaceAll("<","\\u003c");
   const lang = JSON.stringify(spec.format?.locale ?? "en-US");
   const original = {...pkg.scripts};
-  if (target === "vue") {
-    deps.vue = "3.5.48";
-    dev["@vitejs/plugin-vue"] = "6.1.2";
-    files["vite.config.ts"] = 'import vue from "@vitejs/plugin-vue";\n'+files["vite.config.ts"].replace("plugins: [react()", "plugins: [vue(), react()");
-    files["index.html"] = files["index.html"].replace('id="root"', 'id="host"').replace('/src/main.tsx','/src/host.js');
-    files["src/host.js"] = 'import { createApp } from "vue";\nimport Host from "./Host.vue";\ncreateApp(Host).mount("#host");\n';
-    files["src/Host.vue"] = `<script setup>
-import { onMounted } from "vue";
-onMounted(() => import("./main.tsx"));
-</script>
-<template><div id="root"></div></template>
-`;
-    if (site) pkg.scripts.build = "tsc && vite build";
-  }
-  if (target === "nuxt" || target === "next") {
+  if (target === "next") {
     const prepare = "vite build --base /_ui/ --outDir .client && node scripts/client-assets.mjs";
     files["scripts/client-assets.mjs"] = `import {readFileSync,cpSync,mkdirSync,writeFileSync} from "node:fs";
 const html = readFileSync(".client/index.html","utf8");
@@ -75,23 +60,6 @@ export default function Page(){
 }
 `;
       files[".gitignore"]+="\n.next/\n";
-    } else {
-    deps.nuxt = "4.7.1";
-    deps.vue = "3.5.48";
-    pkg.scripts = {dev:prepare+" && nuxt dev",build:"tsc && "+prepare+" && nuxt build",preview:"nuxt preview",start:"node .output/server/index.mjs","build:static":original.build};
-    files["nuxt.config.ts"] = 'export default defineNuxtConfig({ devtools:{enabled:false}, telemetry:false, compatibilityDate:"2025-01-01" });\n';
-    files["app/app.vue"] = `<script setup>
-import assets from "./assets.json";
-useHead({ title:${title}, htmlAttrs:{lang:${lang}}, link:assets.css.map(href=>({rel:"stylesheet",href})) });
-onMounted(()=>{
-  const script = document.createElement("script");
-  script.type = "module";
-  script.src = assets.script;
-  document.head.appendChild(script);
-});
-</script>
-<template><div id="root"></div></template>
-`;
     }
     files[".gitignore"] += "\n.client/\npublic/_ui/\n.nuxt/\n.output/\napp/assets.json\n";
     files["vite.config.ts"] = files["vite.config.ts"].replace("export default defineConfig({","export default defineConfig({\n  publicDir: false,");
@@ -132,6 +100,7 @@ export function application(target, spec, catalog, {full=false, samples=false, d
   if (mobileTargets.includes(target)) throw new Error("Use a portable-app or screen JSON with --spec for native Android and iOS.");
   if (!spec?.screens || !Object.keys(spec.screens).length || spec.kind === "components") throw new Error("Choose an app or site with at least one screen");
   const result = compose(spec,catalog,{samples,own,full});
+  if(target==="vue" || target==="nuxt") return vueApplication(target,spec,catalog,result,full,data);
   const files = {...result.files,...result.once};
   for (const [key,value] of Object.entries(data)) {
     const path = "public/data/"+key;
@@ -147,7 +116,7 @@ export function application(target, spec, catalog, {full=false, samples=false, d
   files["application.json"]=json(manifest);
   const guide = "# "+desc[target]+"\n\nRun npm ci if a lockfile exists, otherwise npm install. Run npm run dev for development and npm run build for the production build.\n\n"+
     (target==="react-native" ? "Publish the web build from dist/ to your own HTTPS origin. In mobile/ install dependencies, set EXPO_PUBLIC_APP_URL to that origin and run npm start. The device needs network access.\n\n":"")+
-    (["next","nuxt"].includes(target) ? "The client bundle is prepared on startup. Restart dev after changing React files.\n\n":"")+
+    (target==="next" ? "The client bundle is prepared on startup. Restart dev after changing React files.\n\n":"")+
     "Use application.json to find screens and component sources. React owns the catalog. Edit the exported files directly. Regenerate into a new directory and review the diff to preserve edits. For crawlers use the static HTML site export. Backend handlers, accounts, provider credentials and payments belong in your application.\n\n";
   files["README.md"] = guide + files["README.md"];
   files["AGENTS.md"] = guide + files["AGENTS.md"];

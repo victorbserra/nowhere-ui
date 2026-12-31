@@ -23,6 +23,7 @@ export const catalog = createCatalog({
 });
 
 export interface Spec {
+  components?: Record<string,string[]>;
   performance?: Partial<typeof import("../../composer/performance.mjs").defaults>;
   version: number;
   name: string;

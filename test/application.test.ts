@@ -130,9 +130,15 @@ const portable = {
 test.each(appTargets.filter(t=>!["ios","android"].includes(t)))("exports the complete catalog and each kit for %s", target => {
   const {files,manifest} = application(target,kit("customers"),catalog,{full:true});
   expect(manifest.items).toHaveLength(154);
+  if(target==="vue" || target==="nuxt"){
+    expect(manifest.items.every(item=>item.file.endsWith(".vue"))).toBe(true);
+    expect(Object.keys(files).some(path=>/\.[jt]sx$/.test(path))).toBe(false);
+    expect(files["package.json"]).not.toMatch(/react/i);
+  } else {
   expect(files["src/lib/icons.ts"]).toContain("/dist/csr/");
   expect(files["src/ui/alert/alert.tsx"]).toContain("/dist/csr/X");
   expect(manifest.items.flatMap(i=>i.features)).toHaveLength(31);
+  }
   for(const item of manifest.items) {
     expect(files[item.file]).toBeTruthy();
     for(const feature of item.features) expect(files[feature.file]).toBeTruthy();

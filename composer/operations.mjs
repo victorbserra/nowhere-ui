@@ -54,10 +54,14 @@ export const operations = (catalog = loadCatalog()) => [
   { name: "render_screen", description: "Render one portable screen from versioned JSON. Returns editable source without writing files. Connect actions in the host app.", input: {
     target: z.enum(screenTargets), screen: screenSpec
   }, run: ({target, screen}) => renderScreen(target, screen) },
-  { name: "plan_ui", description: "Plan portable parts for Next.js, Vue, Nuxt or React Native. All support button. Vue, Nuxt and React Native also support disclosure.", input: {
-    target: z.enum(targets), parts: z.array(z.string().max(60)).min(1).max(nextParts.length), prefix: z.enum(["", "src/", "app/", "src/app/"]).default("")
-  }, run({ target, parts, prefix }) {
-    const { entries, dependencies, guidance } = platformBundle(catalog, target, parts, prefix);
+  { name: "plan_ui", description: "Plan portable parts for Next.js, Vue, Nuxt or React Native. Vue and Nuxt support the full base catalog and disclosure. Request a generated file by path for editable source.", input: {
+    target: z.enum(targets), parts: z.array(z.string().max(60)).min(1).max(nextParts.length), prefix: z.enum(["", "src/", "app/", "src/app/"]).default(""), file:z.string().max(300).optional()
+  }, run({ target, parts, prefix, file }) {
+    const { entries, dependencies, guidance, files } = platformBundle(catalog, target, parts, prefix);
+    if(file!==undefined){
+      if(!Object.hasOwn(files,file))throw Error("Choose a generated component path");
+      return {file,source:files[file]};
+    }
     return { entries, dependencies, guidance, command: ["nowhere-ui", target, "plan", ...parts] };
   } },
   { name: "plan_next", description: "Portable Next.js client entries. No project files are accessed. Use the local CLI for project inspection.", input: {
