@@ -8,6 +8,8 @@ An open library of React parts, made for AI agents as well as for people. Descri
 
 See [performance settings](PERFORMANCE.md) and the [weekly device test plan](WEEKLY.md).
 
+[Integrate with an existing Next.js project](NEXT.md) using the local CLI, the host agent or a component ZIP from the Playground.
+
 ## Quick start
 
 Use Node.js 20.19 or a newer supported LTS version.

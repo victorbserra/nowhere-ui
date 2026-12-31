@@ -1,3 +1,5 @@
+import { adaptNext } from "./next-local.mjs";
+import { nextParts } from "./next.mjs";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { readFileSync, realpathSync } from "node:fs";
@@ -33,10 +35,10 @@ const folder = z.string().default(".").describe("Project folder, inside the one 
 const preview = z.boolean().default(false).describe("Only reports what would happen");
 const dates = z.enum(["dmy", "mdy"]).optional().describe("Order of the dates in the file, when 03/04/2026 could be both");
 
-export function createServer(root = process.cwd()) {
+export function createServer(root = process.cwd(), inspectOnly = false) {
   const catalog = loadCatalog();
   const structures = Object.keys(catalog.items).filter((id) => catalog.items[id].zones);
-  const server = new McpServer({ name: "nowhere-ui", version: VERSION }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "nowhere-ui", version: VERSION }, { instructions: inspectOnly ? "Inspect and plan only. Use the host terminal for reviewed changes. Keep routes and styles intact." : INSTRUCTIONS });
 
   /** The client only gets to read and write below the folder the user started the server in. */
   function locate(path) {
@@ -64,14 +66,22 @@ export function createServer(root = process.cwd()) {
   /** Lists that are empty say nothing. */
   const brief = (report, dryRun) => ({ ...(dryRun ? { preview: true } : {}), ...Object.fromEntries(Object.entries(report).filter(([, value]) => !Array.isArray(value) || value.length)), ...(!dryRun && (report.installed.length || report.uninstalled.length) ? { next: "npm install" } : {}) });
 
+  tool("inspect_next", "Inspect a local Next.js project and preview changes without writing. Let the host agent run the CLI after review.", {
+    folder: z.string().min(1).max(300).default("."), parts: z.array(z.enum(nextParts)).max(nextParts.length).default([])
+  }, reads, ({ folder, parts }) => adaptNext(locate(folder), catalog, parts));
   const known = Object.fromEntries(operations(catalog).map((one) => [one.name, one]));
+  if (inspectOnly) {
+    const plan = known.plan_next;
+    tool(plan.name, plan.description, plan.input, reads, plan.run);
+    return server;
+  }
   for (const op of Object.values(known).filter(item => item.review)) {
     if (op.name === "visual_parity") tool(op.name, op.description, op.input, reads, op.run);
     else tool(op.name, op.description + " Optional folder lists component names inside the server root.", {
       ...op.input, folder: z.string().min(1).max(300).optional().describe("Directory with component files, e.g. components/ui. Only direct file names are read.")
     }, reads, ({ folder, ...data }) => op.run(folder ? { ...data, parts: [...new Set([...(data.parts ?? []), ...inventoryParts(locate(folder))])] } : data));
   }
-  for (const name of ["find_combos", "get_combo", "plan_project", "get_kit", "configure_performance", "check_spec"]) tool(name, known[name].description, known[name].input, reads, known[name].run);
+  for (const name of ["find_combos", "get_combo", "plan_project", "get_kit", "configure_performance", "plan_next", "check_spec"]) tool(name, known[name].description, known[name].input, reads, known[name].run);
   tool("search_parts", known.search_parts.description, { ...known.search_parts.input, folder: z.string().optional().describe("Also looks at the parts of this project") }, reads, ({ query, level, folder: path }) => search(query, catalog, { level, spec: path ? readSpec(locate(path)) : undefined }));
   tool("describe_part", known.describe_part.description, { ...known.describe_part.input, folder: z.string().optional().describe("For a part of this project") }, reads, ({ id, source, folder: path }) => {
     const project = path ? readSpec(locate(path)) : undefined;
@@ -146,4 +156,4 @@ export function createServer(root = process.cwd()) {
   return server;
 }
 
-export const start = () => createServer().connect(new StdioServerTransport());
+export const start = (inspectOnly = false) => createServer(process.cwd(), inspectOnly).connect(new StdioServerTransport());

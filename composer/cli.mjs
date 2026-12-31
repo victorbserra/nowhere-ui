@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { adaptNext } from "./next-local.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,9 @@ Start
                                    planned from choices: --name, --language en|pt|it|es, --currency, --modules blog,cart, --data
       --kit <${kits().join("|")}>
       --spec <file.json>
+  next                           Inspect an existing Next.js project locally
+  next plan <parts...>           Preview isolated client entries and dependencies
+  next apply <parts...>          Add missing files only, without changing routes or CSS
   init                           Prepare a React project that already exists
 
 Find
@@ -51,6 +55,7 @@ Change
   check                          Show what "apply" would do
 
 AI
+  mcp --inspect-only             Only inspect and plan Next.js changes (--config for the host)
   mcp                            Start the MCP server (--config shows how to register it)
   serve                          The API and the public MCP, on this computer (--port 4311)
 
@@ -60,9 +65,9 @@ In a CSV where 03/04/2026 could be two dates, add --dates dmy or --dates mdy.
 
 const OPTIONS = {
   kit: { type: "string" }, combo: { type: "string" }, port: { type: "string" }, purpose: { type: "string" }, spec: { type: "string" }, type: { type: "string" }, language: { type: "string" }, currency: { type: "string" }, modules: { type: "string" }, data: { type: "string" }, screen: { type: "string" }, name: { type: "string" }, title: { type: "string" }, id: { type: "string" }, area: { type: "string" }, dates: { type: "string" },
-  json: { type: "boolean" }, preview: { type: "boolean" }, config: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
+  "inspect-only": { type: "boolean" }, json: { type: "boolean" }, preview: { type: "boolean" }, config: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 };
-const COMMANDS = ["create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
+const COMMANDS = ["next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, "")); } catch (error) { throw new Error(`Cannot read ${path}: ${error.message}`); } };
 /** In a terminal, text comes without quotes. */
 const readValue = (text) => { try { return JSON.parse(text); } catch { return text; } };
@@ -102,6 +107,13 @@ function run(command, args, options) {
   if (options.dates && !["dmy", "mdy"].includes(options.dates)) throw new Error('--dates must be "dmy" or "mdy"');
 
   switch (command) {
+    case "next": {
+      const [mode = "inspect", ...parts] = args;
+      if (!["inspect", "plan", "apply"].includes(mode) || (mode === "inspect" ? parts.length : !parts.length))
+        throw new Error("Use next inspect, next plan <parts...> or next apply <parts...>");
+      const value = adaptNext(cwd, catalog, parts, mode === "apply" && !dryRun);
+      return { value, print: () => console.log(JSON.stringify(value, null, 2)) };
+    }
     case "create": {
       need(1, "create <folder> --data sales.csv");
       if (!options.type) for (const only of ["language", "currency", "modules"]) if (options[only]) throw new Error(`--${only} goes with --type`);
@@ -197,8 +209,8 @@ async function main() {
     if (options.version) return console.log(VERSION);
     if (options.help || !command) return console.log(HELP);
     if (command === "mcp") {
-      if (options.config) return console.log(JSON.stringify({ mcpServers: { "nowhere-ui": { command: process.execPath, args: [fileURLToPath(import.meta.url), "mcp"] } } }, null, 2));
-      return await (await import("./mcp.mjs")).start();
+      if (options.config) return console.log(JSON.stringify({ mcpServers: { "nowhere-ui": { command: process.execPath, args: [fileURLToPath(import.meta.url), "mcp", ...(options["inspect-only"] ? ["--inspect-only"] : [])] } } }, null, 2));
+      return await (await import("./mcp.mjs")).start(options["inspect-only"]);
     }
     if (command === "serve" || command === "playground") {
       const port = Number(options.port ?? (command === "playground" ? 4196 : 4311));

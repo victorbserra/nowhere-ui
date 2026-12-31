@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,26 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   const text = (result.content as { text: string }[])[0].text;
   return { error: Boolean(result.isError), text, data: result.isError ? null : JSON.parse(text) };
 };
+
+test("Next inspection stays local and returns no private package fields", async () => {
+  mkdirSync(join(root, "existing/app"), { recursive: true });
+  writeFileSync(join(root, "existing/package.json"), JSON.stringify({ name: "private-example", dependencies: { next: "16", react: "19" } }));
+  writeFileSync(join(root, "existing/tsconfig.json"), "{}");
+  const result = await call("inspect_next", { folder: "existing", parts: ["button"] });
+  expect(result.data.routes).toEqual(["app"]);
+  expect(result.text).not.toContain("private-example");
+  expect(existsSync(join(root, "existing/components"))).toBe(false);
+  expect((await call("inspect_next", { folder: ".." })).error).toBe(true);
+  expect((await call("plan_next", { parts: ["button"] })).data.entries).toEqual(result.data.entries);
+});
+
+test("inspect-only mode offers just the two planning tools", async () => {
+  const reader = new Client({ name: "reader", version: "1" });
+  try {
+    await reader.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("../composer/cli.mjs", import.meta.url)), "mcp", "--inspect-only"], cwd: root }));
+    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["inspect_next", "plan_next"]);
+  } finally { await reader.close(); }
+}, 60000);
 
 // The real server, over the same channel an AI client uses.
 beforeAll(() => client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("../composer/cli.mjs", import.meta.url)), "mcp"], cwd: root })), 60_000);

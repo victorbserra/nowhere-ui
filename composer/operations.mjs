@@ -1,3 +1,4 @@
+import { nextBundle, nextParts } from "./next.mjs";
 import { settings, defaults } from "./performance.mjs";
 import { reviewOperations } from "./review.mjs";
 import { z } from "zod";
@@ -37,6 +38,12 @@ const checked = (value, catalog) => {
  */
 export const operations = (catalog = loadCatalog()) => [
   ...reviewOperations(catalog),
+  { name: "plan_next", description: "Portable Next.js client entries. No project files are accessed. Use the local CLI for project inspection.", input: {
+    parts: z.array(z.enum(nextParts)).min(1).max(nextParts.length), src: z.boolean().default(false)
+  }, run({ parts, src }) {
+    const { entries, dependencies, guidance } = nextBundle(catalog, parts, src ? "src/" : "");
+    return { entries, dependencies, guidance, command: ["nowhere-ui", "next", "plan", ...parts] };
+  } },
   { name: "find_combos", description: "Start here. Finds the solved situations closest to what the person needs, best first, each with what can vary and when not to use it. Compare them, then read the best one or two with get_combo. None close: start from get_kit and list_modules.", input: { situation: z.string().min(1).max(2000).describe("Who uses it, for what, how often, how much data") },
     run: ({ situation }) => { const found = findCombos(situation, comboCards()); return found.length ? { combos: found } : { combos: [], others: comboCards().map(({ id, title }) => ({ id, title })) }; } },
   { name: "get_combo", description: "A solved situation: a complete spec that works (model), the reason of each choice (why), what changes when the need is another (varies), when not to use it (avoid) and how to check the result (check). Reason from it, do not copy it: keep the choices whose reason is still true, and change the others. apply gives the model with some variations already made, by their position in varies.",

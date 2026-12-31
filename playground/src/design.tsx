@@ -1,3 +1,5 @@
+import { nextBundle, nextParts } from "../../composer/next.mjs";
+import { download } from "./project";
 import { defaults } from "../../composer/performance.mjs";
 import { LayoutPreview } from "./layout-preview";
 import { BracketsCurlyIcon, CaretDownIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
@@ -181,6 +183,24 @@ function Part({ name, children, className }: { name: string; children: ReactNode
   return <Popover label={name} className={cn("w-[34rem] p-4", className)} trigger={<Button size="sm" tone="quiet" className="pointer-coarse:min-h-11">{name}<CaretDownIcon aria-hidden /></Button>}><div className="flex flex-col gap-5">{children}</div></Popover>;
 }
 
+function NextExport() {
+  const { t } = useWords();
+  const [parts, choose] = useState<string[]>(["deferred-panel"]);
+  const [src, setSrc] = useState(false);
+  const bundle = nextBundle(catalog, parts.length ? parts : ["deferred-panel"], src ? "src/" : "");
+  return <Part name="Next.js" className="w-[25rem]">
+    <strong>{t("Add to an existing Next.js project")}</strong>
+    <Checkbox label="src/app · src/pages" checked={src} onCheckedChange={v => setSrc(v === true)} />
+    <div className="grid grid-cols-2 gap-3">{nextParts.map(id =>
+      <Checkbox key={id} label={id} checked={parts.includes(id)} onCheckedChange={v => choose(v ? [...parts, id] : parts.filter(part => part !== id))} />
+    )}</div>
+    {parts.length > 0 && <>
+      <code className="break-words text-sm">nowhere-ui next plan {parts.join(" ")}</code>
+      <Button onClick={() => download({ ...bundle.files, "next-plan.json": JSON.stringify({ entries: bundle.entries, dependencies: bundle.dependencies, guidance: bundle.guidance }, null, 2) })}>{t("Download selected parts")}</Button>
+    </>}
+  </Part>;
+}
+
 /** The second menu: how the project looks, seen at once in the preview. */
 export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spec) => void }) {
   const { t } = useWords();
@@ -223,6 +243,7 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
           { title: t("Color schemes"), content: <><SchemeTiles design={design} onChange={set} className="grid-cols-3 sm:grid-cols-4" /><PageColors design={design} onChange={set} /></> },
         ]} />
       </Popover>
+      <NextExport />
       <Part name={t("Performance")} className="w-[26rem]">
         <div className="flex flex-col gap-3">
           <strong>{t("Generated project")}</strong>

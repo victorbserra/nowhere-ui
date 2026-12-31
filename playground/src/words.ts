@@ -236,6 +236,8 @@ export const WORDS: Record<string, [pt: string, it: string, es: string]> = {
   "Color of the band": ["Cor da faixa", "Colore della fascia", "Color de la franja"],
   "Footer": ["Rodapé", "Piè di pagina", "Pie de página"],
   "Colors": ["Cores", "Colori", "Colores"],
+  "Add to an existing Next.js project": ["Adicionar a um projeto Next.js existente", "Aggiungi a un progetto Next.js esistente", "Añadir a un proyecto Next.js existente"],
+  "Download selected parts": ["Baixar componentes selecionados", "Scarica componenti selezionati", "Descargar componentes seleccionados"],
   "Performance": ["Desempenho", "Prestazioni", "Rendimiento"],
   "Generated project": ["Projeto gerado", "Progetto generato", "Proyecto generado"],
   "Navigate without reloading": ["Navegar sem recarregar", "Naviga senza ricaricare", "Navegar sin recargar"],
