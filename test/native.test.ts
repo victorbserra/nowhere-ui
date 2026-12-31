@@ -29,6 +29,7 @@ test.each(["android","ios"])("native %s exposes editable actions and escapes int
   if(target==="android"){
     expect(files["app/build.gradle.kts"]).toContain("targetCompatibility = JavaVersion.VERSION_17");
     expect(files["app/build.gradle.kts"]).toContain("jvmToolchain(17)");
+    expect(files["gradle.properties"]).toContain("-Xmx2048m");
   }
   const page=files[manifest.screens[1].file];
   if(target==="ios"){

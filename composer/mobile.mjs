@@ -115,7 +115,7 @@ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "NowhereApp"
 include(":app")
 `,
-    "gradle.properties":"android.useAndroidX=true\n",
+    "gradle.properties":"android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\norg.gradle.workers.max=2\n",
     "app/build.gradle.kts":`plugins {
   id("com.android.application") version "8.9.2"
   id("org.jetbrains.kotlin.android") version "2.1.20"
