@@ -13,7 +13,7 @@ const PICKERS = ["radio", "search"];
 export const FONTS = ["system", "modern", "editorial", "classic", "technical", "friendly"];
 export const LOOKS = ["soft", "line", "bold"];
 /** Where the menu goes and how the page ends. `app` is for the screens behind a sign-in. */
-export const LAYOUT = { menu: ["top", "centered", "floating", "side", "button"], footer: ["columns", "line", "centered", "large"], app: ["side", "rail", "top", "floating"] };
+export const LAYOUT = { navigation: ["plain", "underline", "pill", "lift", "glow"], menu: ["top", "centered", "floating", "side", "button"], footer: ["columns", "line", "centered", "large"], app: ["side", "rail", "top", "floating"] };
 export const COLORS = ["background", "foreground", "card", "subtle", "muted", "border"];
 const HEX = /^#[0-9a-f]{6}$/i;
 const GLOBALS = new Set(["Array", "Boolean", "Date", "Error", "Function", "JSON", "Map", "Math", "Number", "Object", "Page", "Promise", "Proxy", "Record", "Set", "String", "Symbol"]);
@@ -334,7 +334,7 @@ export function validate(spec, library) {
   const places = isSite ? pathsOf(spec) : {};
   map(spec.screens, "spec.screens", (id, screen, path) => {
     if (!ID.test(id)) fail(path, "Ids use lowercase letters, numbers and hyphens");
-    if (!object(screen, path, ["title", "description", "structure", "icon", "data", "zones", ...(isSite ? ["path", "menu", "image", "area"] : [])], ["title", "structure", "zones"])) return;
+    if (!object(screen, path, ["title", "description", "brief", "structure", "icon", "data", "zones", ...(isSite ? ["path", "menu", "image", "area"] : [])], ["title", "structure", "zones"])) return;
     if (isSite) {
       if (own(screen, "area") && !(typeof screen.area === "string" && own(spec.areas, screen.area))) return void fail(`${path}.area`, "Must be the id of an area", suggest(screen.area, Object.keys(isObject(spec.areas) ? spec.areas : {})));
       const place = places[id];
@@ -349,6 +349,9 @@ export function validate(spec, library) {
       if (own(screen, "structure") && screen.structure !== "page" && isPublic(spec, screen)) return void fail(`${path}.structure`, `Public pages have the structure "page", not "${screen.structure}"`, 'Use "page", or put it in an area with "frame": "app"');
     }
     if (own(screen, "title")) text(screen.title, `${path}.title`);
+    if (own(screen, "brief") && object(screen.brief, path + ".brief", ["goal", "access", "actions", "loading", "empty", "failure", "acceptance"])) {
+      for (const [key, value] of Object.entries(screen.brief)) text(value, path + ".brief." + key);
+    }
     if (screen.description !== undefined) text(screen.description, `${path}.description`);
     if (screen.icon !== undefined) oneOf(screen.icon, `${path}.icon`, catalog.icons);
     const structures = Object.keys(catalog.items).filter((key) => catalog.items[key].zones);

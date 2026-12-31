@@ -11,4 +11,5 @@ export function createCatalog(sources: { items: unknown; packages: Record<string
 export function validate(spec: unknown, catalog: Catalog): Problem[];
 export function compose(spec: unknown, catalog: Catalog, options?: { own?: Record<string, string>; samples?: boolean }): Composition;
 export function describe(id: string, catalog: Catalog, features?: string[]): { files: string[]; packages: string[] };
+export function navigationCss(effect?: string): string;
 export function contrast(a: string, b: string): number;

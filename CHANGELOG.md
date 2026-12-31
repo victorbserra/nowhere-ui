@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 (not released)
+## 0.1.0
+
+- Run the bundled Playground with `npx nowhere-ui playground`. Compare layout previews and choose from seven harmonies on the color wheel.
 
 - Catalog of layouts, elements, sections, blocks and structures, with five kits: `company-site`, `company-with-shop`, `sales-dashboard`, `customers` and `assistant`.
 - Free pages, parts of the project and code slots.

@@ -1,3 +1,4 @@
+import { LayoutPreview } from "./layout-preview";
 import { BracketsCurlyIcon, CaretDownIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -12,6 +13,8 @@ import { applyDesign, checkDesign, DESIGN_REQUEST, designOf, DESIGNS, OPENING, r
 import { homeOf } from "../../composer/page.mjs";
 import { LAYOUT } from "../../composer/validate.mjs";
 import { catalog, type Spec } from "./catalog";
+import { HarmonyPanel, wheelIcon } from "./harmony-picker";
+import { Tabs } from "@/ui/tabs/tabs";
 import { ThemeFields } from "./controls";
 import { useWords } from "./i18n";
 
@@ -94,8 +97,11 @@ const isLike = (one: Design, all: Design, site: boolean) => Object.entries(one.t
 /** Whole looks to start from. */
 export function DesignTiles({ design, site, hideLegend, onChange, className }: { design: Design; site: boolean; hideLegend?: boolean; onChange: (design: Design) => void; className?: string }) {
   const { t } = useWords();
-  return <Tiles legend={t("Layouts to start from")} hideLegend={hideLegend} className={className} value={Object.keys(DESIGNS).find((id) => isLike(DESIGNS[id], design, site))} onChange={(id) => onChange(DESIGNS[id])}
-    options={Object.entries(DESIGNS).map(([id, { theme, layout, opening }]) => ({ value: id, label: t(LABELS.design[id]), picture: <Wire {...(site ? { menu: layout!.menu, footer: layout!.footer, look: opening!.look } : { app: layout!.app })} color={theme!.primary} paper={theme!.colors?.light?.background ?? "#ffffff"} text={theme!.colors?.light?.foreground ?? "#1b2330"} /> }))} />;
+  return <div>
+    <p className="mb-2 text-xs text-muted-foreground">{t("Preview images with sample content")}</p>
+    <Tiles legend={t("Layouts to start from")} hideLegend={hideLegend} className={className} value={Object.keys(DESIGNS).find((id) => isLike(DESIGNS[id], design, site))} onChange={(id) => onChange(DESIGNS[id])}
+      options={Object.entries(DESIGNS).map(([id, preset]) => ({ value: id, label: t(LABELS.design[id]), picture: <LayoutPreview design={preset} site={site} /> }))} />
+  </div>;
 }
 
 /** Basic colors, and the ones of the page for who has them. */
@@ -198,7 +204,14 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
         </Part>
       )}
       {site && <Part name={t("Footer")}>{tiles("footer", "Footer")}</Part>}
-      <Part name={t("Colors")}><SchemeTiles design={design} onChange={set} className="grid-cols-3 sm:grid-cols-4" /><PageColors design={design} onChange={set} /></Part>
+      <Popover label={t("Colors")} className="w-[32rem] p-4" trigger={
+        <Button size="sm" tone="quiet"><span aria-hidden className="size-4 rounded-full" style={{ background: wheelIcon }} />{t("Colors")}<CaretDownIcon aria-hidden /></Button>
+      }>
+        <Tabs label={t("Colors")} look="pills" items={[
+          { title: t("Color harmony"), content: <HarmonyPanel theme={theme} apply={theme => onChange({ ...spec, theme })} /> },
+          { title: t("Color schemes"), content: <><SchemeTiles design={design} onChange={set} className="grid-cols-3 sm:grid-cols-4" /><PageColors design={design} onChange={set} /></> },
+        ]} />
+      </Popover>
       <Part name={t("Style")} className="w-80"><ThemeFields theme={theme} onChange={(next) => onChange({ ...spec, theme: next })} /></Part>
       <DesignFile design={design} onApply={set} />
       <p className="ms-auto text-xs text-muted-foreground max-xl:w-full">{t("A starting point for your AI, not a finished site.")}</p>

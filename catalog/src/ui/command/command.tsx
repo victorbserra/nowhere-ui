@@ -20,6 +20,7 @@ export interface CommandProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   options: CommandOption[];
+  label?: string;
 }
 
 /** Lets people type without accents. */
@@ -28,7 +29,7 @@ const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toL
 const match = (_id: string, search: string, names: string[] = []) => Number(plain(search).split(/\s+/).every((word) => plain(names.join(" ")).includes(word)));
 
 /** Finds an action by name, with the keyboard only if wanted. */
-export function Command({ open, onOpenChange, options }: CommandProps) {
+export function Command({ open, onOpenChange, options, label }: CommandProps) {
   const { t } = useLocale();
   const groups = [...new Set(options.map(({ group }) => group))];
   return (
@@ -36,8 +37,8 @@ export function Command({ open, onOpenChange, options }: CommandProps) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
         <Dialog.Content aria-describedby={undefined} className="fixed top-[15dvh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg panel-high text-foreground">
-          <Dialog.Title className="sr-only">{t("command")}</Dialog.Title>
-          <Cmdk label={t("command")} filter={match}>
+          <Dialog.Title className="sr-only">{label ?? t("command")}</Dialog.Title>
+          <Cmdk label={label ?? t("command")} filter={match}>
             <Cmdk.Input placeholder={t("commandHint")} className="h-12 w-full border-b border-border bg-card px-4 text-sm outline-none placeholder:text-muted-foreground" />
             <Cmdk.List className="max-h-[50dvh] overflow-y-auto p-2">
               <Cmdk.Empty className="px-3 py-6 text-center text-sm text-muted-foreground">{t("commandEmpty")}</Cmdk.Empty>

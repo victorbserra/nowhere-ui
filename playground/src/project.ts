@@ -1,3 +1,4 @@
+import { handoff } from "./sketch";
 import { strToU8, zipSync } from "fflate";
 import { compose, validate, type Composition, type Problem } from "../../composer/compose.mjs";
 import { nextSteps, type Assumed } from "../../composer/plan.mjs";
@@ -6,6 +7,8 @@ import { catalog, type Spec } from "./catalog";
 /** What is being made. The text of nowhere.json is the only state: the options and the editor both change it. */
 export interface Project {
   text: string;
+  sketch?: boolean;
+  draftId?: string;
   /** What it was at the beginning, so a screen that was turned off can come back. */
   base: Spec;
   /** An example keeps its invented records. A project of the person never gets them. */
@@ -55,7 +58,7 @@ export function forPreview(spec: Spec, files: Record<string, string>) {
 }
 
 /** Everything that goes in the zip, with what is still open for the AI that goes on from here. */
-export const packed = (spec: Spec, files: Record<string, string>, assumed: Assumed[]): Record<string, string> => ({ ...files, "NEXT-STEPS.md": nextSteps({ spec, assumed }, catalog) });
+export const packed = (spec: Spec, files: Record<string, string>, assumed: Assumed[]): Record<string, string> => ({ ...files, "AI-BRIEF.md": handoff(spec, files), "NEXT-STEPS.md": nextSteps({ spec, assumed }, catalog) });
 
 export function download(files: Record<string, string>) {
   const { name } = JSON.parse(files["package.json"] ?? "{}") as { name?: string };
@@ -64,16 +67,29 @@ export function download(files: Record<string, string>) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Not "nowhere:", which the preview clears. */
+/** Keep unversioned drafts from previous releases accessible. */
 const DRAFT = "nowhere-ui:draft";
-/** Says if it was kept: a big CSV may not fit, and then the older draft goes too, so nobody goes back to it by mistake. */
+const keyOf = (id?: string) => id ? DRAFT + ":" + id : DRAFT;
 export function saveDraft(project: Project) {
-  try { localStorage.setItem(DRAFT, JSON.stringify(project)); return true; } catch { deleteDraft(); return false; }
+  try { localStorage.setItem(keyOf(project.draftId), JSON.stringify({ ...project, savedAt: Date.now() })); return true; } catch { return false; }
 }
-export function readDraft(): Project | undefined {
+export function readDraft(id?: string): Project | undefined {
   try {
-    const draft = JSON.parse(localStorage.getItem(DRAFT) ?? "null") as Project | null;
-    return draft && read(written(draft.base), draft).spec && typeof draft.text === "string" ? draft : undefined;
+    const draft = JSON.parse(localStorage.getItem(keyOf(id)) ?? "null") as Project | null;
+    return draft && read(written(draft.base), draft).spec && typeof draft.text === "string" ? { ...draft, draftId: id } : undefined;
   } catch { return undefined; }
 }
-export function deleteDraft() { try { localStorage.removeItem(DRAFT); } catch { /* Storage is off, so there is nothing to delete. */ } }
+export function drafts() {
+  try {
+    return Object.keys(localStorage).filter(k => k === DRAFT || k.startsWith(DRAFT + ":")).flatMap(key => {
+      try {
+        const { text, savedAt = 0, base } = JSON.parse(localStorage.getItem(key)!);
+        if (!base?.name || typeof text !== "string") return [];
+        let name = String(base.name);
+        try { name = String(JSON.parse(text).name || name); } catch { /* still editing */ }
+        return [{ id: key.slice(DRAFT.length + 1), name, savedAt: Number(savedAt) }];
+      } catch { return []; }
+    }).sort((a, b) => b.savedAt - a.savedAt);
+  } catch { return []; }
+}
+export function deleteDraft(id?: string) { try { localStorage.removeItem(keyOf(id)); } catch { /* Storage is off, so there is nothing to delete. */ } }

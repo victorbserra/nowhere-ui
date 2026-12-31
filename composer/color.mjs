@@ -25,6 +25,15 @@ export function fromOklch({ l, c, h }) {
 }
 export const readable = (hex) => (contrast(hex, "#ffffff") >= contrast(hex, "#000000") ? "#ffffff" : "#000000");
 
+/** Keep the same hue and raise the lightness only as far as needed for dark surfaces. */
+export function darkPrimary(primary, palette) {
+  const { l, c, h } = toOklch(primary);
+  const under = palette ? surfaces(palette).card : "#1b1b1b";
+  let dark = primary;
+  for (let step = 1; contrast(dark, under) < 5 && step < 50; step++) dark = fromOklch({ l: Math.min(1, l + step * 0.02), c, h });
+  return dark;
+}
+
 /** `share` of the first color, and the rest of the second. */
 function mix(a, b, share) {
   const [x, y] = [channels(a), channels(b)];

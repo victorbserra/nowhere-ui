@@ -3033,6 +3033,12 @@
         "etiquetas"
       ]
     },
+    "color-wheel": {
+      "file": "ui/color-wheel/color-wheel.tsx",
+      "export": "ColorWheel",
+      "purpose": "Choose hue and chroma and rotate linked harmony handles",
+      "words": ["color", "hue", "chroma", "harmony", "palette", "cor", "harmonia"]
+    },
     "color-input": {
       "file": "ui/color-input/color-input.tsx",
       "export": "ColorInput",

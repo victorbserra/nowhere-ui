@@ -4,9 +4,19 @@ An open library of React parts, made for AI agents as well as for people. Descri
 
 `nowhere.json` says what the project has. The Composer checks it, refuses combinations that do not work, and copies tested source files into the project. The result is plain React, TypeScript and Tailwind CSS that you own: there is no runtime library behind it. The same spec always gives the same files. No AI is involved in composing.
 
-![The Playground, with a shop made from a few choices](.github/playground.jpg)
+![The Playground, with a shop made from a few choices](https://raw.githubusercontent.com/victorbserra/nowhere-ui/main/.github/playground.jpg)
 
-> Not on npm yet. For now, clone this repository and run `npm install`: where you read `nowhere-ui`, use `node composer/cli.mjs`.
+## Quick start
+
+Use Node.js 20.19 or a newer supported LTS version.
+
+```sh
+npx nowhere-ui@latest playground
+```
+
+Open the local URL printed in your terminal. Choose a layout, then open **Colors → Color harmony** to try a palette. Use `--port 4197` if the default port is busy. Press Ctrl+C to stop.
+
+For the examples below, install `npm install -g nowhere-ui` or replace `nowhere-ui` with `npx nowhere-ui@latest`.
 
 ## Made for AI agents
 
@@ -31,7 +41,7 @@ What can vary is not only text: most variations are changes that run on the mode
 
 ## Start
 
-On screen: `npm run playground`. Say what you want to build, see it, change it and download the project. It speaks English, Portuguese, Italian and Spanish, and your draft stays in your browser.
+Run `nowhere-ui playground` to open the visual editor. Say what you want to build, see it, change it and download the project. It speaks English, Portuguese, Italian and Spanish, and your draft stays in your browser.
 
 On the command line:
 

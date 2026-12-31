@@ -97,6 +97,7 @@ describe("a free page", () => {
         "checkbox",
         "code-input",
         "color-input",
+        "color-wheel",
         "combobox",
         "command",
         "date",

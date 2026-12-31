@@ -23,7 +23,16 @@ let show = async () => {};
 const reach = (id?: string) => (id ? document.getElementById(id)?.scrollIntoView() : window.scrollTo(0, 0));
 const tell = (what: "preview-ready" | "preview-shown" | "preview-failed") => window.parent.postMessage(what, window.location.origin);
 // Each visit starts from the sample data, not from what was changed in the last one.
-Object.keys(localStorage).filter((key) => key.startsWith("nowhere:")).forEach((key) => localStorage.removeItem(key));
+// The frame shares the host origin. Never clear or change the host's stored records.
+const records = new Map<string, string>();
+Object.defineProperty(window, "localStorage", { value: {
+  get length() { return records.size; },
+  key: (index: number) => Array.from(records.keys())[index] ?? null,
+  getItem: (key: string) => records.get(String(key)) ?? null,
+  setItem: (key: string, value: string) => { records.set(String(key), String(value)); },
+  removeItem: (key: string) => { records.delete(String(key)); },
+  clear: () => records.clear(),
+} satisfies Storage });
 
 const network = window.fetch;
 window.fetch = (input, options) => {

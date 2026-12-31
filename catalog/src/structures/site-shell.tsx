@@ -50,8 +50,8 @@ export function SiteShell({ name, logo, links, current, section, action, footer 
   const side = menu === "side";
   const floating = menu === "floating";
   const main = (className?: string) => action && <Button asChild tone="primary" size="sm" shape="round" className={className}><a href={action.href}>{action.text}</a></Button>;
-  const nav = wide && !side && <nav aria-label={t("menu")} className="hidden gap-1 md:flex">{items(links)}</nav>;
-  const drawer = many && <div className={cn(side ? "lg:hidden" : wide && "md:hidden")}><Drawer title={name} open={open} onOpenChange={setOpen} trigger={<Button tone="quiet" size="icon" aria-label={t("menu")}><ListIcon aria-hidden /></Button>}><nav aria-label={t("menu")} className="flex flex-col gap-1">{items(links, "py-3 text-base")}</nav></Drawer></div>;
+  const nav = wide && !side && <nav data-ui-nav="" aria-label={t("menu")} className="hidden gap-1 md:flex">{items(links)}</nav>;
+  const drawer = many && <div className={cn(side ? "lg:hidden" : wide && "md:hidden")}><Drawer title={name} open={open} onOpenChange={setOpen} trigger={<Button tone="quiet" size="icon" aria-label={t("menu")}><ListIcon aria-hidden /></Button>}><nav data-ui-nav="" aria-label={t("menu")} className="flex flex-col gap-1">{items(links, "py-3 text-base")}</nav></Drawer></div>;
   const end = <div className="ms-auto flex items-center gap-2 sm:gap-4">{menu !== "centered" && nav}{tools}{main()}{drawer}</div>;
   const bar = menu === "centered"
     ? <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 md:grid md:h-20 md:grid-cols-[1fr_auto_1fr]"><div className="hidden md:block">{nav}</div>{brand}{end}</div>
@@ -60,7 +60,7 @@ export function SiteShell({ name, logo, links, current, section, action, footer 
   const more = footer.flatMap((group) => group.links);
   const last = "text-muted-foreground hover:text-foreground hover:underline";
   const groups = footer.map((group) => <nav key={group.title} aria-label={group.title}><p className="text-sm font-medium text-foreground">{group.title}</p><ul className="mt-3 space-y-2.5 text-sm">{group.links.map(({ text, href }) => <li key={text}><a href={href} className={last}>{text}</a></li>)}</ul></nav>);
-  const flat = more.length > 0 && <nav aria-label={t("menu")} className="flex flex-wrap gap-x-6 gap-y-2 text-sm">{more.map(({ text, href }) => <a key={href + text} href={href} className={last}>{text}</a>)}</nav>;
+  const flat = more.length > 0 && <nav data-ui-nav="" aria-label={t("menu")} className="flex flex-wrap gap-x-6 gap-y-2 text-sm">{more.map(({ text, href }) => <a key={href + text} href={href} className={last}>{text}</a>)}</nav>;
   const closing = (note || options) && <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8 text-sm text-muted-foreground"><p>{note}</p>{options}</div>;
   const inner = "mx-auto flex max-w-7xl px-4 sm:px-6";
   const page = (
@@ -87,7 +87,7 @@ export function SiteShell({ name, logo, links, current, section, action, footer 
       {side && (
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 overflow-y-auto border-e border-border p-6 lg:flex">
           {brand}
-          <nav aria-label={t("menu")} className="-mx-3 flex flex-col gap-1">{items(links)}</nav>
+          <nav data-ui-nav="" aria-label={t("menu")} className="-mx-3 flex flex-col gap-1">{items(links)}</nav>
           <div className="mt-auto flex flex-col items-start gap-4">{tools}{main()}</div>
         </aside>
       )}

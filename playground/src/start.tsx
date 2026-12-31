@@ -16,9 +16,12 @@ import { LOCALES, plan, TYPES, type Column, type FieldKind } from "../../compose
 import { slug } from "../../composer/validate.mjs";
 import { catalog, KITS, type Spec } from "./catalog";
 import { PlaceField, ThemeFields } from "./controls";
+import { HarmonyPicker } from "./harmony-picker";
 import { DesignFile, DesignTiles, SchemeTiles } from "./design";
 import { useWords } from "./i18n";
-import { deleteDraft, readDraft, written, type Project } from "./project";
+import { ProjectPicture } from "./project-picture";
+import { sketch } from "./sketch";
+import { drafts, deleteDraft, readDraft, written, type Project } from "./project";
 import { LANGUAGE_NAMES, type Language } from "./words";
 
 const CARDS: Record<string, { label: string; icon: Icon }> = {
@@ -100,7 +103,11 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
   const [tried, setTried] = useState(false);
   const [refused, setRefused] = useState<string>();
   const [opened, setOpened] = useState<string>();
-  const [draft, setDraft] = useState(readDraft);
+  const [saved, setSaved] = useState(drafts);
+  function begin(example: boolean) {
+    const spec = sketch(shown, t, example);
+    onBuild({ text: written(spec), base: spec, data: {}, assumed: [], sketch: true });
+  }
   const file = useRef<HTMLInputElement>(null);
 
   const speaks = language ?? shown;
@@ -161,7 +168,7 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
       const spec = JSON.parse(await given.text()) as Spec;
       const [first] = validate(spec, catalog);
       if (first) throw new Error(`${first.path}: ${first.message}`);
-      onBuild({ text: written(spec), base: spec, assumed: [], data: {} });
+      onBuild({ text: written(spec), base: spec, assumed: [], data: {}, sketch: Object.values(spec.screens ?? {}).some(screen => screen.structure === "page") });
     } catch (error) { setOpened(t("This file is not a valid nowhere.json: {problem}", { problem: (error as Error).message })); }
   }
   const change = (next: Source) => setSources((all) => all.map((one) => (one.key === next.key ? next : one)));
@@ -171,23 +178,37 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-balance">{t("What do you want to build?")}</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">{t("Set the starting point of a project: layout, colors, pages and code that works. Your AI goes on from there. This is not a finished site, and no AI is involved here.")}</p>
-      {draft && (
-        <div className="panel mt-6 flex flex-wrap items-center gap-3 rounded-lg p-4 text-sm">
-          <p className="min-w-0 flex-1 basis-60"><strong className="block font-medium">{draft.base.name}</strong><span className="text-muted-foreground">{t("Your draft is kept only in this browser.")}</span></p>
-          <Button tone="primary" onClick={() => onBuild(draft)}>{t("Continue your draft")}</Button>
-          <Button onClick={() => { deleteDraft(); setDraft(undefined); }}>{t("Delete draft")}</Button>
+      <section className="panel mt-6 flex flex-wrap items-center gap-4 rounded-xl p-5">
+        <div className="flex-1 basis-64">
+          <h2 className="text-lg font-semibold">{t("Sketch a flow")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Arrange blocks, link screens and tell your AI what should happen.")}</p>
         </div>
-      )}
-      <form className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]" onSubmit={(event) => { event.preventDefault(); build(); }}>
+        <Button tone="primary" onClick={() => begin(false)}><PlusIcon aria-hidden />{t("New sketch")}</Button>
+        <Button onClick={() => begin(true)}>{t("Try the connections example")}</Button>
+      </section>
+      <div className="max-h-44 overflow-y-auto overscroll-contain px-1">
+      {saved.map(({ id, name, savedAt }) => (
+        <div key={id} className="mt-3 flex flex-wrap items-center gap-3 border-b border-border py-3 text-sm">
+          <p className="min-w-0 flex-1 basis-60"><strong className="block truncate font-medium">{name}</strong><span className="text-muted-foreground">{savedAt ? new Date(savedAt).toLocaleString(shown) : t("Your draft is kept only in this browser.")}</span></p>
+          <Button onClick={() => { const draft = readDraft(id); if (draft) onBuild({ ...draft, draftId: id }); else setOpened(t("Could not open this draft.")); }}>{t("Continue your draft")}</Button>
+          <Button onClick={() => { if (window.confirm(t("Delete draft") + " · " + name + "?")) { deleteDraft(id); setSaved(drafts()); } }}>{t("Delete draft")}</Button>
+        </div>
+      ))}
+      </div>
+      <form className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]" onSubmit={(event) => { event.preventDefault(); build(); }}>
         <div className="flex min-w-0 flex-col gap-12">
           <fieldset>
             <legend className="mb-4 text-lg font-semibold">{t("Type of project")}</legend>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {Object.entries(CARDS).map(([id, { label, icon: Picture }]) => (
-                <label key={id} className={cn("panel flex cursor-pointer flex-col gap-2 rounded-lg p-4 has-focus-visible:ring-3 has-focus-visible:ring-primary/40", type === id ? "outline-2 outline-primary" : "hover:bg-subtle")}>
+                <label key={id} className={cn("panel flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl p-3 transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-primary/40", type === id ? "outline-2 outline-primary" : "hover:bg-subtle")}>
                   <input type="radio" name="type" value={id} checked={type === id} onChange={() => { setType(id); setPicked(undefined); }} className="sr-only" />
-                  <Picture aria-hidden className="size-6 text-primary" />
-                  <span className="font-medium">{t(label)}</span>
+                  <ProjectPicture kind={id} />
+                  <span className="mt-1 flex items-center gap-2 text-sm font-semibold">
+                    <Picture aria-hidden className="size-5 shrink-0 text-primary" />
+                    {t(label)}
+                    <span aria-hidden className={cn("ml-auto size-4 shrink-0 rounded-full border", type === id ? "border-[5px] border-primary" : "border-input")} />
+                  </span>
                   <span className="text-sm text-muted-foreground">{t(TYPES[id].purpose)}</span>
                 </label>
               ))}
@@ -240,6 +261,7 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
                 </Step>
               )}
               <Step title={t("How it looks")}>
+                <div><HarmonyPicker theme={design.theme} apply={theme => setDesign({ ...design, theme })} /></div>
                 <SchemeTiles design={design} onChange={restyle} className="grid-cols-3 sm:grid-cols-6" />
                 <div className="grid gap-4 sm:grid-cols-3"><ThemeFields theme={design.theme} onChange={(theme) => setDesign({ ...design, theme })} /></div>
                 <div><DesignFile design={design} onApply={restyle} /></div>

@@ -16,6 +16,7 @@ import { suggest } from "./validate.mjs";
 const HELP = `Nowhere UI ${VERSION}
 
 Start
+  playground                     Open the visual editor locally (--port 4196)
   create <folder>                New site or app. Choose where it starts:
       --data <file.csv>            your own data, with screens made for it (--screen dashboard,list-detail)
       --combo <${combos().join("|")}>
@@ -198,9 +199,14 @@ async function main() {
       if (options.config) return console.log(JSON.stringify({ mcpServers: { "nowhere-ui": { command: process.execPath, args: [fileURLToPath(import.meta.url), "mcp"] } } }, null, 2));
       return await (await import("./mcp.mjs")).start();
     }
-    if (command === "serve") {
-      const port = Number(options.port ?? 4311);
+    if (command === "serve" || command === "playground") {
+      const port = Number(options.port ?? (command === "playground" ? 4196 : 4311));
       if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Use a port from 1 to 65535");
+      if (command === "playground") {
+        await (await import("./playground.mjs")).playground(port);
+        const url = "http://127.0.0.1:" + port + "/";
+        return console.log(json ? JSON.stringify({ ok: true, url }) : "Nowhere UI Playground · " + url);
+      }
       await (await import("./serve.mjs")).serve(port);
       return console.log(`API: http://127.0.0.1:${port}/openapi.json\nMCP: http://127.0.0.1:${port}/mcp`);
     }

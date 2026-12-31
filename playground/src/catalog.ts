@@ -32,6 +32,6 @@ export interface Spec {
   features?: string[];
   areas?: Record<string, { title: string; frame: string; path?: string; menu?: string | false }>;
   data?: Record<string, unknown>;
-  screens?: Record<string, { title: string; structure: string; area?: string; data?: string; zones: Record<string, any[]> }>;
+  screens?: Record<string, { title: string; brief?: Partial<Record<"goal" | "access" | "actions" | "loading" | "empty" | "failure" | "acceptance", string>>; structure: string; area?: string; data?: string; zones: Record<string, any[]> }>;
 }
 export const KITS: Record<string, Spec> = { "company-site": siteKit as Spec, "company-with-shop": shopKit as Spec, "sales-dashboard": salesKit, customers: customersKit, assistant: assistantKit };

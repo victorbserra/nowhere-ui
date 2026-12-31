@@ -1,5 +1,5 @@
 import { attr, chartCard, dataList, failed, fieldLines, fieldTypes, filterBar, formFields, html, importer, Imports, INVALID, js, metricRow, pageHeader, pascal, source, storeOf } from "./code.mjs";
-import { contrast, fromOklch, readable, surfaces, toOklch } from "./color.mjs";
+import { contrast, darkPrimary, readable, surfaces, toOklch } from "./color.mjs";
 import { advice, hrefOf, pageScreen, pathsOf, rootOf, review, starterOf, withParts } from "./page.mjs";
 import { publicFiles, siteApp, siteFiles } from "./site.mjs";
 import { slug, validate } from "./validate.mjs";
@@ -40,12 +40,24 @@ const fonts = {
 const VARIABLES = { background: "background", foreground: "foreground", card: "card", subtle: "subtle", muted: "muted-foreground", border: "border", input: "input" };
 const own = (colors) => Object.entries(surfaces(colors)).map(([name, value]) => `  --${VARIABLES[name]}: ${value};\n`).join("");
 
+/** Limit the effect to the navigation shell, including its mobile drawer. */
+export function navigationCss(effect) {
+  const styles = {
+    underline: "box-shadow: inset 0 -2px var(--primary); border-radius: 0;",
+    pill: "background: var(--primary); color: var(--primary-foreground); border-radius: 999px;",
+    lift: "box-shadow: 0 3px 10px color-mix(in oklab, var(--foreground) 14%, transparent); background: var(--card); color: var(--foreground);",
+    glow: "background: radial-gradient(ellipse at bottom, color-mix(in oklab,var(--primary) 25%,transparent),transparent 85%); color: var(--foreground);",
+  };
+  if (!Object.hasOwn(styles, effect)) return "";
+  const link = "[data-ui-nav] > a";
+  const active = link + ":is([aria-current], :hover, :focus-visible)";
+  const lift = effect === "lift" ? active + " { transform: translateY(-2px); }" : "";
+  return "\n" + active + " { " + styles[effect] + " }\n" + active + " svg { color: inherit; }\n@media (prefers-reduced-motion: no-preference) { " + link + " { transition: transform .16s, color .16s, background-color .16s, box-shadow .16s; } " + lift + " }\n";
+}
+
 function brand({ primary = "#1F6C9F", radius = 8, font = "system", colors = {} } = {}) {
-  const { l, c, h } = toOklch(primary);
-  let dark = primary;
-  const under = colors.dark ? surfaces(colors.dark).card : "#1b1b1b";
-  // Same hue, only as light as it needs to be on the dark surface.
-  for (let step = 1; contrast(dark, under) < 5 && step < 50; step++) dark = fromOklch({ l: Math.min(1, l + step * 0.02), c, h });
+  const { c, h } = toOklch(primary);
+  const dark = darkPrimary(primary, colors.dark);
   const base = `:root {\n  --brand: ${primary};\n  --brand-foreground: ${readable(primary)};\n  --brand-dark: ${dark};\n  --brand-dark-foreground: ${readable(dark)};\n  --hue: ${h.toFixed(1)};\n  --tint: ${Math.min(1, c / 0.08).toFixed(2)};\n  --radius: ${radius}px;\n  --font-title: ${fonts[font].title};\n  --font-body: ${fonts[font].body};\n}\n`;
   const night = colors.dark && own(colors.dark);
   return base + (colors.light ? `\n/* Colors of the page. */\n:root {\n${own(colors.light)}}\n` : "")
@@ -510,7 +522,7 @@ export function compose(spec, library, { own = {}, samples = true } = {}) {
   const files = { "nowhere.json": `${JSON.stringify(spec, null, 2)}\n` };
   for (const [path, source] of sources) if (!(path in once)) files[`src/${path}`] = source;
   files["src/styles/theme.css"] = catalog.files["styles/theme.css"];
-  files["src/styles/brand.css"] = brand(theme);
+  files["src/styles/brand.css"] = brand(theme) + navigationCss(spec.layout?.navigation);
   files["LICENSES.md"] = licenses(packages);
 
   if (isApp) {

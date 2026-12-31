@@ -33,7 +33,7 @@ export function AppShell({ name, home, items, current, actions, menu = "side", c
   const [open, setOpen] = useState(false);
   const title = home ? <a href={home} className="hover:text-primary">{name}</a> : name;
   const list = (kind: "side" | "rail" | "top" = "side") => (
-    <nav aria-label={t("menu")} className={cn("flex gap-1", kind === "top" ? "overflow-x-auto" : "flex-col")}>
+    <nav data-ui-nav="" aria-label={t("menu")} className={cn("flex gap-1", kind === "top" ? "overflow-x-auto" : "flex-col")}>
       {items.map(({ id, label, href, icon }) => (
         <a key={id} href={href} onClick={() => setOpen(false)} aria-current={id === current ? "page" : undefined} className={cn("flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-subtle hover:text-foreground [&_svg]:size-[1.125rem] [&_svg]:shrink-0", kind === "rail" && "flex-col gap-1 px-1 text-center text-xs leading-tight break-words [&_svg]:size-5", kind === "top" && "gap-2 py-2 whitespace-nowrap", id === current && "bg-primary/12 text-foreground [&_svg]:text-primary")}>{icon}{label}</a>
       ))}
