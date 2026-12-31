@@ -131,6 +131,7 @@ test.each(appTargets.filter(t=>!["ios","android"].includes(t)))("exports the com
   const {files,manifest} = application(target,kit("customers"),catalog,{full:true});
   expect(manifest.items).toHaveLength(154);
   if(target==="vue" || target==="nuxt"){
+    expect(manifest.items.flatMap(i=>i.features)).toHaveLength(31);
     expect(manifest.items.every(item=>item.file.endsWith(".vue"))).toBe(true);
     expect(Object.keys(files).some(path=>/\.[jt]sx$/.test(path))).toBe(false);
     expect(files["package.json"]).not.toMatch(/react/i);

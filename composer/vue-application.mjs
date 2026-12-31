@@ -11,7 +11,7 @@ const list=computed(()=>(props.nodes||[]).filter(n=>n&&Object.hasOwn(parts,n.use
 </script>
 <template>
   <component v-for="(node,i) in list" :key="i" :is="parts[node.use]" :config="context.propsFor(node)"
-    @action="context.act(node,$event)" @change="context.change(node,$event)">
+    @action="context.act(node,$event)" @change="context.change(node,$event)" @rows-change="context.reorder($event)">
     <template v-if="node.children && node.use!=='carousel'" #default><NowhereNodes :nodes="node.children"/></template>
     <template v-if="node.start" #start><NowhereNodes :nodes="node.start"/></template>
     <template v-if="node.end" #end><NowhereNodes :nodes="node.end"/></template>
@@ -38,7 +38,7 @@ export function workspace(screen,notify){
     return String(row[key])===v
   })))
   function propsFor(node){
-    const props={...project.format,...node,schema}
+    const props={...project.format,...node,schema,features:node.features??project.components?.[node.use]}
     if(node.use==='filter-bar')return {...props,rows:rows.value,fields:schema}
     if(['metric-row','chart-card','data-list'].includes(node.use))return {...props,rows:visible.value,fields:schema}
     if(node.use==='record-form')return {...props,record:record.value}
@@ -70,7 +70,14 @@ export function workspace(screen,notify){
     }
     notify({type:'action',part:node.use,value})
   }
-  return {propsFor,act,change,message}
+  function reorder(next){
+    const current=new Set(visible.value)
+    if(next.length!==current.size||new Set(next).size!==current.size||next.some(row=>!current.has(row)))return
+    let i=0
+    rows.value=rows.value.map(row=>current.has(row)?next[i++]:row)
+    notify({type:"rows-change",rows:next})
+  }
+  return {propsFor,act,change,message,reorder}
 }
 `;
 export function vueApplication(target,spec,catalog,result,full,data){
@@ -92,9 +99,17 @@ export function vueApplication(target,spec,catalog,result,full,data){
     ids.add(s.structure);
     return {id,title:s.title,file:dir+"screens/"+id+".vue"};
   });
-  const {files,entries}=vueBundle([...ids],dir);
-  const items=[...ids].map(id=>({id,file:entries[id],export:vueName(id),features:[]}));
-  const dependencies={vue:"3.5.48",papaparse:"5.7.2"};
+  const {files,entries,dependencies}=vueBundle([...ids],dir);
+  const extensions={
+    chart:"column bar line area", form:"choice date long toggle radio search", input:"mask", message:"markdown",
+    table:"sort filter paginate select drag virtualize export columns expand group summary resize pin stack",
+    "app-shell":"command toast resize motion theme"
+  };
+  const items=[...ids].map(id=>({
+    id,file:entries[id],export:vueName(id),
+    features:(extensions[id]?.split(" ")||[]).map(feature=>({id:feature,file:entries[id]}))
+  }));
+  dependencies.papaparse="5.7.2";
   const devDependencies={"@tailwindcss/vite":"4.3.5",tailwindcss:"4.3.5"};
   if(nuxt)dependencies.nuxt="4.7.1";
   else Object.assign(devDependencies,{vite:"8.4.6","@vitejs/plugin-vue":"6.1.2"});
@@ -142,11 +157,12 @@ provide("nowhere",ctx)
   }
   const routes=screens.map((s,i)=>JSON.stringify(s.id)+':defineAsyncComponent(()=>import("./screens/'+s.id+'.vue"))').join(",\n");
   files[dir+(nuxt?"app.vue":"App.vue")]=`<script setup>
-import {computed, defineAsyncComponent, watchEffect} from "vue"
+import {ref,computed, defineAsyncComponent, watchEffect} from "vue"
 import project from "./project.json"
 import Shell from "./${entries[shell].slice(dir.length)}"
 import "./theme.css"
 const emit=defineEmits(["action"])
+const shellView=ref(null)
 const routes={${routes}}
 const first=Object.keys(routes)[0]
 const path=${nuxt?'useRoute()':'computed(()=>window.location.pathname)'}
@@ -157,8 +173,8 @@ const title=computed(()=>project.screens[active.value].title+" · "+project.name
 ${nuxt?'useHead({title,htmlAttrs:{lang:project.format?.locale||"en"}})':'watchEffect(()=>{document.title=title.value;document.documentElement.lang=project.format?.locale||"en"})'}
 </script>
 <template>
-  <Shell :config="{...project.site,name:project.name,items:links,current}">
-    <component :is="routes[active]" :key="active" @action="emit('action',$event)"/>
+  <Shell ref="shellView" :config="{...project.site,name:project.name,items:links,current,features:project.features??project.components?.["app-shell"],locale:project.format?.locale,mode:project.theme?.mode}">
+    <component :is="routes[active]" :key="active" @action="$event.message && shellView?.notify?.($event.message);emit('action',$event)"/>
   </Shell>
 </template>
 `;
@@ -169,7 +185,7 @@ ${nuxt?'useHead({title,htmlAttrs:{lang:project.format?.locale||"en"}})':'watchEf
     files["src/main.js"]='import {createApp} from "vue"\nimport App from "./App.vue"\ncreateApp(App).mount("#app")\n';
     files["index.html"]='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="app"></div><script type="module" src="/src/main.js"></script></body></html>';
   }
-  const manifest={target,runtime:nuxt?"Nuxt SSR with Vue single-file components":"Vue single-file components with Vite",full,items,screens,owned:[],warnings:[...result.warnings,"Preview adapter. Optional React extensions are not exported. Connect action events to your own backend. Data included in the project is public."]};
+  const manifest={target,runtime:nuxt?"Nuxt SSR with Vue single-file components":"Vue single-file components with Vite",full,items,screens,owned:[],warnings:[...result.warnings,"Preview adapter. Extensions are embedded in the SFCs. Verify behavior with your data. Connect action events to your own backend. Data included in the project is public."]};
   files["application.json"]=json(manifest);
   files[".gitignore"]="node_modules/\ndist/\n.output/\n.nuxt/\n";
   files["README.md"]=files["AGENTS.md"]="# "+manifest.runtime+"\n\nRun npm install and npm run dev. Run npm run build for release. See application.json for screen and component paths. Configure the host to serve app routes. Data is public, edits are in memory. Connect form, agent and checkout actions to your server. Never log credentials.\n";

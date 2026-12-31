@@ -12,6 +12,8 @@ test("Vue SFCs compile for browser and SSR, with the same sources in both export
   expect(ids).toHaveLength(154);
   expect(new Set(Object.values(bundle.entries)).size).toBe(ids.length);
   for (const id of ids) {
+    const features=nuxt.manifest.items.find(item=>item.id===id)?.features.map(f=>f.id);
+    expect(features?.sort(),id).toEqual(Object.keys(catalog.items[id].features??{}).sort());
     const filename = bundle.entries[id];
     const file = bundle.files[filename];
     expect(nuxt.files["app/"+filename],id).toBe(file);

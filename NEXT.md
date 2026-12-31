@@ -243,7 +243,7 @@ The MCP operation `export_application` accepts target, spec, optional full and o
 | android | Use portable input | Kotlin and Jetpack Compose |
 | ios | Use portable input | SwiftUI and Xcode project |
 
-Vue and Nuxt export 154 editable base components with Tailwind 4 and shared theme tokens. This adapter is a preview. The Playground editor uses React for its canvas. Verify the exported project in its own framework. Interactions, icons and layouts can differ. React-specific extensions and custom JSX are not ported. Data bundled in the app is public. Connect actions to a backend before using forms, agent responses or checkout.
+Vue and Nuxt export 154 editable base components with Tailwind 4 and shared theme tokens. This adapter is a preview. The Playground editor uses React for its canvas. Verify the exported project in its own framework. Interactions, icons and layouts can differ. Vue extensions are embedded in each single-file component. Pass table feature names in config.features and listen for rows-change. Use format markdown on messages, provide mask patterns on inputs and enable the shell options in project.features. Install the packages returned by plan_ui for standalone Markdown components. Custom JSX needs a separate Vue implementation. Data bundled in the app is public. Connect actions to a backend before using forms, agent responses or checkout.
 
 Use `plan_ui` with `target`, `parts` and optionally `file` to read one planned component. For standalone components supply the theme and Tailwind styles in your app. Pass reactive settings as `:config`, use `v-model` for values and handle `@action` in the host.
 

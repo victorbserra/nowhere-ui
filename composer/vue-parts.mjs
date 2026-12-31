@@ -1,3 +1,5 @@
+import {tableTemplate,tableScript} from "./vue-table.mjs";
+import {shellTemplate,shellScript,maskScript,markdownScript,markdownDeps} from "./vue-extensions.mjs";
 // Only developer-authored templates go into source. Project content stays in JSON.
 const templates = Object.create(null);
 const scripts = Object.create(null);
@@ -18,7 +20,7 @@ part("grid", '<div class="grid gap-5 sm:grid-cols-[repeat(var(--cols),minmax(0,1
 part("cell", '<div class="min-w-0 sm:col-span-[var(--span)]" :style="{\'--span\':+p.columns||1}"><slot/></div>');
 part("split", '<div class="grid gap-6 md:grid-cols-[var(--ratio)]" :style="{\'--ratio\':p.ratio===\'2:1\'?\'2fr 1fr\':p.ratio===\'1:2\'?\'1fr 2fr\':\'1fr 1fr\'}"><div><slot name="start"/></div><div><slot name="end"/></div></div>');
 part("layer", '<div class="relative isolate"><slot name="base"/><div class="absolute inset-0 grid content-end p-6" :class="{\'bg-black/40 text-white\':p.shade}"><slot/></div></div>');
-part("box card settings-group", `<section class="${panel}">${heading}<slot/></section>`);
+part("box card", `<section class="${panel}">${heading}<slot/></section>`);
 part("code", '<div><slot>{{p.name}}</slot></div>');
 part("page", '<main class="mx-auto max-w-7xl space-y-6"><slot/></main>');
 part("page-header", `<header class="space-y-2">${heading}<slot/></header>`);
@@ -127,10 +129,12 @@ part("textarea",`<label>{{p.label}}<textarea class="${input}" :value="value" :pl
 part("period",`<fieldset><legend>{{p.label}}</legend><input v-for="k in ['from','to']" :key="k" type="date" :aria-label="k" :value="value?.[k]" @change="update({...value,[k]:$event.target.value})"/></fieldset>`);
 part("file-upload import-data",`<label class="block rounded-xl border border-dashed border-border p-6">{{p.label||p.title}}<input class="block max-w-full" type="file" :accept="kind==='import-data'?'.csv':p.accept" :multiple="p.multiple" @change="emit('action',Array.from($event.target.files))"/></label>`);
 part("field",'<label class="grid gap-2">{{p.label}}<slot/><span v-if="p.error" role="alert">{{p.error}}</span><small v-else>{{p.help}}</small></label>');
-part("prompt conversation",`<section class="${panel}"><p v-if="p.greeting">{{p.greeting}}</p><p v-for="(m,i) in p.entries" :key="i">{{m.text}}</p><slot/><button v-for="s in p.suggestions" :key="s" type="button" @click="emit('action',s)">{{s}}</button><form class="flex gap-2" @submit.prevent="emit('action',query);query=''"><textarea aria-label="Message" v-model="query" class="${input}" required/><button class="${action}" :disabled="p.busy">{{p.label||'Send'}}</button></form></section>`);
+part("conversation",`<section class="${panel}"><p v-if="p.greeting">{{p.greeting}}</p><template v-for="(m,i) in p.entries" :key="i"><Markdown v-if="kind==='conversation'&&markdown" :text="m.text"/><p v-else>{{m.text}}</p></template><slot/><button v-for="s in p.suggestions" :key="s" type="button" @click="emit('action',s)">{{s}}</button><form class="flex gap-2" @submit.prevent="emit('action',query);query=''"><textarea aria-label="Message" v-model="query" class="${input}" required/><button class="${action}" :disabled="p.busy">{{p.label||'Send'}}</button></form></section>`);
 part("tags-input",`<label>{{p.label}}<button v-for="t in value" :key="t" type="button" @click="update(value.filter(x=>x!==t))">{{t}} ×</button><input v-model="query" class="${input}" @keydown.enter.prevent="add"/></label>`, 'function add(){if(query.value.trim())update([...new Set([...(value.value||[]),query.value.trim()])]);query.value=""}');
 part("stepper",`<ol class="flex flex-wrap gap-4"><li v-for="(s,i) in p.steps" :key="i" :aria-current="p.current===i?'step':undefined">{{i+1}} · {{label(s)}}</li></ol>`);
-part("message tool-call tool-result",`<section class="${panel}"><strong>{{p.role||p.title||p.name}}</strong><p class="whitespace-pre-wrap">{{p.text||p.status}}</p><pre v-if="p.result||p.entry" class="overflow-auto">{{p.result||p.entry}}</pre><slot/></section>`);
+part("prompt",templates.conversation.replace(/<template v-for="\(m,i\)[\s\S]*?<\/template>/,'<p v-for="(m,i) in p.entries" :key="i">{{m.text}}</p>'));
+part("message",`<section class="${panel}"><strong>{{p.role||p.title||p.name}}</strong><Markdown v-if="markdown" :text="p.text"/><p v-else class="whitespace-pre-wrap">{{p.text||p.status}}</p><slot/></section>`);
+part("tool-call tool-result",`<section class="${panel}"><strong>{{p.role||p.title||p.name}}</strong><p class="whitespace-pre-wrap">{{p.text||p.status}}</p><pre v-if="p.result||p.entry" class="overflow-auto">{{p.result||p.entry}}</pre><slot/></section>`);
 part("rating",`<div role="group" :aria-label="p.label"><button v-for="n in 5" :key="n" type="button" :aria-label="String(n)" :aria-pressed="n<=value" @click="update(n)">{{n<=value?'★':'☆'}}</button> {{p.count}}</div>`);
 part("load-more",`<button class="${action}" type="button" :disabled="p.busy||p.disabled" @click="emit('action',++index)">{{p.label||'Load more'}}</button>`);
 part("pagination",`<nav class="flex items-center gap-4"><button type="button" :disabled="page<=1" @click="update(page-1)">←</button>{{page}} / {{p.pages||1}}<button type="button" :disabled="page>=(p.pages||1)" @click="update(page+1)">→</button></nav>`, 'const page=computed(()=>Number(value.value||p.page||1))');
@@ -147,7 +151,8 @@ part("tooltip",'<span tabindex="0" :title="p.text" :aria-label="p.text"><slot/><
 part("toast",'<div v-if="visible" role="status" class="fixed bottom-4 right-4 z-40 rounded-xl bg-card p-4 shadow-lg">{{p.text||p.message}}<button type="button" aria-label="Close" @click="visible=false">×</button></div>','const visible=ref(true);let timer;onMounted(()=>timer=setTimeout(()=>visible.value=false,p.duration||4500));onUnmounted(()=>clearTimeout(timer))');
 
 // Collections, data and app actions
-part("simple-table table data-list comparison heatmap permissions",`<section class="min-w-0 space-y-4">${heading}
+part("table data-list",tableTemplate,tableScript);
+part("simple-table comparison heatmap permissions",`<section class="min-w-0 space-y-4">${heading}
   <input v-if="has('filter')" v-model="query" aria-label="Search" type="search" class="${input}" @input="index=0"/>
   <details v-if="has('columns')"><summary>{{strings[0]}}</summary>
     <label v-for="c in allColumns" :key="c.key" class="mr-4 inline-flex items-center gap-1">
@@ -238,7 +243,9 @@ const unit=computed(()=>320/Math.max(1,points.value.length)),x=i=>unit.value*(i+
 part("filter-bar",`<div class="flex flex-wrap gap-4"><label v-for="c in p.choices" :key="c.id||c">{{c.label||p.fields?.[c]?.label||c}}<select class="${input}" @change="update({...value,[c.id||c]:$event.target.value})"><option value="">—</option><option v-for="v in c.options||[...new Set((p.rows||[]).map(r=>r[c]))]" :key="v">{{v}}</option></select></label><template v-if="p.period"><input v-for="k in ['from','to']" :key="k" type="date" :aria-label="k" @change="update({...value,[k]:$event.target.value})"/></template></div>`);
 part("form record-form settings-group step-form sign-in sign-up recover send-form ask-form",`<form class="${panel}" @submit.prevent="submit">${heading}<h3 v-if="step">{{step.title}}</h3>
 <label v-for="f in fields" :key="f.key" class="grid gap-1">{{f.label||f.key}}
-  <select v-if="f.options" v-model="draft[f.key]" :required="f.required" class="${input}"><option v-for="o in f.options" :key="label(o)" :value="o.value??o">{{label(o)}}</option></select>
+  <span v-if="f.type==='radio'"><label v-for="o in f.options" :key="label(o)" class="mr-3"><input type="radio" :name="f.key" :required="f.required" v-model="draft[f.key]" :value="o.value??o"/> {{label(o)}}</label></span>
+  <span v-else-if="f.type==='search'"><input type="search" v-model="draft[f.key]" :list="uid+'-'+f.key" class="${input}" :required="f.required"/><datalist :id="uid+'-'+f.key"><option v-for="o in f.options" :key="label(o)" :value="o.value??o">{{label(o)}}</option></datalist></span>
+  <select v-else-if="f.options" v-model="draft[f.key]" :required="f.required" class="${input}"><option v-for="o in f.options" :key="label(o)" :value="o.value??o">{{label(o)}}</option></select>
   <textarea v-else-if="['long','textarea'].includes(f.type)" v-model="draft[f.key]" class="${input}" :required="f.required"/>
   <input v-else-if="['boolean','toggle','checkbox'].includes(f.type)" v-model="draft[f.key]" type="checkbox"/>
   <input v-else v-model="draft[f.key]" class="${input}" :name="f.key" :required="f.required" :type="f.type||'text'"/>
@@ -264,7 +271,8 @@ part("features logos stats process testimonials team pricing gallery articles pr
 <h3 class="text-xl font-semibold"><a v-if="url(item.href)" :href="url(item.href)">{{label(item)}}</a><template v-else>{{label(item)}}</template></h3>
 <p v-if="item.price!=null" class="text-2xl">{{fmt(item.price,'currency')}} {{item.period}}</p><strong v-if="item.value!=null">{{item.value}}</strong><p>{{item.description||item.quote||item.role||item.caption||item.excerpt}}</p><ul><li v-for="v in item.includes" :key="v">{{v}}</li></ul><a v-if="item.action" class="${action}" :href="url(item.href)">{{item.action}}</a></article></div></section>`);
 part("dashboard list-detail settings auth wizard assistant",`<section class="mx-auto max-w-7xl space-y-6 p-5">${heading}<slot name="header"/><slot name="filters"/><slot name="notice"/><slot name="metrics"/><div class="grid gap-6 md:grid-cols-2"><slot name="charts"/></div><slot name="table"/><div class="grid gap-6 lg:grid-cols-[2fr_1fr]"><slot name="list"/><slot name="detail"/></div><slot name="task"/><slot name="conversation"/><slot name="result"/><slot name="form"/><slot name="groups"/><slot/></section>`);
-part("app-shell site-shell",`<div class="min-h-screen bg-background text-foreground"><header class="flex flex-wrap items-center justify-between gap-5 border-b border-border px-6 py-4"><strong>{{p.name}}</strong><nav class="flex flex-wrap gap-4"><a v-for="a in items" :key="a.href" :aria-current="a.href===p.current?'page':undefined" class="hover:underline aria-current:text-primary" :href="url(a.href)">{{label(a)}}</a></nav><a v-if="p.action" class="${action}" :href="url(p.action.href)">{{label(p.action)}}</a></header><slot/><footer class="p-6"><div v-for="g in p.footer" :key="g.title"><strong>{{g.title}}</strong><a v-for="a in g.links" :key="a.href" class="ml-4" :href="url(a.href)">{{label(a)}}</a></div>{{p.note}}</footer></div>`);
+part("app-shell",shellTemplate,shellScript);
+part("site-shell",`<div class="min-h-screen bg-background text-foreground"><header class="flex flex-wrap items-center justify-between gap-5 border-b border-border px-6 py-4"><strong>{{p.name}}</strong><nav class="flex flex-wrap gap-4"><a v-for="a in items" :key="a.href" :aria-current="a.href===p.current?'page':undefined" class="hover:underline aria-current:text-primary" :href="url(a.href)">{{label(a)}}</a></nav><a v-if="p.action" class="${action}" :href="url(p.action.href)">{{label(p.action)}}</a></header><slot/><footer class="p-6"><div v-for="g in p.footer" :key="g.title"><strong>{{g.title}}</strong><a v-for="a in g.links" :key="a.href" class="ml-4" :href="url(a.href)">{{label(a)}}</a></div>{{p.note}}</footer></div>`);
 
 part("button",`<component :is="url(p.href)&&!p.disabled&&!p.busy?'a':'button'" :href="p.disabled||p.busy?undefined:url(p.href)" type="button" :disabled="p.disabled||p.busy" :aria-busy="!!p.busy" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-medium disabled:opacity-50" :class="p.tone==='neutral'?'border border-border bg-card':p.tone==='danger'?'bg-danger text-white':'bg-primary text-primary-foreground'" @click="emit('click',$event);emit('action',p.id)"><span v-if="p.busy">…</span><slot>{{p.label||p.text}}</slot></component>`);
 part("disclosure",'<details><summary class="min-h-11 cursor-pointer">{{p.label}}</summary><slot>{{p.text}}</slot></details>');
@@ -272,7 +280,9 @@ export const vueIds=Object.keys(templates);
 export const vueName=id=>"Nowhere"+id.split("-").map(x=>x[0].toUpperCase()+x.slice(1)).join("");
 export function vueSource(id){
  if (!Object.hasOwn(templates,id)) throw Error("Unsupported Vue component: "+id);
- const source=templates[id]+" "+scripts[id];
+ const script=scripts[id]+(id==="input"?maskScript:["message","conversation"].includes(id)?markdownScript:"");
+ const template=id==="input"?templates[id].replace('@input="update($event.target.value)"','@input="masked($event.target)"'):templates[id];
+ const source=template+" "+script;
  const uses=name=>new RegExp("\\b"+name+"\\b").test(source);
  const helpers = {
    uid:'const uid=useId()',
@@ -290,18 +300,18 @@ import {ref, computed, watch, onMounted, onUnmounted, useId, useAttrs} from 'vue
 defineOptions({inheritAttrs:false})
 const props=defineProps({config:Object,modelValue:null})
 const attrs=useAttrs()
-const emit=defineEmits(['action','change','click','update:modelValue'])
+const emit=defineEmits(['action','change','rows-change','click','update:modelValue'])
 const p=new Proxy({}, {get(_,key){return props.config?.[key]??attrs[key]}})
 ${uses('update')||uses('value')?`const local=ref(p.value??p.checked)
 watch(()=>props.config?.value,v=>local.value=v)
 const value=computed(()=>props.modelValue===undefined?local.value:props.modelValue)
 function update(v){local.value=v;emit("update:modelValue",v);emit("change",v)}`:""}
 ${Object.entries(helpers).filter(([key])=>uses(key)).map(([,code])=>code).join("\n")}
-${scripts[id]}
+${script}
 </script>
 
 <template>
-  ${templates[id]}
+  ${template}
 </template>
 `;
 }
@@ -311,5 +321,5 @@ export function vueBundle(parts,prefix){
   const path=prefix+"components/nowhere/"+vueName(id)+".vue";
   entries[id]=path; files[path]=vueSource(id);
  }
- return {files,entries,dependencies:{vue:"3.5.48"},guidance:"Import the default Vue 3.5 SFC by path. Pass reactive settings via :config, bind v-model and listen for action. Use Tailwind 4 and the catalog theme for styles."};
+ return {files,entries,dependencies:{vue:"3.5.48",...(parts.some(id=>["message","conversation"].includes(id))?markdownDeps:{})},guidance:"Import the default Vue 3.5 SFC by path. Pass reactive settings via :config, bind v-model and listen for action. Use Tailwind 4 and the catalog theme for styles."};
 }

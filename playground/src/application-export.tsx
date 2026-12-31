@@ -24,7 +24,8 @@ export function ApplicationExport({spec,project,disabled,files}:{spec:Spec;proje
         source=application(target,spec,catalog,{full,samples:!!project.example,data:project.data}).files;
       } else if(native){
         const ids=Object.keys(full?catalog.items:spec.components??{});
-        source=platformBundle(catalog,target,ids,target==="nuxt"?"app/":"src/").files;
+        const bundle=platformBundle(catalog,target,ids,target==="nuxt"?"app/":"src/");
+        source={...bundle.files,"nowhere-plan.json":JSON.stringify({target,entries:bundle.entries,dependencies:bundle.dependencies,guidance:bundle.guidance},null,2)};
       }
       download(native?{...source,"nowhere.json":JSON.stringify(spec,null,2)}:packed(spec,source,project.assumed));
       showError("");
