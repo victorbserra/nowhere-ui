@@ -101,6 +101,7 @@
   "dependencies": {
     "@babel/parser": "7.29.2",
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@vue/compiler-sfc": "3.5.48",
     "papaparse": "5.7.2",
     "zod": "4.6.7"
   },

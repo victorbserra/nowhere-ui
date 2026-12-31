@@ -13,10 +13,10 @@ Inspect reads package metadata and checks directory names and tsconfig.json. It 
 
 ## Connect a local agent
 
-Run `nowhere-ui mcp --inspect-only --config` from a stable installation. Register the printed command in the client's MCP settings and set its working directory to the project root. This mode registers only audit_source, inspect_next and plan_next. Omitting --inspect-only enables the full local tool set including project writes. Let the host agent use its own permission checks for shell commands.
+Run `nowhere-ui mcp --inspect-only --config` from a stable installation. Register the printed command in the client's MCP settings and set its working directory to the project root. This mode registers audit_source, inspect_next, plan_next, inspect_ui and plan_ui. Omitting --inspect-only enables the full local tool set including project writes. Let the host agent use its own permission checks for shell commands.
 
 1. Call `inspect_next` with `{"folder":".","parts":["deferred-panel"]}`. Check routes, missing packages and conflicts. Use a workspace-relative folder for a monorepo.
-2. Use `plan_next` with `{"src":true,"parts":["button"]}` for the portable plan. The HTTP version has no local filesystem access. The Playground uses this same component selection under Next.js. Its ZIP includes next-plan.json. Review paths before copying files.
+2. Use `plan_next` with `{"src":true,"parts":["button"]}` for the portable plan. The HTTP version has no local filesystem access. The Playground uses this same component selection under Framework → Next.js. Its ZIP includes next-plan.json. Review paths before copying files.
 3. Run the reviewed CLI command from the same folder. Import each entry directly instead of adding a global barrel file. Keep the surrounding layout server-rendered. Put event handlers and hooks in a client component. An existing client header with an equivalent hook only needs an import change.
 
 ```tsx
@@ -55,3 +55,36 @@ Use the client's own harness to reproduce a finding. Save the baseline, change o
 ## Acceptance
 
 Run the host's type checks and production build. Compare the same route, session, data, theme, viewport and open states before and after. Verify keyboard focus, Escape, touch, failure and retry. See [performance checks](PERFORMANCE.md). Static HTML timings exclude hydration and server work. Pages Router and App Router layouts require separate integration tests. A component export does not migrate an entire Vite application.
+
+## Existing Vue, Nuxt and React Native apps
+
+Open **Framework** in the Playground and select the target and source directory. Download the selected files and their plan, or use the CLI in an existing app. The full project generator still targets React web. These adapters add individual components without replacing the router, theme, build configuration or package manifest.
+
+```sh
+nowhere-ui audit --json
+nowhere-ui vue inspect
+nowhere-ui vue plan button disclosure
+nowhere-ui nuxt plan button disclosure
+nowhere-ui react-native plan button disclosure
+```
+
+Pick the command matching the app. Review the proposed paths. After approval, replace `plan` with `apply` to create missing files. An edited destination blocks the batch. The CLI infers common roots from directories and package declarations. For custom roots or monorepos, work in the app package and review the ZIP manually.
+
+- Vue 3.3+ and Nuxt 3+ with Vue 3.3+ use single-file components with TypeScript setup. Import each default export by path. Nuxt prefers an existing app/ or src/app/ directory. Check the rendered HTML and hydrate before testing interactivity.
+- React Native uses TypeScript and named exports. Expo projects declaring react-native are detected. Import from the generated TSX files. Test press, disabled and busy states, scaling, VoiceOver and TalkBack on target platforms. React Native Web alone cannot verify device behavior.
+
+```vue
+<NowhereButton label="Save" :busy="saving" @click="save" />
+<NowhereDisclosure label="Details"><p>Content</p></NowhereDisclosure>
+```
+
+```tsx
+<NowhereButton label="Save" busy={saving} onPress={save} />
+<NowhereDisclosure label="Details"><Text>Content</Text></NowhereDisclosure>
+```
+
+### Use the client's agent
+
+With `mcp --inspect-only`, call `inspect_ui` with `{"target":"nuxt","folder":".","parts":["button","disclosure"]}`. Use `plan_ui` locally or over HTTP with `{"target":"nuxt","prefix":"app/","parts":["button","disclosure"]}` for portable paths and guidance. The agent decides whether to run the CLI under the client's permissions. Neither tool executes shell commands.
+
+`audit_source` checks Vue templates for missing image descriptions, dimensions, button names and list keys. It checks React Native named imports for missing touch semantics and index-based FlatList keys. Dynamic attributes, wrappers and custom components require manual review. Verify findings against the running app.

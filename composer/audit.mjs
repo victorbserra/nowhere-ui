@@ -1,8 +1,14 @@
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 import { parse } from "@babel/parser";
 import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 
 const rules = {
+  "vue-key": ["Review list identity and bind :key to a stable record ID when items change.", "Filter and reorder while editing a row."],
+  "native-role": ["Set accessibilityRole or role to match the action.", "Confirm the announced role using VoiceOver or TalkBack."],
+  "native-name": ["Label icon-only actions with localized text.", "Verify the spoken name on a device."],
+  "native-list-index": ["Use a stable item ID in keyExtractor.", "Insert and remove rows while scrolling and editing."],
   "image-space": ["Reserve dimensions or an aspect ratio before the image loads.", "Compare layout shifts on a cold load with slow images."],
   "image-sizes": ["Set sizes to the actual responsive width for this fill image.", "Compare currentSrc and transferred bytes at phone and desktop widths."],
   "button-name": ["Give the control a visible label or an accessible name in the current language.", "Check the computed name and keyboard activation."],
@@ -21,12 +27,53 @@ function reservesSpace(attrs) {
   return fixed("size") || (sized("width") && sized("height"));
 }
 
+function analyzeVue(code, path, report) {
+  const { parse: parseVue } = require("@vue/compiler-sfc");
+  const { descriptor, errors } = parseVue(code, { filename: path, sourceMap: false });
+  if (errors.length) throw new Error("Invalid component");
+  for (const block of [descriptor.script, descriptor.scriptSetup].filter(Boolean)) {
+    if (block.src || !["js", "jsx", "ts", "tsx"].includes(block.lang ?? "js")) throw new Error("Unsupported script");
+    analyze("\n".repeat(block.loc.start.line - 1) + block.content, path + "." + (block.lang ?? "js"), report);
+  }
+  const template = descriptor.template;
+  if (!template) return;
+  if (!template.ast || template.src || (template.lang && template.lang !== "html")) throw new Error("Unsupported template");
+  const queue = [...template.ast.children];
+  while (queue.length) {
+    const el = queue.pop();
+    if (el.type !== 1) continue;
+    queue.push(...el.children);
+    const attrs = new Map();
+    let spread = false;
+    for (const p of el.props) {
+      if (p.type === 6) attrs.set(p.name, { value: p.value?.content });
+      else if (p.name === "bind") {
+        if (!p.arg?.isStatic) spread = true;
+        else attrs.set(p.arg.content, { expression: p.exp?.content });
+      }
+    }
+    if (spread) continue;
+    if (["img", "NuxtImg", "nuxt-img", "NuxtPicture", "nuxt-picture"].includes(el.tag)) {
+      if (!attrs.has("alt") && !attrs.has("aria-hidden")) report("image-alt", el);
+      attrs.set("className", attrs.get("class"));
+      if (!reservesSpace(attrs)) report("image-space", el);
+    }
+    if (el.tag === "button" && !["aria-label", "aria-labelledby", "title"].some(k => attrs.has(k)) &&
+      !el.props.some(p => p.type === 7 && ["text", "html"].includes(p.name)) &&
+      el.children.every(n => n.type === 3 || (n.type === 2 && !n.content.trim()))) report("button-name", el);
+    const loop = el.props.find(p => p.type === 7 && p.name === "for");
+    if (loop && !attrs.has("key") && el.tag !== "template") report("vue-key", el);
+  }
+}
+
 function analyze(code, path, report) {
   const ast = parse(code, { sourceType: "unambiguous", plugins: [
     ...(/\.[cm]?tsx?$/.test(path) ? ["typescript"] : []), ...(/\.[jt]sx$|\.js$/.test(path) ? ["jsx"] : [])
   ] });
   const imports = ast.program.body.filter(n => n.type === "ImportDeclaration" && n.importKind !== "type" &&
     (!n.specifiers.length || n.specifiers.some(s => s.importKind !== "type")));
+  const native = new Map(imports.filter(n => n.source.value === "react-native").flatMap(n =>
+    n.specifiers.filter(s => s.type === "ImportSpecifier" && s.importKind !== "type").map(s => [s.local.name, s.imported.name])));
   const images = new Set(imports.filter(n => n.source.value === "next/image").flatMap(n =>
     n.specifiers.filter(s => s.type === "ImportDefaultSpecifier").map(s => s.local.name)));
   const client = ast.program.directives.find(d => d.value.value === "use client");
@@ -45,6 +92,22 @@ function analyze(code, path, report) {
       const el = node.openingElement, tag = el.name.name;
       const attrs = new Map(el.attributes.map(a => [a.name?.name, a.value]));
       if (!el.attributes.some(a => a.type === "JSXSpreadAttribute")) {
+        const kind = native.get(tag);
+        if (["Pressable", "TouchableOpacity", "TouchableHighlight"].includes(kind) && attrs.has("onPress")) {
+          if (!attrs.has("accessibilityRole") && !attrs.has("role")) report("native-role", el);
+          if (!["accessibilityLabel", "aria-label", "accessibilityLabelledBy", "children"].some(k => attrs.has(k)) &&
+            node.children.every(n => (n.type === "JSXText" && !n.value.trim()) || (n.type === "JSXElement" &&
+              /Icon$/.test(n.openingElement.name.name)))) report("native-name", el);
+        }
+        if (kind === "FlatList" || kind === "SectionList") {
+          const fn = attrs.get("keyExtractor")?.expression;
+          const index = fn?.params?.[1]?.name;
+          const body = fn?.body;
+          if (index && (body?.name === index || (body?.type === "CallExpression" &&
+            ((body.callee.name === "String" && body.arguments[0]?.name === index) ||
+             (body.callee.object?.name === index && body.callee.property?.name === "toString"))))) report("native-list-index", el);
+        }
+        if (kind === "TextInput") controls.push(node);
         if ((tag === "img" || images.has(tag)) && !attrs.has("alt") && !attrs.has("aria-hidden")) report("image-alt", el);
         if (tag === "img" && !reservesSpace(attrs)) report("image-space", el);
         if (images.has(tag) && attrs.has("fill") && attrs.get("fill")?.expression?.value !== false && !attrs.has("sizes")) report("image-sizes", el);
@@ -83,7 +146,8 @@ function analyze(code, path, report) {
 export function auditSource(root) {
   const base = realpathSync(root);
   const results = { scanned: 0, bytes: 0, skipped: [], counts: {}, findings: [], truncated: false };
-  const queue = ["app", "pages", "components", "src"];
+  const entries = new Set(readdirSync(base));
+  const queue = ["app", "pages", "components", "src", "screens", "layouts", "composables", "App.tsx", "App.jsx", "App.js", "app.vue", "App.vue"].filter(name => entries.has(name));
   let visited = 0;
   const skip = (path, reason) => {
     if (results.skipped.length < 40) results.skipped.push({ path, reason });
@@ -106,11 +170,12 @@ export function auditSource(root) {
       } catch { skip(path, "unreadable"); }
       continue;
     }
-    if (!stat.isFile() || !/\.[cm]?[jt]sx?$/.test(path) || /\.(?:d|test|stories|spec)\.[jt]sx?$/.test(path)) continue;
+    if (!stat.isFile() || !/\.(?:[cm]?[jt]sx?|vue)$/.test(path) || /\.(?:d|test|stories|spec)\.(?:[jt]sx?|vue)$/.test(path)) continue;
     if (stat.size > 512 * 1024 || results.bytes + stat.size > 24 * 1024 * 1024) { skip(path, "size"); continue; }
     results.bytes += stat.size;
     try {
-      analyze(readFileSync(file, "utf8"), path, (rule, node) => {
+      const scan = path.endsWith(".vue") ? analyzeVue : analyze;
+      scan(readFileSync(file, "utf8"), path, (rule, node) => {
         results.counts[rule] = (results.counts[rule] ?? 0) + 1;
         if (results.findings.length >= 60) { results.truncated = true; return; }
         const [action, verify] = rules[rule];
@@ -120,5 +185,5 @@ export function auditSource(root) {
     } catch { skip(path, "parse or read error"); }
   }
   return { ...results, status: results.truncated || results.skipped.length || !results.scanned ? "incomplete" : "scanned",
-    guidance: "These are review candidates. Confirm each in a browser. Capture a baseline, apply one change in isolation and revert that change if behavior or timings regress." };
+    guidance: "These are review candidates. Confirm each in a browser or on a device. Capture a baseline, apply one change in isolation and revert that change if behavior or timings regress." };
 }

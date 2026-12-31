@@ -30,7 +30,7 @@ test("inspect-only mode offers only review and planning tools", async () => {
   const reader = new Client({ name: "reader", version: "1" });
   try {
     await reader.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("../composer/cli.mjs", import.meta.url)), "mcp", "--inspect-only"], cwd: root }));
-    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["audit_source", "inspect_next", "plan_next"]);
+    expect((await reader.listTools()).tools.map(t => t.name).sort()).toEqual(["audit_source", "inspect_next", "inspect_ui", "plan_next", "plan_ui"]);
     expect((await reader.callTool({ name: "audit_source", arguments: { folder: ".." } })).isError).toBe(true);
   } finally { await reader.close(); }
 }, 60000);
@@ -111,4 +111,15 @@ test("generate an editable demo from a combo and reject conflicting row order", 
   expect(existsSync(join(root,"queue/public/data/customers.csv"))).toBe(true);
   model.screens.customers.zones.list[0].features.push("sort");
   expect((await call("check_spec", { spec:model })).data.valid).toBe(false);
+});
+
+test("portable plans match local React Native inspection", async () => {
+  mkdirSync(join(root, "native/src"), {recursive:true});
+  writeFileSync(join(root, "native/package.json"), JSON.stringify({dependencies:{react:"19","react-native":"0.82"}}));
+  const selection = {target:"react-native",parts:["button","disclosure"]};
+  const local = await call("inspect_ui", {...selection, folder:"native"});
+  const portable = await call("plan_ui", {...selection, prefix:"src/"});
+  expect(local.data.entries.button).toBe("src/components/nowhere/NowhereButton.tsx");
+  expect(portable.data.entries).toEqual(local.data.entries);
+  expect(existsSync(join(root, "native/src/components"))).toBe(false);
 });

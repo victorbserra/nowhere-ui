@@ -8,7 +8,7 @@ An open library of React parts, made for AI agents as well as for people. Descri
 
 See [performance settings](PERFORMANCE.md) and the [weekly device test plan](WEEKLY.md).
 
-[Integrate with an existing Next.js project](NEXT.md) using the local CLI, the host agent or a component ZIP from the Playground.
+[Integrate with Next.js, Vue, Nuxt or React Native](NEXT.md) using the local CLI, the host agent or a component ZIP from the Playground.
 
 Run `nowhere-ui audit --json` in an existing React project for a [local source review](NEXT.md#local-source-review). The same checks are available to the host agent through `audit_source`.
 

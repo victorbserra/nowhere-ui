@@ -1,5 +1,6 @@
 import { auditSource } from "./audit.mjs";
-import { adaptNext } from "./next-local.mjs";
+import { targets } from "./platform.mjs";
+import { adapt, adaptNext } from "./next-local.mjs";
 import { nextParts } from "./next.mjs";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -67,13 +68,17 @@ export function createServer(root = process.cwd(), inspectOnly = false) {
   /** Lists that are empty say nothing. */
   const brief = (report, dryRun) => ({ ...(dryRun ? { preview: true } : {}), ...Object.fromEntries(Object.entries(report).filter(([, value]) => !Array.isArray(value) || value.length)), ...(!dryRun && (report.installed.length || report.uninstalled.length) ? { next: "npm install" } : {}) });
 
-  tool("audit_source", "Review React source locally. Returns relative paths, lines and checks. Never executes project code.", {
+  tool("audit_source", "Review web and native UI source locally. Returns relative paths, lines and checks. Never executes project code.", {
     folder: z.string().min(1).max(300).default(".")
   }, reads, ({ folder }) => auditSource(locate(folder)));
+  tool("inspect_ui", "Inspect an existing web or native app and preview component files without writing.", {
+    target: z.enum(targets), folder: z.string().min(1).max(300).default("."), parts: z.array(z.string().max(60)).max(8).default([])
+  }, reads, ({ target, folder, parts }) => adapt(locate(folder), catalog, target, parts));
   tool("inspect_next", "Inspect a local Next.js project and preview changes without writing. Let the host agent run the CLI after review.", {
     folder: z.string().min(1).max(300).default("."), parts: z.array(z.enum(nextParts)).max(nextParts.length).default([])
   }, reads, ({ folder, parts }) => adaptNext(locate(folder), catalog, parts));
   const known = Object.fromEntries(operations(catalog).map((one) => [one.name, one]));
+  tool("plan_ui", known.plan_ui.description, known.plan_ui.input, reads, known.plan_ui.run);
   if (inspectOnly) {
     const plan = known.plan_next;
     tool(plan.name, plan.description, plan.input, reads, plan.run);
