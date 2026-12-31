@@ -149,6 +149,11 @@ part("toast",'<div v-if="visible" role="status" class="fixed bottom-4 right-4 z-
 // Collections, data and app actions
 part("simple-table table data-list comparison heatmap permissions",`<section class="min-w-0 space-y-4">${heading}
   <input v-if="has('filter')" v-model="query" aria-label="Search" type="search" class="${input}" @input="index=0"/>
+  <details v-if="has('columns')"><summary>{{strings[0]}}</summary>
+    <label v-for="c in allColumns" :key="c.key" class="mr-4 inline-flex items-center gap-1">
+      <input type="checkbox" :checked="!hidden.includes(c.key)" :disabled="cols.length===1&&!hidden.includes(c.key)" @change="toggle(c.key)"/>{{c.label}}
+    </label>
+  </details>
   <div role="region" :aria-label="p.title||p.label" tabindex="0" class="relative overflow-x-auto">
     <table class="w-full border-collapse text-left"><caption class="sr-only">{{p.label||p.title}}</caption>
       <thead><tr><th v-if="has('select')"/><th v-if="matrix"/><th v-for="c in cols" :key="c.key" scope="col" class="border-b border-border px-3 py-3">
@@ -159,12 +164,30 @@ part("simple-table table data-list comparison heatmap permissions",`<section cla
         <th v-if="matrix" scope="row">{{r.name||r.action}}</th>
         <td v-for="(c,j) in cols" :key="c.key" class="px-3 py-3" :style="kind==='heatmap'?{background:'color-mix(in srgb,var(--primary) '+Number(cell(r,c,j))+'%, transparent)'}:{}">{{show(cell(r,c,j),c)}}</td>
       </tr></tbody>
+      <tfoot v-if="has('summary')" class="font-semibold tabular-nums"><tr>
+        <td v-if="has('select')"/><td v-if="matrix"/>
+        <td v-for="(c,i) in cols" :key="c.key" class="px-3 py-3">{{summary(c,i)}}</td>
+      </tr></tfoot>
     </table>
   </div>
   <button v-if="has('export')" type="button" @click="download">CSV ↓</button>
   <div v-if="has('paginate')" class="flex gap-3"><button type="button" :disabled="index===0" @click="index--">←</button>{{index+1}} / {{Math.max(1,Math.ceil(sorted.length/size))}}<button type="button" :disabled="(index+1)*size>=sorted.length" @click="index++">→</button></div>
 </section>`, String.raw`const matrix=["comparison","permissions","heatmap"].includes(kind)
-const cols=computed(()=>(p.columns||p.roles||Object.keys(p.rows?.[0]||{})).map(c=>typeof c==="string"?{key:c,label:p.fields?.[c]?.label||c,format:p.fields?.[c]?.format}:{...c,key:c.key||c.id}))
+const hidden=ref([])
+const strings=computed(()=>({pt:["Colunas","Total","Média"],it:["Colonne","Totale","Media"],es:["Columnas","Total","Media"]})[p.locale?.slice(0,2)]||["Columns","Total","Average"])
+function toggle(key){hidden.value=hidden.value.includes(key)?hidden.value.filter(k=>k!==key):[...hidden.value,key]}
+const cols=computed(()=>allColumns.value.filter(c=>!hidden.value.includes(c.key)))
+function summary(c,i){
+ const field=p.fields?.[c.key]
+ const numeric=field?.type==="number"||c.type==="number"||["currency","percent","number"].includes(c.format)
+ const mode=c.total||(numeric?(c.format==="percent"?"average":"sum"):"none")
+ if(mode==="none")return i===0?strings.value[1]:""
+ const values=sorted.value.map(r=>r[c.key]).filter(x=>x!=null&&x!=="").map(Number).filter(Number.isFinite)
+ if(!values.length)return "–"
+ const sum=values.reduce((a,b)=>a+b,0)
+ return mode==="average"?strings.value[2]+" "+fmt(sum/values.length,c.format):fmt(sum,c.format)
+}
+const allColumns=computed(()=>(p.columns||p.roles||Object.keys(p.rows?.[0]||{})).map(c=>typeof c==="string"?{key:c,label:p.fields?.[c]?.label||c,format:p.fields?.[c]?.format}:{...c,key:c.key||c.id}))
 const has=name=>p.features?.includes(name)
 const size=Number(p.pageSize)||10,selection=ref([]),order=ref(null),asc=ref(true)
 function sort(key){asc.value=order.value!==key||!asc.value;order.value=key;index.value=0}
@@ -184,15 +207,33 @@ function download(){
 }`);
 part("metric-row",`<dl class="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4"><div v-for="m in p.metrics" :key="m.label" class="${panel}"><dt>{{m.label}}</dt><dd class="text-3xl font-semibold tabular-nums">{{fmt(total(m,p.rows||[]),m.format)}}</dd></div></dl>`);
 part("sparkline chart chart-card",`<figure class="min-w-0">${heading}<svg viewBox="0 0 320 128" role="img" :aria-label="p.title||p.label||p.measure?.label" class="w-full text-primary">
-<polyline v-if="kind==='sparkline'||p.form==='line'" :points="points.map((d,i)=>x(i)+','+(122-d.h)).join(' ')" fill="none" stroke="currentColor" stroke-width="2"/>
-<rect v-else v-for="(d,i) in points" :key="i" :x="x(i)-unit*.3" :y="122-d.h" :width="unit*.6" :height="d.h" fill="currentColor"><title>{{d.label}} · {{d.value}}</title></rect></svg>
-<details v-if="kind!=='sparkline'"><summary>{{p.measure?.label||p.title||'Data'}}</summary><div v-for="d in points" :key="d.label">{{d.label}} · {{fmt(d.value,p.measure?.format)}}</div></details></figure>`,`const points=computed(()=>{
+<template v-if="kind==='sparkline'||p.form==='line'||p.form==='area'">
+<polygon v-if="p.form==='area'&&points.length" :points="x(0)+','+zero+' '+line+' '+x(points.length-1)+','+zero" fill="currentColor" opacity=".2"/>
+<polyline :points="line" fill="none" stroke="currentColor" stroke-width="2"/>
+<circle v-for="(d,i) in points" :key="i" :cx="x(i)" :cy="d.y" :r="kind==='sparkline'?1:2" fill="currentColor"><title>{{tip(d)}}</title></circle>
+</template>
+<template v-else-if="p.form==='bar'">
+<rect v-for="(d,i) in points" :key="i" :x="Math.min(d.x,origin)" :y="(i+.2)*128/points.length" :width="Math.abs(d.x-origin)" :height="76.8/points.length" fill="currentColor"><title>{{tip(d)}}</title></rect>
+</template>
+<rect v-else v-for="(d,i) in points" :key="i" :x="x(i)-unit*.3" :y="Math.min(zero,d.y)" :width="unit*.6" :height="Math.abs(zero-d.y)" fill="currentColor"><title>{{tip(d)}}</title></rect>
+</svg>
+<details v-if="kind!=='sparkline'"><summary>{{p.measure?.label||p.title||'Data'}}</summary><div v-for="d in points" :key="d.label">{{d.label}} · {{fmt(d.value,p.measure?.format)}}</div></details></figure>`,`const series=computed(()=>{
  let data=(p.data||p.values||[]).map((v,i)=>typeof v==="number"?{label:i,value:v}:v)
  if(p.group){const groups=new Map();for(const row of p.rows||[]){let key=String(row[p.group]);if(p.group==="date")key=key.slice(0,7);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}
  data=Array.from(groups,([label,rows])=>({label,value:total(p.measure||{},rows)}))}
- const max=data.reduce((m,d)=>Math.max(m,Math.abs(+d.value||0)),1)
- return data.map(d=>({...d,h:Math.abs(+d.value||0)*116/max}))
+ return data.filter(d=>Number.isFinite(Number(d.value)))
 })
+const domain=computed(()=>{
+ const low=series.value.reduce((n,d)=>Math.min(n,+d.value),0)
+ const high=series.value.reduce((n,d)=>Math.max(n,+d.value),0)
+ return {low,span:high-low||1}
+})
+const fraction=v=>(v-domain.value.low)/domain.value.span
+const zero=computed(()=>122-116*fraction(0))
+const origin=computed(()=>6+308*fraction(0))
+const points=computed(()=>series.value.map(d=>({...d,y:122-116*fraction(d.value),x:6+308*fraction(d.value)})))
+const line=computed(()=>points.value.map((d,i)=>x(i)+','+d.y).join(' '))
+const tip=d=>d.label+' · '+fmt(d.value,p.measure?.format||p.format)
 const unit=computed(()=>320/Math.max(1,points.value.length)),x=i=>unit.value*(i+.5)`);
 part("filter-bar",`<div class="flex flex-wrap gap-4"><label v-for="c in p.choices" :key="c.id||c">{{c.label||p.fields?.[c]?.label||c}}<select class="${input}" @change="update({...value,[c.id||c]:$event.target.value})"><option value="">—</option><option v-for="v in c.options||[...new Set((p.rows||[]).map(r=>r[c]))]" :key="v">{{v}}</option></select></label><template v-if="p.period"><input v-for="k in ['from','to']" :key="k" type="date" :aria-label="k" @change="update({...value,[k]:$event.target.value})"/></template></div>`);
 part("form record-form settings-group step-form sign-in sign-up recover send-form ask-form",`<form class="${panel}" @submit.prevent="submit">${heading}<h3 v-if="step">{{step.title}}</h3>
@@ -242,7 +283,7 @@ export function vueSource(id){
    label:'const label=a=>a?.label??a?.title??a?.name??a?.text??a?.term??(typeof a==="string"?a:"")',
    url:'const url=href=>typeof href==="string" && /^(?:https?:|mailto:|tel:|[/?#.]|[a-z0-9_-]+(?:[/?#.]|$))/i.test(href) && !/[\\u0000-\\u001f\\\\]/.test(href)?href:undefined',
    total:'function total(m,rows){if(m.count)return rows.length;if(!m.sum&&!m.average)return m.value;const sum=rows.reduce((n,r)=>n+(Number(r[m.sum||m.average])||0),0);return m.average?sum/Math.max(1,rows.length):sum}',
-   fmt:'function fmt(v,type){if(typeof v!=="number"&&type!=="currency")return v;if(!Number.isFinite(Number(v)))return v;return Intl.NumberFormat(p.locale||"en-US",type==="currency"?{style:"currency",currency:p.currency||"USD"}:{}).format(v)}'
+   fmt:'function fmt(v,type){if(typeof v!=="number"&&type!=="currency")return v;if(!Number.isFinite(Number(v)))return v;return Intl.NumberFormat(p.locale||"en-US",type==="currency"?{style:"currency",currency:p.currency||"USD"}:type==="percent"?{style:"percent",maximumFractionDigits:2}:{}).format(v)}'
  };
  return `<script setup>
 import {ref, computed, watch, onMounted, onUnmounted, useId, useAttrs} from 'vue'

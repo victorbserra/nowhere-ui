@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { loadCatalog } from "../composer/catalog.mjs";
 import orders from "../examples/orders.json";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
@@ -14,6 +15,18 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   const text = (result.content as { text: string }[])[0].text;
   return { error: Boolean(result.isError), text, data: result.isError ? null : JSON.parse(text) };
 };
+
+test.each(["vue","nuxt"])("MCP exposes the native %s catalog without arbitrary file reads", async target=>{
+  const parts=Object.keys(loadCatalog().items);
+  const args={target,parts,prefix:target==="vue"?"src/":"app/"};
+  const plan=await call("plan_ui",args);
+  expect(Object.keys(plan.data.entries)).toHaveLength(154);
+  const file=plan.data.entries["color-wheel"];
+  expect(file).toBe(args.prefix+"components/nowhere/NowhereColorWheel.vue");
+  const source=await call("plan_ui",{...args,file});
+  expect(source.data.source).toContain("conic-gradient");
+  expect((await call("plan_ui",{...args,file:"../private"})).error).toBe(true);
+});
 
 test.each(["android","ios"])("MCP returns the editable %s page for a portable spec",async target=>{
   const args={target,spec:orders};
