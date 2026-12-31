@@ -102,6 +102,28 @@
             "text": "How can we help?"
           },
           {
+            "type": "heading",
+            "text": "Order preferences"
+          },
+          {
+            "type": "progress",
+            "label": "Order progress",
+            "value": 50
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "switch",
+            "label": "Send updates",
+            "id": "updates"
+          },
+          {
+            "type": "textarea",
+            "id": "notes",
+            "label": "Notes"
+          },
+          {
             "type": "input",
             "label": "Name",
             "id": "name"

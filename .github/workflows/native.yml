@@ -1,0 +1,64 @@
+name: Native apps
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'composer/**'
+      - 'examples/orders.json'
+      - '.github/workflows/native.yml'
+  pull_request:
+    paths:
+      - 'composer/**'
+      - 'examples/orders.json'
+      - '.github/workflows/native.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android
+            os: ubuntu-latest
+          - target: ios
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node composer/cli.mjs app ${{ matrix.target }} sample --spec examples/orders.json
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.target == 'android'
+        with:
+          gradle-version: '8.11.1'
+          cache-disabled: true
+      - name: Build Android debug package
+        if: matrix.target == 'android'
+        working-directory: sample
+        run: gradle --no-daemon wrapper assembleDebug
+      - name: Build for iPhone and iPad simulators
+        if: matrix.target == 'ios'
+        working-directory: sample
+        run: |
+          xcodebuild -project NowhereApp.xcodeproj -scheme NowhereApp -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath ../DerivedData CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent ../DerivedData/Build/Products/Debug-iphonesimulator/NowhereApp.app ../simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orders-${{ matrix.target }}
+          retention-days: 7
+          if-no-files-found: error
+          path: ${{ matrix.target == 'android' && 'sample/app/build/outputs/apk/debug/app-debug.apk' || 'simulator.zip' }}

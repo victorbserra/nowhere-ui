@@ -18,6 +18,20 @@ function screenCode(screen,i,ios) {
       case "menu":return [text(b.label),...b.items.map(button)].join("\n");
       case "button":return button(b);
       case "text":return text(b.text);
+      case "heading":return ios?`${text(b.text)}.font(.title2.bold()).accessibilityAddTraits(.isHeader)`:
+        `Text(${q(b.text)}, style = MaterialTheme.typography.titleLarge)`;
+      case "divider":return ios?"Divider()":"HorizontalDivider()";
+      case "progress":return ios?`ProgressView(value: ${b.value/100}) { ${text(b.label+" · "+b.value+"%")} }`:
+        `${text(b.label+" · "+b.value+"%")}
+        LinearProgressIndicator(progress = { ${b.value/100}f }, modifier = Modifier.fillMaxWidth())`;
+      case "switch":return ios?`Toggle(isOn: Binding(get: { fields[${q(b.id)}] == "true" }, set: { fields[${q(b.id)}] = String($0) })) { ${text(b.label)} }`:
+        `Row(Modifier.fillMaxWidth().toggleable(value = fields[${q(b.id)}] == "true", role = Role.Switch, onValueChange = { fields[${q(b.id)}] = it.toString() }), verticalAlignment = Alignment.CenterVertically) {
+          Text(${q(b.label)}, modifier = Modifier.weight(1f))
+          Switch(checked = fields[${q(b.id)}] == "true", onCheckedChange = null)
+        }`;
+      case "textarea":return ios?`${text(b.label)}
+        TextField(${q(b.label)}, text: $fields[${q(b.id)}, default: ""], axis: .vertical).lineLimit(3...6).textFieldStyle(.roundedBorder)`:
+        `OutlinedTextField(value = fields[${q(b.id)}] ?: "", onValueChange = { fields[${q(b.id)}] = it }, label = { ${text(b.label)} }, minLines = 3, maxLines = 6, modifier = Modifier.fillMaxWidth())`;
       case "input":return ios?`TextField(${q(b.label)}, text: $fields[${q(b.id)}, default: ""]).textFieldStyle(.roundedBorder)`:
         `OutlinedTextField(value = fields[${q(b.id)}] ?: "", onValueChange = { fields[${q(b.id)}] = it }, label = { ${text(b.label)} })`;
       case "disclosure":return ios?`DisclosureGroup { ${text(b.text)} } label: { ${text(b.label)} }`:
@@ -47,6 +61,7 @@ function screenCode(screen,i,ios) {
       }
     }
   }
+  const defaults=screen.blocks.filter(b=>["switch","input","textarea"].includes(b.type)).map(b=>q(b.id)+(ios?": ":" to ")+q(b.type==="switch"?"false":"")).join(", ");
   const body=screen.blocks.map(block).join("\n").replaceAll("\n","\n        ");
   const rgb=screen.accent.slice(1);
   const [r,g,b]=rgb.match(/../g).map(x=>parseInt(x,16)/255);
@@ -55,7 +70,7 @@ function screenCode(screen,i,ios) {
 
 struct Page${i}: View {
     let select: (String, [String:String]) -> Void
-    @State private var fields: [String:String] = [:]
+    @State private var fields: [String:String] = [${defaults || ":"}]
     var body: some View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: 16) {
@@ -72,13 +87,16 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun Page${i}(select: (String, Map<String,String>) -> Unit) {
-  val fields = remember { mutableStateMapOf<String,String>() }
+  val fields = remember { mutableStateMapOf<String,String>(${defaults}) }
   MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = Color(0xFF${rgb}), onPrimary = Color.${white?"White":"Black"})) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp)) {
