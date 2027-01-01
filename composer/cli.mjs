@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {liveCards,liveIds,runCombo} from "./live.mjs";
 import { writeApplication } from "./application-local.mjs";
 import { renderScreen } from "./screen.mjs";
 import { auditSource } from "./audit.mjs";
@@ -38,6 +39,7 @@ Start
   init                           Prepare a React project that already exists
 
 Find
+  run-combo <id> [input.json]    Run a portable combo with optional state, fields and action
   combos [situation]             Situations already solved: combos "my team updates orders all day"
   combo <id>                     The reasons, what can vary, when not to use it and how to check
   search <words>                 Find parts by what they do: search "pick a date"
@@ -75,7 +77,7 @@ const OPTIONS = {
   kit: { type: "string" }, combo: { type: "string" }, port: { type: "string" }, purpose: { type: "string" }, spec: { type: "string" }, type: { type: "string" }, language: { type: "string" }, currency: { type: "string" }, modules: { type: "string" }, data: { type: "string" }, screen: { type: "string" }, name: { type: "string" }, title: { type: "string" }, id: { type: "string" }, area: { type: "string" }, dates: { type: "string" },
   "inspect-only": { type: "boolean" }, json: { type: "boolean" }, preview: { type: "boolean" }, config: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 };
-const COMMANDS = ["app", "screen", "audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
+const COMMANDS = ["run-combo", "app", "screen", "audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, "")); } catch (error) { throw new Error(`Cannot read ${path}: ${error.message}`); } };
 /** In a terminal, text comes without quotes. */
 const readValue = (text) => { try { return JSON.parse(text); } catch { return text; } };
@@ -200,11 +202,17 @@ function run(command, args, options) {
     case "apply": return report(apply(cwd, catalog, { dryRun }));
     case "check": { const result = apply(cwd, catalog, { dryRun: true }); return { value: { preview: true, ...result }, print: () => printReport(result, true) }; }
     case "combos": {
-      const cards = comboCards();
+      const cards = [...comboCards(), ...liveCards];
       const found = args.length ? findCombos(args.join(" "), cards) : cards;
       return { value: { combos: found.map(({ words: _, ...card }) => card) }, print: () => console.log(found.length ? found.map(({ id, title, situation }) => `${id}\n  ${title}\n  ${situation}`).join("\n\n") : "Nothing close. See all of them with: nowhere-ui combos") };
     }
+    case "run-combo":
     case "combo": {
+      if(command==="run-combo" || liveIds.includes(args[0])){
+        need(1,"run-combo <id> [input.json]");
+        const value=runCombo({...(args[1]?readJson(args[1]):{}),id:args[0],...(options.language?{language:options.language}:{})});
+        return {value,print:()=>console.log(JSON.stringify(value,null,2))};
+      }
       need(1, "combo team-updates-records");
       const found = combo(args[0]);
       return { value: found, print: () => console.log(`${found.title}\n${found.situation}\n\nWhy it is like this\n${found.why.map(({ choice, because }) => `  ${choice}\n    ${because}`).join("\n")}\n\nWhat can vary\n${found.varies.map(({ when, then }) => `  ${when}\n    ${then}`).join("\n")}\n\nWhen not to use it\n${found.avoid.map(({ when, use }) => `  ${when}\n    ${use}`).join("\n")}\n\nHow to check\n${found.check.map((one) => `  ${one}`).join("\n")}\n\nStart from it: nowhere-ui create <folder> --combo ${found.id}`) };

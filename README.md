@@ -1,5 +1,7 @@
 # Nowhere UI
 
+[26 interactive combos for agents and apps](COMBOS.md) · Experimental SDK, Playground, CLI and MCP.
+
 An open library of React parts, made for AI agents as well as for people. Describe a site or an app in one file, or start from a CSV, and get a project with only the code and packages it uses.
 
 `nowhere.json` says what the project has. The Composer checks it, refuses combinations that do not work, and copies tested source files into the project. The result is plain React, TypeScript and Tailwind CSS that you own: there is no runtime library behind it. The same spec always gives the same files. No AI is involved in composing.

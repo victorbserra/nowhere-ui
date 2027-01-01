@@ -21,7 +21,7 @@ const INSTRUCTIONS = `${reviewInstructions}
 
 Builds React sites and apps from tested parts. A file, nowhere.json (the spec), says what the project has, and the server writes the code.
 
-Begin with find_combos, giving the situation in the words of the person. A combo is a solved case: a spec that works, the reason of each choice, what changes when the need is another, and how to check. Reason from one or two of them with get_combo, keeping only the choices whose reason is still true.
+Begin with find_combos, giving the situation in the words of the person. Interactive combos return state and a portable app. Advance them through run_combo. A project recipe is a solved case: a spec that works, the reason of each choice, what changes when the need is another, and how to check. Reason from one or two of them with get_combo, keeping only the choices whose reason is still true.
 Without a close combo, plan_project makes a complete spec from a type (site, shop, tool, system, dashboard, assistant), a name, a language and the columns of the data. Read assumed to the person and confirm it. Then create_project with that spec.
 To choose by hand, know what it is for. A public site (company, person, product, shop window): kind "site", from get_kit company-site. A site with a shop, a customer portal or an internal system inside: also kind "site", with areas, from get_kit company-with-shop. A system, dashboard or assistant: kind "app", from the other kits, or from the person's CSV file with create_project and csv. Then change the spec, check_spec, and create_project with spec.
 Think in what the project does: list_modules has pages, blog, contact, catalog, cart, orders, account, roles, records, import, dashboard and assistant. add_module writes the screens and brings what it depends on. Then call what_is_missing: it lists what blocks the project, what somebody will miss, and ideas. Take who: owner to the person, one question at a time, and do who: builder yourself.
@@ -92,7 +92,7 @@ export function createServer(root = process.cwd(), inspectOnly = false) {
       ...op.input, folder: z.string().min(1).max(300).optional().describe("Directory with component files, e.g. components/ui. Only direct file names are read.")
     }, reads, ({ folder, ...data }) => op.run(folder ? { ...data, parts: [...new Set([...(data.parts ?? []), ...inventoryParts(locate(folder))])] } : data));
   }
-  for (const name of ["find_combos", "get_combo", "plan_project", "get_kit", "configure_performance", "plan_next", "check_spec"]) tool(name, known[name].description, known[name].input, reads, known[name].run);
+  for (const name of ["run_combo", "find_combos", "get_combo", "plan_project", "get_kit", "configure_performance", "plan_next", "check_spec"]) tool(name, known[name].description, known[name].input, reads, known[name].run);
   tool("search_parts", known.search_parts.description, { ...known.search_parts.input, folder: z.string().optional().describe("Also looks at the parts of this project") }, reads, ({ query, level, folder: path }) => search(query, catalog, { level, spec: path ? readSpec(locate(path)) : undefined }));
   tool("describe_part", known.describe_part.description, { ...known.describe_part.input, folder: z.string().optional().describe("For a part of this project") }, reads, ({ id, source, folder: path }) => {
     const project = path ? readSpec(locate(path)) : undefined;

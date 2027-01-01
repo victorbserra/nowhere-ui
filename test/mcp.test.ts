@@ -159,3 +159,11 @@ test("render_screen returns a portable Vue component without writes",async ()=>{
   expect(response.data.code).toContain("defineEmits");
   expect(existsSync(join(root,"NowhereScreen.vue"))).toBe(false);
 });
+
+test("interactive combos preserve scenarios over MCP", async () => {
+  const first = await call("get_combo", {id:"simulator"});
+  expect(first.error).toBe(false);
+  const next = await call("run_combo", {id:"lab", state:first.data.state, action:"capture"});
+  expect(next.data.state.history).toEqual([60]);
+  expect((await call("run_combo", {id:"lab", action:"solve"})).error).toBe(true);
+});

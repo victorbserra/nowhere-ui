@@ -1,3 +1,4 @@
+import {liveCards,liveIds,liveInput,runCombo} from "./live.mjs";
 import { application, appTargets } from "./application.mjs";
 import { renderScreen, screenTargets, screenSpec } from "./screen.mjs";
 import { platformBundle, targets } from "./platform.mjs";
@@ -41,6 +42,7 @@ const checked = (value, catalog) => {
  */
 export const operations = (catalog = loadCatalog()) => [
   ...reviewOperations(catalog),
+  {name:"run_combo",description:"Render or advance an interactive combo. Pass back state with a button action ID and fields. Returns a portable screen, app and next state. No persistence.",input:liveInput,run:runCombo},
   {name:"export_application",description:"Export a frontend from nowhere.json, portable-app or portable screen JSON. Android and iOS require portable input. Read the runtime and file list first. Pass file for one generated source. No filesystem access.", input:{
     target:z.enum(appTargets),spec,full:z.boolean().default(false),file:z.string().max(300).optional()
   },run({target,spec,full,file}){
@@ -71,10 +73,11 @@ export const operations = (catalog = loadCatalog()) => [
     return { entries, dependencies, guidance, command: ["nowhere-ui", "next", "plan", ...parts] };
   } },
   { name: "find_combos", description: "Start here. Finds the solved situations closest to what the person needs, best first, each with what can vary and when not to use it. Compare them, then read the best one or two with get_combo. None close: start from get_kit and list_modules.", input: { situation: z.string().min(1).max(2000).describe("Who uses it, for what, how often, how much data") },
-    run: ({ situation }) => { const found = findCombos(situation, comboCards()); return found.length ? { combos: found } : { combos: [], others: comboCards().map(({ id, title }) => ({ id, title })) }; } },
-  { name: "get_combo", description: "A solved situation: a complete spec that works (model), the reason of each choice (why), what changes when the need is another (varies), when not to use it (avoid) and how to check the result (check). Reason from it, do not copy it: keep the choices whose reason is still true, and change the others. apply gives the model with some variations already made, by their position in varies.",
-    input: { id: z.enum(combos()), apply: z.array(z.number().int().min(0)).max(10).optional() },
+    run: ({ situation }) => { const found = findCombos(situation, [...comboCards(),...liveCards]); return found.length ? { combos: found } : { combos: [], others: [...comboCards(),...liveCards].map(({ id, title }) => ({ id, title })) }; } },
+  { name: "get_combo", description: "Interactive IDs return state, screen and app for run_combo, without variations. Project recipes return a complete spec that works (model), the reason of each choice (why), what changes when the need is another (varies), when not to use it (avoid) and how to check the result (check). Reason from it, do not copy it: keep the choices whose reason is still true, and change the others. apply gives the model with some variations already made, by their position in varies.",
+    input: { id: z.enum([...combos(), ...liveIds]), apply: z.array(z.number().int().min(0)).max(10).optional() },
     run({ id, apply = [] }) {
+      if(liveIds.includes(id)){if(apply.length) throw Error("Use run_combo for interactions");return runCombo({id})}
       const found = combo(id);
       const model = apply.reduce((current, at) => {
         const one = found.varies[at];

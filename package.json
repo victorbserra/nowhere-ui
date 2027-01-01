@@ -31,6 +31,7 @@
     "nowhere-ui": "composer/cli.mjs"
   },
   "exports": {
+    "./combos": { "types": "./composer/live.d.mts", "default": "./composer/live.mjs" },
     "./compose": {
       "types": "./composer/compose.d.mts",
       "default": "./composer/compose.mjs"

@@ -183,6 +183,7 @@ function Part({ name, children, className }: { name: string; children: ReactNode
   return <Popover label={name} className={cn("w-[34rem] p-4", className)} trigger={<Button size="sm" tone="quiet" className="pointer-coarse:min-h-11">{name}<CaretDownIcon aria-hidden /></Button>}><div className="flex flex-col gap-5">{children}</div></Popover>;
 }
 
+const LiveCombos = lazy(() => import("./live-combos"));
 const ScreenEditor = lazy(() => import("./screen-editor"));
 
 function FrameworkExport({title, accent}: {title:string; accent?:string}) {
@@ -247,6 +248,7 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
   const root = (src ? "src/" : "") + (target === "nuxt" && nuxtApp ? "app/" : "");
   const bundle = platformBundle(catalog, target, parts.length ? parts : ["button"], root);
   return <Part name="Framework" className="w-[25rem]">
+    <Suspense fallback={null}><LiveCombos /></Suspense>
     <Checkbox label={t("Portable screen")} checked={portable} onCheckedChange={v=>show(v===true)} />
     {portable ? <Suspense fallback={<p role="status">…</p>}><label className="grid gap-2">{t("Screen example")}
         <select className="min-h-11 rounded border border-border bg-card px-2" value={preset} onChange={e=>selectPreset(e.target.value)}>
