@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Playground for three sizes. On a phone: tabs at the bottom, one row of controls, options in a sheet, and the parts and fields of the sketch in a panel that opens over the lower half. On a tablet: the same panel at the side. On a desktop: one header row, and the preview at the width of a tablet or a phone.
+- Playground colors: white page, blue surfaces, and controls that always stand out from what is behind them.
+
 ## 0.2.0
 
 Interactive combo exports, a shared local renderer, optional board sync and reusable agent bindings. See COMBOS.md for host requirements and mobile limitations.

@@ -20,6 +20,7 @@ import { PlaceField, ThemeFields } from "./controls";
 import { HarmonyPicker } from "./harmony-picker";
 import { DesignFile, DesignTiles, SchemeTiles } from "./design";
 import { useWords } from "./i18n";
+import { useWide } from "./use-wide";
 import { ProjectPicture } from "./project-picture";
 import { sketch } from "./sketch";
 import { drafts, deleteDraft, readDraft, written, type Project } from "./project";
@@ -91,6 +92,7 @@ function CsvSummary({ source, onChange }: { source: Extract<Source, { bytes: Uin
 /** From a few choices to a project. Nothing here asks an AI. */
 export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
   const { t, name: named, say, language: shown } = useWords();
+  const desktop = useWide("desktop");
   const [type, setType] = useState("");
   const [name, setName] = useState("");
   const [language, setLanguage] = useState<Language>();
@@ -152,7 +154,11 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
 
   function build() {
     setTried(true);
-    if (!made || made.error !== undefined) return;
+    if (!made || made.error !== undefined) {
+      // The name is far from the button, more so on a phone.
+      if (type && !name.trim()) document.querySelector<HTMLElement>("#project-name input")?.focus();
+      return;
+    }
     onBuild({ text: written(made.spec), base: made.spec, assumed: made.assumed, data: Object.fromEntries(keeps ? sources.flatMap((source) => (source.csv ? [[source.csv.file, source.csv.text]] : [])) : []) });
   }
   async function addCsv(given: File) {
@@ -175,11 +181,16 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
   const change = (next: Source) => setSources((all) => all.map((one) => (one.key === next.key ? next : one)));
   const stop = problem ?? made?.error;
 
+  const submit = <>
+    <Button type="submit" tone="primary" full>{t("Build project")}</Button>
+    <p role="alert" className="text-sm text-danger empty:hidden">{tried && stop}</p>
+  </>;
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">{t("What do you want to build?")}</h1>
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance">{t("What do you want to build?")}</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">{t("Set the starting point of a project: layout, colors, pages and code that works. Your AI goes on from there. This is not a finished site, and no AI is involved here.")}</p>
-      <section className="panel mt-6 flex flex-wrap items-center gap-4 rounded-xl p-5">
+      <section className="panel mt-6 flex flex-wrap items-center gap-3 rounded-xl p-4 sm:p-5">
         <div className="flex-1 basis-64">
           <h2 className="text-lg font-semibold">{t("Sketch a flow")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("Arrange blocks, link screens and tell your AI what should happen.")}</p>
@@ -202,9 +213,9 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
             <legend className="mb-4 text-lg font-semibold">{t("Type of project")}</legend>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {Object.entries(CARDS).map(([id, { label, icon: Picture }]) => (
-                <label key={id} className={cn("panel flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl p-3 transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-primary/40", type === id ? "outline-2 outline-primary" : "hover:bg-subtle")}>
+                <label key={id} className={cn("panel flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl p-3 transition-shadow max-sm:grid max-sm:grid-cols-[6.5rem_minmax(0,1fr)] max-sm:grid-rows-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-primary/40", type === id ? "outline-2 outline-primary" : "hover:bg-subtle")}>
                   <input type="radio" name="type" value={id} checked={type === id} onChange={() => { setType(id); setPicked(undefined); }} className="sr-only" />
-                  <ProjectPicture kind={id} />
+                  <div className="max-sm:row-span-2"><ProjectPicture kind={id} /></div>
                   <span className="mt-1 flex items-center gap-2 text-sm font-semibold">
                     <Picture aria-hidden className="size-5 shrink-0 text-primary" />
                     {t(label)}
@@ -223,7 +234,7 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
               </Step>
               <Step title={t("The basics")}>
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <Field label={t("Name of the project")}>{(control) => <Input {...control} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
+                  <div id="project-name"><Field label={t("Name of the project")}>{(control) => <Input {...control} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />}</Field></div>
                   <Field label={t("Language of the project")}>{(control) => <Select {...control} value={speaks} onValueChange={(value) => setLanguage(value as Language)} options={Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label }))} />}</Field>
                   <Field label={t("Currency")}>{(control) => <Select {...control} value={money} onValueChange={setCurrency} options={[...new Set([...CURRENCIES, money])].map((value) => ({ value, label: value }))} />}</Field>
                 </div>
@@ -278,9 +289,10 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
               {made.assumed.length > 0 && <div><h3 className="mb-2 text-sm font-medium">{t("Decided for you")}</h3><ul className="flex flex-col gap-3 text-sm">{made.assumed.map((one) => { const { what, why } = say(one); return <li key={one.code + one.what}>{what}<span className="block text-muted-foreground">{why}</span></li>; })}</ul></div>}
             </>
           ) : !tried && <p className="text-sm text-muted-foreground">{stop}</p>}
-          <Button type="submit" tone="primary" full>{t("Build project")}</Button>
-          <p role="alert" className="text-sm text-danger empty:hidden">{tried && stop}</p>
+          {desktop && submit}
         </aside>
+        {/* The way forward stays in reach while the choices are made. */}
+        {!desktop && type && <div className="surface sticky bottom-0 z-20 -mx-4 border-t border-border bg-card px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:-mx-6 sm:px-6"><div className="flex flex-col gap-2">{submit}</div></div>}
       </form>
       <section className="mt-14 border-t border-border pt-8">
         <h2 className="text-lg font-semibold">{t("Other ways to begin")}</h2>

@@ -1,4 +1,4 @@
-import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon, BracketsCurlyIcon, CodeIcon, EyeIcon, ListChecksIcon, PencilRulerIcon, SidebarSimpleIcon, SlidersHorizontalIcon, SparkleIcon } from "@phosphor-icons/react";
 import { Tabs } from "radix-ui";
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/cn";
@@ -7,8 +7,8 @@ import { Badge } from "@/ui/badge/badge";
 import { Button } from "@/ui/button/button";
 import { CopyButton } from "@/ui/copy-button/copy-button";
 import { ApplicationExport } from "./application-export";
+import { Sheet } from "@/ui/sheet/sheet";
 import { Toaster } from "@/ui/toast/toast";
-import { Navigation } from "./navigation";
 import { Canvas } from "./canvas";
 import { editMap, handoff } from "./sketch";
 import type { Composition } from "../../composer/compose.mjs";
@@ -21,6 +21,7 @@ import { useWords } from "./i18n";
 import type { PreviewMessage } from "./preview";
 import { forPreview, read, saveDraft, written, type Project } from "./project";
 import { Start } from "./start";
+import { useWide } from "./use-wide";
 import { LANGUAGE_NAMES, type Language } from "./words";
 
 /** Turn it on in the release that goes to npm. */
@@ -28,9 +29,11 @@ const ON_NPM = false;
 /** The site around this page, when there is one: `VITE_HOME={"name":"…","href":{"en":"…"}}` in the build. */
 const HOME = import.meta.env.VITE_HOME ? (JSON.parse(import.meta.env.VITE_HOME) as { name: string; href: Partial<Record<Language, string>> & { en: string } }) : undefined;
 const TABS = { sketch: "Sketch", preview: "Preview", missing: "What is missing", ai: "Your AI", code: "Code", spec: "nowhere.json" };
+const ICONS = { sketch: PencilRulerIcon, preview: EyeIcon, missing: ListChecksIcon, ai: SparkleIcon, code: CodeIcon, spec: BracketsCurlyIcon };
+const WIDTHS = { Fit: undefined, Tablet: 768, Mobile: 390 };
 
 /** `go` is where to open the next version, once. */
-function Preview({ spec, files, go, active }: { active: boolean; spec: Spec; files: Record<string, string>; go: RefObject<string | undefined> }) {
+function Preview({ spec, files, go, active, width }: { active: boolean; width?: number; spec: Spec; files: Record<string, string>; go: RefObject<string | undefined> }) {
   const { t } = useWords();
   const frame = useRef<HTMLIFrameElement>(null);
   const [visit, setVisit] = useState(0);
@@ -59,9 +62,9 @@ function Preview({ spec, files, go, active }: { active: boolean; spec: Spec; fil
     go.current = undefined;
   }, [active, opened, visit, files, spec, go]);
   return (
-    <div className="flex size-full flex-col">
+    <div className={cn("flex size-full flex-col", width && "bg-subtle")}>
       {state === "failed" && <div className="p-4"><Alert tone="danger" title={t("The preview did not open")} action={<Button size="sm" onClick={() => { setState("opening"); setVisit(visit + 1); }}>{t("Try again")}</Button>} /></div>}
-      <iframe key={visit} ref={frame} title={t("Preview")} src="preview.html" className="min-h-0 w-full flex-1 border-0" />
+      <iframe key={visit} ref={frame} title={t("Preview")} src="preview.html" style={{ maxWidth: width }} className={cn("mx-auto min-h-0 w-full flex-1", width && "border-x border-border")} />
     </div>
   );
 }
@@ -70,17 +73,19 @@ function Code({ files, chosen, setChosen }: { files: Record<string, string>; cho
   const { t } = useWords();
   const paths = Object.keys(files).sort();
   const [search, filter] = useState("");
+  const wide = useWide("tablet");
   const path = chosen in files ? chosen : paths.find((name) => name.startsWith("src/screens/")) ?? paths[0];
   return (
     <div className="flex h-full flex-col md:flex-row">
-      <ul aria-label={t("Files")} className="max-h-40 shrink-0 overflow-auto border-b border-border p-2 md:max-h-none md:w-64 md:border-e md:border-b-0">
-        <li className="sticky top-0 mb-2 bg-background"><input type="search" className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm" aria-label={t("Find file")} placeholder={t("Find file")} value={search} onChange={e => filter(e.target.value)} /></li>
+      {!wide && <div className="surface shrink-0 border-b border-border bg-card p-3"><div className="flex items-center gap-2"><select aria-label={t("Files")} value={path} onChange={(event) => setChosen(event.target.value)} className="min-w-0 flex-1 rounded-md border border-input bg-card px-3">{paths.map((name) => <option key={name}>{name}</option>)}</select><CopyButton label={t("Copy file")} text={files[path]} /></div></div>}
+      {wide && <ul aria-label={t("Files")} className="w-64 shrink-0 overflow-auto border-e border-border px-2 pb-2">
+        <li className="sticky top-0 mb-1 bg-background py-2"><input type="search" className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm" aria-label={t("Find file")} placeholder={t("Find file")} value={search} onChange={e => filter(e.target.value)} /></li>
         {paths.filter(name => name.toLowerCase().includes(search.trim().toLowerCase())).map((name) => (
-          <li key={name}><button type="button" aria-current={name === path || undefined} onClick={() => setChosen(name)} className={cn("w-full truncate rounded-sm px-2 py-1.5 text-start text-xs text-muted-foreground hover:bg-subtle", name === path && "bg-subtle font-medium text-foreground")}>{name}</button></li>
+          <li key={name}><button type="button" aria-current={name === path || undefined} onClick={() => setChosen(name)} className={cn("w-full truncate rounded-sm px-2 py-1.5 text-start text-xs text-muted-foreground hover:bg-subtle", name === path && "bg-primary/12 font-medium text-foreground")}>{name}</button></li>
         ))}
-      </ul>
+      </ul>}
       <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2"><code className="break-all text-xs">{path}</code><CopyButton label={t("Copy file")} text={files[path]} /></div>
+        {wide && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2"><code className="break-all text-xs">{path}</code><CopyButton label={t("Copy file")} text={files[path]} /></div>}
         <pre key={path} tabIndex={0} aria-label={path} className="min-h-0 flex-1 overflow-auto p-4 text-xs leading-relaxed"><code>{files[path]}</code></pre>
       </section>
     </div>
@@ -92,7 +97,7 @@ function MissingList({ spec, project, items, onChange }: { spec: Spec; project: 
   const { t, name, say } = useWords();
   const solve = ({ module, data, change }: NonNullable<Missing["fix"]>) => onChange(module ? addModule(spec, module, catalog, data ? { data } : {}).spec : edit(spec, [change!]));
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-10 p-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-6 sm:gap-10 sm:px-6">
       {!items.length && <p className="text-muted-foreground">{t("Nothing is missing.")}</p>}
       {Object.entries(WEIGHTS).filter(([weight]) => items.some((one) => one.weight === weight)).map(([weight, { title, tone }]) => (
         <section key={weight} aria-label={t(title)}>
@@ -131,7 +136,7 @@ function YourAi({ save, spec, files, code }: { save: ReactNode; spec: Spec; file
   const { t } = useWords();
   const step = "flex flex-col gap-3";
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-10 p-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-6 sm:gap-10 sm:px-6">
       <div><h2 className="text-xl font-semibold">{t("Continue with your AI")}</h2><p className="mt-2 text-muted-foreground">{t("The project is a start. Your AI takes it from here, with the parts already tested.")}</p></div>
       <section className={step}>
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{t("Brief for AI")}</h3><CopyButton text={brief} label={t("Copy brief")} /></div>
@@ -163,18 +168,21 @@ export function history(state: History, step: Step): History {
   return text === undefined ? state : ({ text, [from]: state[from].slice(0, -1), [to]: [...state[to], state.text], at: 0 } as unknown as History);
 }
 
+/** In the editor, `children` are its tabs and actions. A phone has no room for the language there: it is chosen on the first screen. */
 function Header({ children }: { children?: ReactNode }) {
   const { t, language, setLanguage } = useWords();
+  const back = HOME && t("Back to {name}", { name: HOME.name });
+  const inside = Boolean(children);
   return (
-    <header className="border-b border-border bg-card">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-        <p className="me-auto font-semibold">Nowhere UI</p>
-        <select aria-label={t("Language")} className="rounded-md border border-border bg-card px-2 py-2 text-sm" value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
+    <header className="surface shrink-0 border-b border-border bg-card">
+      <div className={cn("flex items-center gap-x-3 gap-y-2 px-4 py-2", inside && "flex-wrap xl:flex-nowrap")}>
+        <p className={cn("font-semibold whitespace-nowrap", inside ? "max-md:hidden" : "me-auto")}>Nowhere UI</p>
+        {children}
+        <select aria-label={t("Language")} className={cn("h-10 rounded-md border border-input bg-card px-2 text-sm hover:bg-subtle", inside && "max-md:hidden")} value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
           {Object.entries(LANGUAGE_NAMES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
-        {HOME && <a href={HOME.href[language] ?? HOME.href.en} className="inline-flex h-10 items-center gap-2 rounded-md px-2 text-sm hover:bg-subtle"><ArrowLeftIcon aria-hidden className="size-4" />{t("Back to {name}", { name: HOME.name })}</a>}
+        {HOME && <Button asChild className={cn("max-sm:size-11 max-sm:px-0", inside && "max-md:hidden md:size-10 md:px-0")}><a href={HOME.href[language] ?? HOME.href.en} aria-label={back} title={back}><ArrowLeftIcon aria-hidden /><span className={inside ? "hidden" : "max-sm:hidden"}>{back}</span></a></Button>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border px-4 py-2">{children}</div>}
     </header>
   );
 }
@@ -186,7 +194,9 @@ function Editor({ project, onLeave }: { project: Project; onLeave: () => void })
   const [tab, setTab] = useState(project.sketch ? "sketch" : "preview");
   const [chosen, setChosen] = useState("");
   function code(path: string) { setChosen(path); setTab("code"); }
-  const [wide, widen] = useState(false);
+  const desktop = useWide("desktop");
+  const [full, setFull] = useState(false);
+  const [size, setSize] = useState<keyof typeof WIDTHS>("Fit");
   const [visited, setVisited] = useState(Boolean(project.sketch));
   const [seen, setSeen] = useState(!project.sketch);
   function visit(next: string) {
@@ -223,33 +233,54 @@ function Editor({ project, onLeave }: { project: Project; onLeave: () => void })
   // What is missing has its own tab, in the language of the person.
   const warnings = result.warnings.filter((warning) => !warning.startsWith("site.url"));
   const save = <ApplicationExport disabled={broken} project={project} spec={spec} files={result.files} />;
+  const problems = broken && <Alert tone="danger" title={options ? [...new Set(current.problems.map(({ message }) => message))].slice(0, 3).join(". ") : t("Fix nowhere.json to use the options")}><Button size="sm" className="mt-2" onClick={() => setText(written(spec))}>{t("Undo changes")}</Button></Alert>;
+  const controls = <>
+    {options && <Controls spec={options} base={project.base} onChange={pick} onShow={(address) => { go.current = address; }} />}
+    <div className="mt-6 flex flex-col items-start gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+      <p role="status">{t("{files} files, {packages} packages", { files: Object.keys(result.files).length, packages: Object.values(result.packages).filter(({ dev }) => !dev).length })}</p>
+      {kept && <p>{t("Your draft is kept only in this browser.")}</p>}
+    </div>
+  </>;
+  const aside = desktop && (broken || tab === "missing" || tab === "spec" || (tab === "preview" && !full));
+  const leaving = t(project.sketch ? "Projects" : "Start over");
   return (
-    <Tabs.Root value={tab} onValueChange={visit} className="flex min-h-dvh flex-col lg:h-dvh">
+    <Tabs.Root value={tab} onValueChange={visit} className="flex h-dvh flex-col pb-[calc(3.75rem+env(safe-area-inset-bottom,0px))] md:pb-0">
       <Toaster />
       <Header>
-        <Tabs.List aria-label={t("Result")} className="flex max-w-full gap-1 overflow-x-auto">
-          {Object.entries(TABS).map(([id, label]) => <Tabs.Trigger key={id} value={id} className="flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-subtle data-[state=active]:bg-subtle data-[state=active]:font-medium data-[state=active]:text-foreground">{t(label)}{id === "missing" && lacks.length > 0 && <Badge>{lacks.length}</Badge>}</Tabs.Trigger>)}
+        {/* A phone has the tabs under the thumb, all in sight. */}
+        <Tabs.List aria-label={t("Result")} className="surface max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:grid max-md:grid-cols-6 max-md:border-t max-md:border-border max-md:bg-card max-md:px-1 max-md:pt-1 max-md:pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] md:flex md:gap-1 md:max-xl:order-last md:max-xl:w-full xl:min-w-0 xl:overflow-x-auto">
+          {(Object.keys(TABS) as (keyof typeof TABS)[]).map((id) => {
+            const Picture = ICONS[id];
+            return (
+              <Tabs.Trigger key={id} value={id} aria-label={id === "spec" ? TABS.spec : undefined} className="relative flex min-w-0 items-center justify-center rounded-md text-muted-foreground hover:bg-subtle hover:text-foreground data-[state=active]:bg-primary/12 data-[state=active]:font-semibold data-[state=active]:text-foreground max-md:h-13 max-md:flex-col max-md:gap-1 max-md:text-[0.6875rem] max-md:leading-none md:h-10 md:shrink-0 md:gap-2 md:px-3 md:text-sm">
+                <Picture aria-hidden className={cn("size-5 shrink-0 md:size-4 xl:max-[90rem]:hidden", tab === id && "text-primary")} />
+                <span className="max-w-full truncate">{id === "spec" ? <><span className="md:hidden">JSON</span><span className="max-md:hidden">{TABS.spec}</span></> : t(TABS[id])}</span>
+                {id === "missing" && lacks.length > 0 && <Badge className="max-md:absolute max-md:top-0.5 max-md:left-1/2 max-md:ms-1.5 max-md:px-1.5 max-md:py-0 max-md:text-[0.625rem]">{lacks.length}</Badge>}
+              </Tabs.Trigger>
+            );
+          })}
         </Tabs.List>
-        <div className="flex flex-wrap gap-2 lg:ms-auto">
-          {tab === "preview" && options && <><Navigation spec={options} change={pick} /><Button onClick={() => widen(!wide)}>{t(wide ? "Show controls" : "Wide preview")}</Button></>}
-          <Button size="icon" tone="quiet" aria-label={t("Undo")} title={t("Undo")} disabled={!past.length} onClick={() => turn({ do: "undo" })}><ArrowCounterClockwiseIcon aria-hidden /></Button>
-          <Button size="icon" tone="quiet" aria-label={t("Redo")} title={t("Redo")} disabled={!future.length} onClick={() => turn({ do: "redo" })}><ArrowClockwiseIcon aria-hidden /></Button>
-          <Button onClick={leave}>{t(project.sketch ? "Projects" : "Start over")}</Button>
+        <div className="flex items-center gap-2 max-md:w-full md:ms-auto md:shrink-0">
+          <Button onClick={leave} aria-label={leaving} title={leaving} className="max-md:w-11 max-md:px-0"><ArrowLeftIcon aria-hidden className="md:hidden" /><span className="max-md:hidden">{leaving}</span></Button>
+          <Button size="icon" className="max-md:ms-auto" aria-label={t("Undo")} title={t("Undo")} disabled={!past.length} onClick={() => turn({ do: "undo" })}><ArrowCounterClockwiseIcon aria-hidden /></Button>
+          <Button size="icon" aria-label={t("Redo")} title={t("Redo")} disabled={!future.length} onClick={() => turn({ do: "redo" })}><ArrowClockwiseIcon aria-hidden /></Button>
           {save}
         </div>
       </Header>
       {kept === false && <p role="alert" className="px-4 py-2 text-danger">{t("Draft not saved. Download a copy before leaving.")}</p>}
-      {tab === "preview" && options && <DesignBar spec={options} onChange={pick} />}
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        {(tab !== "sketch" && tab !== "ai" && tab !== "code" && !(tab === "preview" && wide) || broken) && <aside aria-label={t("Options")} className="relative shrink-0 border-b border-border bg-card p-4 lg:w-80 lg:overflow-y-auto lg:border-e lg:border-b-0">
-          {broken && <div className="mb-4"><Alert tone="danger" title={options ? [...new Set(current.problems.map(({ message }) => message))].slice(0, 3).join(". ") : t("Fix nowhere.json to use the options")} action={<Button size="sm" onClick={() => setText(written(spec))}>{t("Undo changes")}</Button>} /></div>}
-          {options && <Controls spec={options} base={project.base} onChange={pick} onShow={(address) => { go.current = address; }} />}
-          <div className="mt-6 flex flex-col items-start gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-            <p role="status">{t("{files} files, {packages} packages", { files: Object.keys(result.files).length, packages: Object.values(result.packages).filter(({ dev }) => !dev).length })}</p>
-            {kept && <><p>{t("Your draft is kept only in this browser.")}</p></>}
-          </div>
+      {tab === "preview" && options && (
+        <DesignBar spec={options} onChange={pick}
+          before={desktop ? <Button size="sm" aria-pressed={!full} onClick={() => setFull(!full)}><SidebarSimpleIcon aria-hidden />{t(full ? "Show controls" : "Wide preview")}</Button>
+            : <Sheet title={t("Options")} trigger={<Button size="sm"><SlidersHorizontalIcon aria-hidden />{t("Options")}</Button>}><div className="surface"><div>{controls}</div></div></Sheet>}
+          after={<div role="group" aria-label={t("Preview")} className="surface ms-auto flex gap-1 rounded-md border border-border p-0.5 max-md:hidden">{(Object.keys(WIDTHS) as (keyof typeof WIDTHS)[]).map((one) => <button key={one} type="button" aria-pressed={size === one} onClick={() => setSize(one)} className="rounded-sm px-3 py-1 text-xs text-muted-foreground hover:bg-subtle hover:text-foreground aria-pressed:bg-primary aria-pressed:font-medium aria-pressed:text-primary-foreground">{t(one)}</button>)}</div>} />
+      )}
+      <div className="flex min-h-0 flex-1">
+        {aside && <aside aria-label={t("Options")} className="surface relative w-80 shrink-0 overflow-y-auto border-e border-border bg-card p-4">
+          {problems && <div className="mb-4">{problems}</div>}
+          <div>{controls}</div>
         </aside>}
-        <main className="order-first flex min-h-[70dvh] min-w-0 flex-1 flex-col lg:order-none lg:min-h-0">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {!desktop && problems && <div className="shrink-0 border-b border-border p-3">{problems}</div>}
           {warnings.length > 0 && <details className="max-h-40 shrink-0 overflow-y-auto border-b border-border px-4 py-2 text-sm">
             <summary className="cursor-pointer font-medium">{t("Design checks")} · {warnings.length}</summary>
             {warnings.map((warning) => <div key={warning} className="py-1"><Alert tone="warning" title={warning} /></div>)}
@@ -258,7 +289,7 @@ function Editor({ project, onLeave }: { project: Project; onLeave: () => void })
           <Tabs.Content value="sketch" forceMount className="min-h-0 flex-1 data-[state=inactive]:hidden">
             {!broken && visited && <Canvas code={code} active={tab === "sketch"} spec={spec} change={(next, typing) => turn({ do: "write", text: written(next), at: typing ? Date.now() : 0 })} show={address => { go.current = address; visit("preview"); }} ai={() => setTab("ai")} />}
           </Tabs.Content>
-          <Tabs.Content value="preview" forceMount className="relative min-h-0 flex-1 data-[state=inactive]:hidden"><div className="absolute inset-0">{seen && <Preview spec={spec} files={shown.files} go={go} active={tab === "preview"} />}</div></Tabs.Content>
+          <Tabs.Content value="preview" forceMount className="relative min-h-0 flex-1 data-[state=inactive]:hidden"><div className="absolute inset-0">{seen && <Preview spec={spec} files={shown.files} go={go} active={tab === "preview"} width={WIDTHS[size]} />}</div></Tabs.Content>
           <Tabs.Content value="missing" className="min-h-0 flex-1 overflow-auto"><MissingList spec={spec} project={project} items={lacks} onChange={pick} /></Tabs.Content>
           <Tabs.Content value="ai" className="min-h-0 flex-1 overflow-auto">{!broken && <YourAi files={result.files} code={code} save={save} spec={spec} />}</Tabs.Content>
           <Tabs.Content value="code" className="min-h-0 flex-1"><Code files={result.files} chosen={chosen} setChosen={setChosen} /></Tabs.Content>

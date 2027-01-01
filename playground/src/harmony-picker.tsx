@@ -139,7 +139,7 @@ export const wheelIcon = "conic-gradient(#f45,#fa3,#ed4,#3b7,#5cf,#65f,#c5f,#f45
 
 export function HarmonyPicker(props: { theme?: DesignTheme; apply: (next: DesignTheme) => void }) {
   const { t } = useWords();
-  return <Popover label={t("Color harmony")} className="w-[24rem] p-3" trigger={<Button size="sm" tone="quiet"><span className="size-4 rounded-full border border-border" style={{ background: wheelIcon }} />{t("Color harmony")}</Button>}>
+  return <Popover label={t("Color harmony")} className="w-[24rem] p-3" trigger={<Button size="sm"><span className="size-4 rounded-full border border-border" style={{ background: wheelIcon }} />{t("Color harmony")}</Button>}>
     <HarmonyPanel {...props} />
   </Popover>;
 }

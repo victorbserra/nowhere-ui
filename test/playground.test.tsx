@@ -113,3 +113,21 @@ describe("the start", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
   });
 });
+
+test("a phone keeps the options and the parts one touch away", () => {
+  localStorage.clear();
+  window.scrollTo = vi.fn() as never;
+  window.history.replaceState(null, "", "?lang=en");
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
+  try {
+    render(<LanguageProvider><Playground /></LanguageProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Try the connections example" }));
+    expect(screen.queryByText("At the end of the screen")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Insert" }));
+    expect(screen.getByText("At the end of the screen")).toBeTruthy();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Preview" }), { button: 0 });
+    expect(screen.queryByRole("complementary", { name: "Options" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Options" }));
+    expect(screen.getByRole("dialog", { name: "Options" })).toBeTruthy();
+  } finally { vi.unstubAllGlobals(); }
+});

@@ -1,6 +1,76 @@
-/* Only the Playground itself: fields stay pure in both themes, and the preview keeps the colors of each project. */
+/* Only the Playground itself. The preview is another document, and keeps the colors of each project. */
+
+/* The page is white. What stands on it has a soft blue, and a control is never the color of what is behind it. */
+:root:not([data-theme="dark"]) {
+  --hue: 245;
+  --background: #ffffff;
+  --card: #f2f7fb;
+  --subtle: #e3edf5;
+  --border: #d3e0ea;
+}
+:root:not([data-theme="dark"]) :is(.panel, .panel-high, .surface) > * {
+  --card: #ffffff;
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --card: #111111;
+    --background: #0f1418;
+    --card: #1a2229;
+    --subtle: #2a3640;
+    --border: #33414c;
+  }
+  :root:not([data-theme="light"]) :is(.panel, .panel-high, .surface) > * {
+    --card: #26313a;
+  }
+}
+
+/* Same values, for a page around this one that asks for the dark theme. */
+:root[data-theme="dark"] {
+  --background: #0f1418;
+  --card: #1a2229;
+  --subtle: #2a3640;
+  --border: #33414c;
+}
+:root[data-theme="dark"] :is(.panel, .panel-high, .surface) > * {
+  --card: #26313a;
+}
+
+/* A row of controls that slides sideways instead of breaking into many lines. */
+.slide-row {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Room for the focus ring. */
+  padding-block: 0.375rem;
+}
+.slide-row::-webkit-scrollbar {
+  display: none;
+}
+.slide-row > * {
+  flex-shrink: 0;
+}
+@media (width < 64rem) {
+  .slide-row {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  .slide-row::after {
+    content: "";
+    flex: 0 0 1.5rem;
+  }
+}
+
+/* Fingers need more room than a pointer, and iOS zooms into a field with small text. */
+@media (pointer: coarse) {
+  button:not([role="checkbox"], [role="radio"], [role="switch"], .size-7),
+  select {
+    min-height: 2.75rem;
+  }
+  button.size-10 {
+    min-width: 2.75rem;
+  }
+  input:not([type="radio"], [type="checkbox"]),
+  select,
+  textarea {
+    font-size: 1rem;
   }
 }

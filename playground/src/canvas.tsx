@@ -3,13 +3,14 @@ import { Command } from "@/ui/command/command";
 import { Navigation, SketchNav } from "./navigation";
 import { HarmonyPicker } from "./harmony-picker";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { ArrowDownIcon, ArrowUpIcon, CopyIcon, TrashIcon, PlusIcon, DotsSixVerticalIcon, ArrowRightIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowUpIcon, CopyIcon, TrashIcon, PlusIcon, CaretUpIcon, DotsSixVerticalIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { Button } from "@/ui/button/button";
 import { cn } from "@/lib/cn";
 import { validate } from "../../composer/compose.mjs";
 import { hrefOf, takeApart } from "../../composer/page.mjs";
 import { catalog, type Spec } from "./catalog";
 import { useWords } from "./i18n";
+import { useWide } from "./use-wide";
 import { childrenAt, move, parts, questions, screenSource, type Note, type Part, type Screen } from "./sketch";
 
 export const labels: Record<string, string> = {
@@ -18,8 +19,8 @@ export const labels: Record<string, string> = {
   card: "Card", row: "Row", grid: "Grid", stack: "Vertical group",
   metric: "Metric", "simple-table": "Table", alert: "Alert", "empty-state": "Empty state",
 };
-const field = "block w-full min-w-0 rounded-md border border-border bg-card px-2.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-primary";
-const tab = "rounded-md px-3 py-2 hover:bg-subtle aria-pressed:bg-primary/10 aria-pressed:text-primary aria-pressed:font-semibold";
+const field = "block w-full min-w-0 rounded-md border border-input bg-card px-2.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-primary";
+const tab = "rounded-md border border-input bg-card px-3 py-2 text-sm hover:bg-subtle aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:font-medium aria-pressed:text-primary-foreground";
 type Path = number[];
 type Drag = { from: Path } | { insert: Part };
 
@@ -86,10 +87,23 @@ export function Canvas({ spec, change, show, ai, active, code }: {
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
   }, [active]);
-  const [expanded, expand] = useState(false);
-  const [notes, describe] = useState(false);
+  const desktop = useWide("desktop");
+  const tablet = useWide("tablet");
+  /** What the side panel shows. Only a narrow page has the parts in it. */
+  const [panel, setPanel] = useState<"edit" | "notes" | "insert">("edit");
+  const notes = panel === "notes";
+  const inserting = panel === "insert" && !desktop;
+  const describe = (on: boolean) => setPanel(on ? "notes" : "edit");
+  // On a phone the panel stays at the bottom, and opens when there is something to do in it.
+  const [lifted, lift] = useState(false);
+  const shownPanel = tablet || lifted;
   const [over, hover] = useState("");
   const drag = useRef<Drag | null>(null);
+  const board = useRef<HTMLElement>(null);
+  // The panel of a phone takes half of the page: what was touched stays in sight above it.
+  useEffect(() => {
+    if (!tablet && lifted) board.current?.querySelector("[draggable][aria-pressed=true]")?.scrollIntoView?.({ block: "nearest" });
+  }, [tablet, lifted, path]);
   const parent = path.slice(0, -1);
   const i = path.at(-1) ?? -1;
   const siblings = childrenAt(root, parent);
@@ -115,7 +129,7 @@ export function Canvas({ spec, change, show, ai, active, code }: {
     const target = childrenAt(list, into);
     if (!target) return;
     target.splice(pos, 0, structuredClone(part));
-    if (write(list, [...into, pos])) { describe(false); expand(false); }
+    if (write(list, [...into, pos])) describe(false);
   }
   function transfer(from: Path, into: Path, pos: number) {
     const result = move(root, from, into, pos);
@@ -164,7 +178,7 @@ export function Canvas({ spec, change, show, ai, active, code }: {
           {...drop(at, index)}>
           <button type="button" aria-pressed={active} draggable onDragStart={e => start(e, { from: here })}
             className="block w-full cursor-grab rounded p-1 text-start focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing"
-            onClick={() => { choose(here); describe(false); warn(""); }}>
+            onClick={() => { choose(here); describe(false); lift(true); warn(""); }}>
             <span className={cn("mb-1 flex items-center gap-1 text-xs", active ? "font-semibold text-primary" : "text-muted-foreground")}><DotsSixVerticalIcon aria-hidden />{name}</span>
             <Figure node={node} />
           </button>
@@ -194,42 +208,42 @@ export function Canvas({ spec, change, show, ai, active, code }: {
     });
   }
   if (selected) collect(root, []);
+  const turn = (next: typeof panel) => { lift(next !== panel || !lifted); setPanel(next); };
+  const adding = <>
+    {page && <>
+      <p className="my-2 text-xs leading-relaxed text-muted-foreground">{inside ? t("Inside the selected group") : selected ? t("After the selection") : t("At the end of the screen")}</p>
+      <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">{Object.entries(choices).map(([key, part]) =>
+        <button key={key} draggable className="flex cursor-grab items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5 text-start hover:border-primary hover:bg-subtle focus-visible:ring-2 focus-visible:ring-primary" onDragStart={e => start(e, { insert: part })} onClick={() => insert(part, into, pos)}><PlusIcon aria-hidden className="shrink-0 text-primary"/>{t(labels[key])}</button>)}</div>
+    </>}
+    {!page && screen?.structure === "dashboard" && <Button onClick={() => commit(takeApart(spec, id), [])}>{t("Separate dashboard blocks")}</Button>}
+  </>;
   return <div className="flex h-full min-h-0 flex-col text-sm" onDragEnd={() => { drag.current = null; hover(""); }}>
-    <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card px-4 py-2">
+    <div className="surface slide-row shrink-0 gap-2 border-b border-border bg-card px-4">
       {active && <Command label={t("Commands")} open={commands} onOpenChange={open} options={[
         { id: "add", label: t("Add screen"), run: addScreen },
         { id: "ai", label: t("Brief for AI"), run: ai },
         ...Object.entries(screens).map(([key, one]) => ({ id: "screen-" + key, group: t("Go to screen"), label: one.title, words: [key], run: () => { select(key); choose([]); warn(""); } })),
         ...(page ? Object.entries(choices).map(([key, part]) => ({ id: "part-" + key, group: t("Insert"), label: t(labels[key]), words: [key, t("Insert")], run: () => insert(part, into, pos) })) : []),
       ]} />}
-      <select className={field + " max-w-48"} aria-label={t("Screens")} value={id ?? ""} onChange={e => { select(e.target.value); choose([]); warn(""); }}>
+      <select className={cn(field, "w-40 sm:w-48")} aria-label={t("Screens")} value={id ?? ""} onChange={e => { select(e.target.value); choose([]); warn(""); }}>
         {Object.entries(screens).map(([key, one]) => <option value={key} key={key}>{one.title}</option>)}
       </select>
       <Button size="sm" onClick={addScreen}><PlusIcon aria-hidden />{t("Add screen")}</Button>
-      <Button size="sm" tone="quiet" onClick={() => open(true)}>{t("Commands")} <kbd className="text-xs text-muted-foreground">Ctrl K</kbd></Button>
+      <Button size="sm" onClick={() => open(true)}>{t("Commands")} <kbd className="text-xs text-muted-foreground max-lg:hidden">Ctrl K</kbd></Button>
       <Navigation spec={spec} change={next => commit(next)} />
       <HarmonyPicker theme={spec.theme} apply={theme => commit({ ...spec, theme }, path, true)} />
-      <div className="mx-auto flex">{[0, 768, 390].map((w, k) => <button key={w} className={tab} aria-pressed={width === w} onClick={() => resize(w)}>{t(["Fit", "Tablet", "Mobile"][k])}</button>)}</div>
-      <Button size="sm" tone="primary" onClick={ai}>{t("Brief for AI")}<ArrowRightIcon aria-hidden /></Button>
+      <div className="mx-auto flex gap-1 max-md:hidden">{[0, 768, 390].map((w, k) => <button key={w} className={cn(tab, "py-1.5 text-xs")} aria-pressed={width === w} onClick={() => resize(w)}>{t(["Fit", "Tablet", "Mobile"][k])}</button>)}</div>
+      <Button size="sm" tone="primary" className="max-md:hidden" onClick={ai}>{t("Brief for AI")}<ArrowRightIcon aria-hidden /></Button>
     </div>
     {error && <p role="alert" className="border-b border-border px-4 py-2 text-danger">{error}</p>}
-    <div className="grid min-h-0 flex-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[12rem_minmax(0,1fr)_17rem]">
-      <aside className="border-e border-border bg-card px-4 py-1 lg:overflow-y-auto lg:py-4">
-        <h2 className="hidden font-semibold lg:block">{t("Insert")}</h2>
-        {page && <button className="flex min-h-10 w-full items-center gap-2 font-semibold text-primary lg:hidden" aria-expanded={expanded} onClick={() => expand(!expanded)}><PlusIcon aria-hidden />{t("Insert")} · {Object.keys(choices).length}</button>}
-        {page && <>
-          <p className="my-2 hidden text-xs leading-relaxed text-muted-foreground lg:block">{inside ? t("Inside the selected group") : selected ? t("After the selection") : t("At the end of the screen")}</p>
-          <div className={cn("grid-cols-2 gap-1 sm:grid-cols-4 lg:grid lg:grid-cols-1", expanded ? "grid" : "hidden")}>{Object.entries(choices).map(([key, part]) =>
-            <button key={key} draggable className="flex cursor-grab items-center gap-2 rounded-md px-2 py-2 text-start hover:bg-subtle focus-visible:ring-2 focus-visible:ring-primary" onDragStart={e => start(e, { insert: part })} onClick={() => insert(part, into, pos)}><PlusIcon aria-hidden className="shrink-0 text-primary"/>{t(labels[key])}</button>)}</div>
-        </>}
-        {!page && screen?.structure === "dashboard" && <Button onClick={() => commit(takeApart(spec, id), [])}>{t("Separate dashboard blocks")}</Button>}
-      </aside>
-      <section className="min-w-0 overflow-auto bg-subtle p-3 lg:p-6">
+    <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_18rem] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[12rem_minmax(0,1fr)_17rem]">
+      {desktop && <aside className="surface overflow-y-auto border-e border-border bg-card p-4"><h2 className="font-semibold">{t("Insert")}</h2><div>{adding}</div></aside>}
+      <section ref={board} className="min-h-0 min-w-0 flex-1 overflow-auto bg-subtle p-3 lg:p-6">
         {screen && <div className="mx-auto rounded-xl border border-border bg-background text-foreground shadow-sm" style={{ width: width || "100%", ...(primary ? { "--primary": primary, "--primary-foreground": readable(primary) } : {}),
           ...Object.fromEntries(Object.entries(palette ? surfaces(palette) : {}).map(([k, v]) => [k === "muted" ? "--muted-foreground" : "--" + k, v])) }}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
             <button className="min-w-0 truncate font-semibold" onClick={() => choose([])}>{screen.title}</button>
-            <div className="flex flex-wrap gap-2"><Button size="sm" tone="quiet" onClick={() => code(screenSource(id))}>{t("Screen code")}</Button>
+            <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => code(screenSource(id))}>{t("Screen code")}</Button>
               <Button size="sm" onClick={() => show(hrefOf(spec, id))}>{t("Preview")}<ArrowRightIcon aria-hidden /></Button></div>
           </div>
           <div className={cn("flex flex-col", width !== 390 && (menu === "side" || menu === "rail" || (menu === "floating" && spec.kind !== "site")) && "sm:flex-row")}>
@@ -241,15 +255,21 @@ export function Canvas({ spec, change, show, ai, active, code }: {
           </div>
         </div>}
       </section>
-      <aside className="space-y-4 border-s border-border bg-card p-4 lg:overflow-y-auto">
-        <div className="flex flex-wrap gap-1"><button className={tab} aria-pressed={!notes} onClick={() => describe(false)}>{t("Edit")}</button><button className={tab} aria-pressed={notes} onClick={() => describe(true)}>{t("Behavior")} · {Object.keys(info).length}/7</button></div>
-        {notes && screen && (Object.keys(questions) as Note[]).map(key => <label className="block space-y-1 text-xs font-medium" key={id + key}>{t(questions[key])}
+      <aside className="surface max-h-[55%] shrink-0 space-y-4 overflow-y-auto border-border bg-card p-3 max-md:border-t md:max-h-none md:border-s md:p-4">
+        <div className="flex flex-wrap gap-1.5">
+          {!desktop && <button className={tab} aria-pressed={inserting && shownPanel} onClick={() => turn("insert")}>{t("Insert")}</button>}
+          <button className={tab} aria-pressed={panel === "edit" && shownPanel} onClick={() => turn("edit")}>{t("Edit")}</button>
+          <button className={cn(tab, "whitespace-nowrap")} aria-pressed={notes && shownPanel} onClick={() => turn("notes")}>{t("Behavior")}{" "}<span className="max-[25rem]:hidden">· {Object.keys(info).length}/7</span></button>
+          {!tablet && <Button size="icon" className="ms-auto" aria-label={t("Show controls")} aria-expanded={lifted} onClick={() => lift(!lifted)}><CaretUpIcon aria-hidden className={cn("transition-transform", lifted && "rotate-180")} /></Button>}
+        </div>
+        {inserting && shownPanel && <div>{adding}</div>}
+        {notes && shownPanel && screen && (Object.keys(questions) as Note[]).map(key => <label className="block space-y-1 text-xs font-medium" key={id + key}>{t(questions[key])}
           <textarea className={field} rows={3} value={info[key] ?? ""} onChange={e => {
             const brief = { ...info }; const value = e.target.value;
             if (value.trim()) brief[key] = value; else delete brief[key];
             update({ brief });
           }}/></label>)}
-        {!notes && <div key={id + ":" + path.join(".")} className="space-y-4">
+        {panel === "edit" && shownPanel && <div key={id + ":" + path.join(".")} className="space-y-4">
           {input(t("Name of the project"), spec.name, name => commit({ ...spec, name }))}
           {screen && input(t("Screen title"), screen.title, title => update({ title }))}
           {selected ? <>
