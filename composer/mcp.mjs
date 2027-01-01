@@ -92,7 +92,7 @@ export function createServer(root = process.cwd(), inspectOnly = false) {
       ...op.input, folder: z.string().min(1).max(300).optional().describe("Directory with component files, e.g. components/ui. Only direct file names are read.")
     }, reads, ({ folder, ...data }) => op.run(folder ? { ...data, parts: [...new Set([...(data.parts ?? []), ...inventoryParts(locate(folder))])] } : data));
   }
-  for (const name of ["run_combo", "find_combos", "get_combo", "plan_project", "get_kit", "configure_performance", "plan_next", "check_spec"]) tool(name, known[name].description, known[name].input, reads, known[name].run);
+  for (const name of ["wordpress_blog","run_combo", "find_combos", "get_combo", "plan_project", "get_kit", "configure_performance", "plan_next", "check_spec"]) tool(name, known[name].description, known[name].input, reads, known[name].run);
   tool("search_parts", known.search_parts.description, { ...known.search_parts.input, folder: z.string().optional().describe("Also looks at the parts of this project") }, reads, ({ query, level, folder: path }) => search(query, catalog, { level, spec: path ? readSpec(locate(path)) : undefined }));
   tool("describe_part", known.describe_part.description, { ...known.describe_part.input, folder: z.string().optional().describe("For a part of this project") }, reads, ({ id, source, folder: path }) => {
     const project = path ? readSpec(locate(path)) : undefined;

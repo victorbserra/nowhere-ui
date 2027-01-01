@@ -304,3 +304,9 @@ Projects have no server and no database. Data comes from CSV files or from your 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to help. MIT license.
 
 [Performance guide for generated projects](PERFORMANCE.md)
+
+## Headless WordPress
+
+In the Playground choose **Other ways to begin → WordPress headless**. Preview a magazine, journal or library. Download a standalone static blog for an existing WPGraphQL installation. No new CMS or hosted API required.
+
+Run **nowhere-ui wordpress magazine my-blog --language en** or request **wordpress_blog** via MCP. Other layouts are journal and library. Languages are en, pt, it and es. Run npm run demo inside the generated directory. Copy .env.example to .env on the build host, set WP_GRAPHQL_URL and BLOG_URL and run npm run sync. Use a clean build directory each time. Deploy only dist. Host directories with index.html support at the configured URL. The starter limits public posts to 1000, uses ASCII slugs and converts content to plain paragraphs. Images, embeds and custom blocks need a trusted renderer. Optional category and language filters use WordPress category slugs.

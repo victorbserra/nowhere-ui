@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+import {blogTemplate} from "./wordpress.mjs";
 import {liveCards,liveIds,runCombo} from "./live.mjs";
 import { writeApplication } from "./application-local.mjs";
 import { renderScreen } from "./screen.mjs";
 import { auditSource } from "./audit.mjs";
 import { adapt } from "./next-local.mjs";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -39,6 +40,7 @@ Start
   init                           Prepare a React project that already exists
 
 Find
+  wordpress <magazine|journal|library> <new-folder> --language pt
   run-combo <id> [input.json]    Run a portable combo with optional state, fields and action
   combos [situation]             Situations already solved: combos "my team updates orders all day"
   combo <id>                     The reasons, what can vary, when not to use it and how to check
@@ -77,7 +79,7 @@ const OPTIONS = {
   kit: { type: "string" }, combo: { type: "string" }, port: { type: "string" }, purpose: { type: "string" }, spec: { type: "string" }, type: { type: "string" }, language: { type: "string" }, currency: { type: "string" }, modules: { type: "string" }, data: { type: "string" }, screen: { type: "string" }, name: { type: "string" }, title: { type: "string" }, id: { type: "string" }, area: { type: "string" }, dates: { type: "string" },
   "inspect-only": { type: "boolean" }, json: { type: "boolean" }, preview: { type: "boolean" }, config: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
 };
-const COMMANDS = ["run-combo", "app", "screen", "audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
+const COMMANDS = ["wordpress","run-combo", "app", "screen", "audit", "vue", "nuxt", "react-native", "next", "create", "init", "search", "explain", "list", "modules", "missing", "schema", "add-module", "add-screen", "take-apart", "new-part", "add", "remove", "set", "unset", "insert", "apply", "check", "combos", "combo", "mcp", "serve"];
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, "")); } catch (error) { throw new Error(`Cannot read ${path}: ${error.message}`); } };
 /** In a terminal, text comes without quotes. */
 const readValue = (text) => { try { return JSON.parse(text); } catch { return text; } };
@@ -118,6 +120,16 @@ function run(command, args, options) {
   if (options.dates && !["dmy", "mdy"].includes(options.dates)) throw new Error('--dates must be "dmy" or "mdy"');
 
   switch (command) {
+    case "wordpress": {
+      need(2,"wordpress <layout> <new-folder>");
+      const {files}=blogTemplate(args[0],options.language);
+      if(!dryRun){
+        mkdirSync(args[1]);
+        for(const [file,data] of Object.entries(files)) writeFileSync(resolve(args[1],file),data,{flag:"wx"});
+      }
+      const value={files:Object.keys(files),preview:dryRun};
+      return {value,print:()=>console.log(value.files.join("\n"))};
+    }
     case "screen": {
       need(2, "screen <target> <file.json>");
       const value = renderScreen(args[0], readJson(args[1]));

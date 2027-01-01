@@ -1,5 +1,6 @@
 import { ChartLineUpIcon, ChatCircleDotsIcon, GlobeIcon, MagicWandIcon, PlusIcon, StorefrontIcon, TableIcon, TrashIcon, type Icon } from "@phosphor-icons/react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from "react";
+const BlogTemplates=lazy(()=>import("./blog-templates"));
 import { Badge } from "@/ui/badge/badge";
 import { Button } from "@/ui/button/button";
 import { Checkbox } from "@/ui/checkbox/checkbox";
@@ -283,6 +284,7 @@ export function Start({ onBuild }: { onBuild: (project: Project) => void }) {
       </form>
       <section className="mt-14 border-t border-border pt-8">
         <h2 className="text-lg font-semibold">{t("Other ways to begin")}</h2>
+        <Suspense fallback={null}><BlogTemplates/></Suspense>
         <div className="mt-4 flex flex-wrap items-end gap-4">
           <input ref={file} type="file" accept=".json" hidden onChange={(event) => { void openSpec(event.target.files?.[0]); event.target.value = ""; }} />
           <Button onClick={() => file.current?.click()}>{t("Open a nowhere.json")}</Button>

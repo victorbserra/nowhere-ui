@@ -1,3 +1,4 @@
+import {blogTemplate,layouts} from "./wordpress.mjs";
 import {liveCards,liveIds,liveInput,runCombo} from "./live.mjs";
 import { application, appTargets } from "./application.mjs";
 import { renderScreen, screenTargets, screenSpec } from "./screen.mjs";
@@ -42,6 +43,7 @@ const checked = (value, catalog) => {
  */
 export const operations = (catalog = loadCatalog()) => [
   ...reviewOperations(catalog),
+  {name:"wordpress_blog",description:"Return a standalone headless WordPress template with public WPGraphQL query, build and connection guide. No credentials required.",input:{layout:z.enum(layouts),language:z.enum(["pt","en","es","it"]).default("en")},run:({layout,language})=>blogTemplate(layout,language)},
   {name:"run_combo",description:"Render or advance an interactive combo. Pass back state with a button action ID and fields. Returns a portable screen, app and next state. No persistence.",input:liveInput,run:runCombo},
   {name:"export_application",description:"Export a frontend from nowhere.json, portable-app or portable screen JSON. Android and iOS require portable input. Read the runtime and file list first. Pass file for one generated source. No filesystem access.", input:{
     target:z.enum(appTargets),spec,full:z.boolean().default(false),file:z.string().max(300).optional()
