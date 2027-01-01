@@ -63,6 +63,7 @@ const row = z.strictObject({
   value: number,
   x: z.number().int().min(0).max(100).default(50),
   y: z.number().int().min(0).max(100).default(50),
+  z: z.number().int().min(0).max(100).default(50),
 });
 const index = z.number().int().min(0).max(7);
 const stateSchema = z
@@ -72,8 +73,8 @@ const stateSchema = z
       .min(1)
       .max(8)
       .default([
-        { label: "A", value: 10, x: 25, y: 30 },
-        { label: "B", value: 20, x: 75, y: 65 },
+        { label: "A", value: 10, x: 25, y: 30, z: 25 },
+        { label: "B", value: 20, x: 75, y: 65, z: 75 },
       ]),
     factor: number.default(2),
     limit: number.default(25),
@@ -203,7 +204,10 @@ export function runCombo(input) {
     case "simulator":
     case "lab":
     case "comparator":
-      controls("factor", "×");
+      controls("factor", t("Factor|Fator|Fattore|Factor"));
+      actions.set("set-factor", () => {
+        s.factor = read("factor");
+      });
       text(sum + " × " + s.factor + " = " + total);
       if (id !== "simulator") {
         button("capture", save, () => record(total));
@@ -328,7 +332,10 @@ export function runCombo(input) {
       if (id === "surface") {
         field("x", "X");
         field("y", "Y");
+        field("z", "Z");
         button("position", save, () => {
+          if (fields.z?.trim())
+            current.z = z.number().int().max(100).parse(read("z"));
           current.x = z.number().int().max(100).parse(read("x"));
           current.y = z.number().int().max(100).parse(read("y"));
         });
@@ -497,6 +504,7 @@ export function runCombo(input) {
     app: {
       version: 1,
       kind: "portable-app",
+      combo: { id, language, state: s },
       name: screen.title,
       pages: [{ id, screen }],
     },
@@ -520,6 +528,15 @@ export function createCombo(input) {
   }
   return {
     getSnapshot: () => current,
+    restore(state) {
+      current = runCombo({
+        id: current.id,
+        language: current.screen.language,
+        state,
+      });
+      for (const fn of listeners) fn();
+      return current;
+    },
     subscribe(fn) {
       listeners.add(fn);
       return () => {

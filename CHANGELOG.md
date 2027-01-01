@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+Interactive combo exports, a shared local renderer, optional board sync and reusable agent bindings. See COMBOS.md for host requirements and mobile limitations.
+
 ## 0.1.0
 
 - Run the bundled Playground with `npx nowhere-ui playground`. Compare layout previews and choose from seven harmonies on the color wheel.

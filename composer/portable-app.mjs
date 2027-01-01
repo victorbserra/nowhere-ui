@@ -1,3 +1,4 @@
+import {attachCombo} from "./live-export.mjs";
 import { nativeProject, mobileTargets } from "./mobile.mjs";
 import { z } from "zod";
 import { renderScreen, screenSpec, screenTargets } from "./screen.mjs";
@@ -11,6 +12,10 @@ const json = value => JSON.stringify(value,null,2)+"\n";
 
 export function portableApplication(target, input) {
   z.enum([...screenTargets,...mobileTargets]).parse(target);
+  if(input?.combo!==undefined){
+    const {combo,...plain}=input;
+    return attachCombo(target,portableApplication(target,plain),combo,plain);
+  }
   const spec=schema.parse(input);
   const {pages}=spec;
   if (new Set(pages.map(p=>p.id)).size!==pages.length) throw new Error("Use unique page IDs");

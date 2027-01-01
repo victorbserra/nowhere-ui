@@ -264,6 +264,8 @@ export const WORDS: Record<string, [pt: string, it: string, es: string]> = {
   "Orders by day": ["Pedidos por dia","Ordini per giorno","Pedidos por día"],
   "Daily report": ["Relatório diário","Rapporto giornaliero","Informe diario"],
   "Exports include the screen and state. Connect actions in your app.": ["A exportação inclui a tela e o estado. Conecte as ações no aplicativo.", "Esportazione con schermata e stato. Collega le azioni nella tua app.", "La exportación incluye la pantalla y el estado. Conecta las acciones en tu aplicación."],
+  "Sync the board between tabs on this device": ["Sincronizar quadro entre abas deste dispositivo","Sincronizza la bacheca tra schede di questo dispositivo","Sincronizar tablero entre pestañas de este dispositivo"],
+  "Local interactions included. Mobile apps use an embedded web view.": ["Interações locais incluídas. Apps móveis usam uma visualização web incorporada.","Interazioni locali incluse. Le app mobili usano una vista web incorporata.","Interacciones locales incluidas. Las aplicaciones móviles usan una vista web integrada."],
   "Interactive combos": ["Combos interativos","Combinazioni interattive","Combos interactivos"],
   "Check the values": ["Confira os valores","Controlla i valori","Comprueba los valores"],
   "Reset combo": ["Reiniciar combo","Ripristina combinazione","Reiniciar combo"],

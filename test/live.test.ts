@@ -93,3 +93,16 @@ test("a trusted A2UI card exposes only registered combo slots", async () => {
   expect(card({ props: { slot: "estimate" } })).toBe(3);
   expect(() => card({ props: { slot: "missing" } })).toThrow();
 });
+
+test("interactive exports include a local runtime and reject inconsistent data",()=>{
+ const {app}=runCombo({id:"surface",state:{rows:[{label:"</script><script>alert(1)</script>",value:3}]}});
+ const out=portableApplication("html",app).files["index.html"];
+ expect(out).toContain("NowhereLive.mountCombo");
+ expect(out).not.toContain("</script><script>alert(1)");
+ expect(portableApplication("vue",app).files["App.vue"]).toContain("attach(root.value)");
+ expect(portableApplication("next",app).files["App.jsx"]).toContain("attach(root.current)");
+ const broken=structuredClone(app);broken.pages[0].screen.title="Mismatch";
+ expect(()=>portableApplication("html",broken)).toThrow();
+ const next=runCombo({id:"surface",action:"position",fields:{x:"23",y:"16",z:"40"}});
+ expect(next.state.rows[0]).toMatchObject({x:23,y:16,z:40});
+});

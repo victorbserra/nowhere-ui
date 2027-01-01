@@ -6,7 +6,7 @@ export const liveCards: readonly {
   situation: string;
 }[];
 export function liveTitle(id: string, lang?: string): string;
-type Row = { label: string; value: number; x: number; y: number };
+type Row = { label: string; value: number; x: number; y: number; z: number };
 export type ComboState = {
   rows: Row[];
   factor: number;
@@ -60,6 +60,7 @@ export type ComboResult = {
   app: {
     version: 1;
     kind: "portable-app";
+    combo: ComboInput;
     name: string;
     pages: { id: string; screen: Screen }[];
   };
@@ -67,6 +68,7 @@ export type ComboResult = {
 export function runCombo(input: ComboInput): ComboResult;
 export function createCombo(input: ComboInput): {
   getSnapshot: () => ComboResult;
+  restore: (state: ComboState) => ComboResult;
   subscribe: (listener: () => void) => () => void;
   dispatch: (action: string, fields?: Record<string, string>) => ComboResult;
   switchTo: (id: string) => ComboResult;
