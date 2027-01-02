@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { ArrowCounterClockwiseIcon, ShuffleIcon, StarIcon } from "@phosphor-icons/react";
 import { Button } from "@/ui/button/button";
+import { Drawer } from "@/ui/drawer/drawer";
+import { useWide } from "./use-wide";
 import { Popover } from "@/ui/popover/popover";
 import { CopyButton } from "@/ui/copy-button/copy-button";
 import { ColorInput } from "@/ui/color-input/color-input";
@@ -139,7 +141,17 @@ export const wheelIcon = "conic-gradient(#f45,#fa3,#ed4,#3b7,#5cf,#65f,#c5f,#f45
 
 export function HarmonyPicker(props: { theme?: DesignTheme; apply: (next: DesignTheme) => void }) {
   const { t } = useWords();
-  return <Popover label={t("Color harmony")} className="w-[24rem] p-3" trigger={<Button size="sm" tone="quiet"><span className="size-4 rounded-full border border-border" style={{ background: wheelIcon }} />{t("Color harmony")}</Button>}>
+  const desktop = useWide("desktop");
+  const title = t("Color harmony");
+  const trigger = <Button size="sm"><span aria-hidden className="size-4 rounded-full border border-border" style={{ background: wheelIcon }} />{title}</Button>;
+  if (!desktop) {
+    return <Drawer title={t("Colors")} side="bottom" trigger={trigger}>
+      <div className="mx-auto w-full max-w-md pb-[env(safe-area-inset-bottom,0px)]">
+        <HarmonyPanel {...props} />
+      </div>
+    </Drawer>;
+  }
+  return <Popover label={title} className="w-[24rem] p-3" trigger={trigger}>
     <HarmonyPanel {...props} />
   </Popover>;
 }

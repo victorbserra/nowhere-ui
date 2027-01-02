@@ -1,3 +1,4 @@
+import addFormats from "ajv-formats";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,7 +21,7 @@ describe("a free page", () => {
   test("every part that can go anywhere has an example that works alone and inside any layout", () => {
     const parts = items.filter((item) => item.props);
     expect(parts.length).toBeGreaterThan(60);
-    const accepts = new Ajv({ strict: false }).compile(schema(catalog));
+    const accepts = addFormats(new Ajv({ strict: false }), ["uri"]).compile(schema(catalog));
     for (const item of parts) if (item.example || ["slider"].includes(item.id)) {
       const spec = page({ use: "grid", children: [{ use: "stack", children: [item.example] }] });
       expect(validate(spec, catalog), item.id).toEqual([]);
@@ -29,7 +30,7 @@ describe("a free page", () => {
   });
 
   test("the rules and the schema agree on what is wrong", () => {
-    const accepts = new Ajv({ strict: false }).compile(schema(catalog));
+    const accepts = addFormats(new Ajv({ strict: false }), ["uri"]).compile(schema(catalog));
     const wrong = [
       { use: "text" }, { use: "text", text: "" }, { use: "text", text: "x", colour: "red" }, { use: "grid", columns: 9, children: [{ use: "text", text: "x" }] }, { use: "stack", children: [] },
       { use: "icon", icon: "unicorn" }, { use: "link", text: "x", href: "javascript:alert(1)" }, { use: "progress", label: "x", value: 101 }, { use: "tabs", label: "x", items: [{ title: "one", content: [{ use: "text", text: "x" }] }] },
@@ -275,7 +276,7 @@ describe("areas of a site", () => {
     const { spec, id } = addScreen(shop(), { structure: "wizard", data: "orders", area: "office", title: "Import orders" }, catalog);
     expect(validate(spec, catalog)).toEqual([]);
     expect(compose(spec, catalog).files[`src/screens/${id}.tsx`]).toContain('listHref="/office/orders"');
-    const accepts = new Ajv({ strict: false }).compile(schema(catalog));
+    const accepts = addFormats(new Ajv({ strict: false }), ["uri"]).compile(schema(catalog));
     expect(accepts(spec), JSON.stringify(accepts.errors?.slice(0, 2))).toBe(true);
   });
 });

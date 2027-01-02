@@ -30,6 +30,7 @@ test("assemble, link, annotate, reopen and keep a second draft", () => {
   click("Behavior · 0/7");
   fireEvent.change(screen.getByLabelText("While loading"), {target:{value:"Keep filters visible"}});
   click("Brief for AI");
+  click("Chat only");
   expect(screen.getByText(/Keep filters visible/, { selector: "pre" }).textContent).toContain("#/home");
   expect(screen.getByText(/Keep filters visible/, { selector: "pre" }).textContent).toContain("#ad2538");
   click("Projects");
@@ -40,6 +41,7 @@ test("assemble, link, annotate, reopen and keep a second draft", () => {
   const original = screen.getByText("My sketch").closest("div")!;
   fireEvent.click(original.querySelector("button")!);
   click("Brief for AI");
+  click("Chat only");
   expect(screen.getByText(/Keep filters visible/, { selector: "pre" }).textContent).toContain("#/home");
 });
 test("a full disk keeps the last saved version", () => {
@@ -73,4 +75,32 @@ test("the wheel, a shuffle and a reset preserve the selected harmony until reset
   expect(screen.getByRole("group", {name: "Palette"}).querySelectorAll("button")).toHaveLength(4);
   click("Restore previous palette");
   expect(apply.mock.lastCall![0]).toEqual({primary: "#1F6C9F"});
+});
+
+test("choose how to hand off a sketch and edit nested tool buttons without losing their grid", () => {
+  localStorage.clear();
+  window.scrollTo = vi.fn() as never;
+  window.history.replaceState(null, "", "?lang=en");
+  render(<LanguageProvider><Playground /></LanguageProvider>);
+  const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+  click("Compare options");
+  expect(screen.getByText("Project ZIP")).toBeTruthy();
+  fireEvent.click(screen.getByText("Local MCP · test the connection"));
+  expect(screen.getByText(/codex mcp add nowhere-ui/)).toBeTruthy();
+  expect(screen.getByText(/claude mcp add nowhere-ui/)).toBeTruthy();
+  click("New sketch");
+  click("Tool grid");
+  fireEvent.change(screen.getByLabelText(/^Columns/), {target:{value:"2"}});
+  fireEvent.change(screen.getByLabelText(/^Spacing/), {target:{value:"large"}});
+  fireEvent.click(screen.getAllByRole("button",{name:/Button\s*Open tool/})[0]);
+  fireEvent.change(screen.getByLabelText(/^Shape/), {target:{value:"round"}});
+  fireEvent.click(screen.getByLabelText("Full width"));
+  const trigger=screen.getAllByText("Open tool")[0];
+  expect(trigger.className).toContain("rounded-full");
+  expect(trigger.className).toContain("w-full");
+  expect(trigger.closest(".gap-8")).toBeTruthy();
+  click("Card 1");
+  click("Grid 2");
+  expect((screen.getByLabelText(/^Columns/) as HTMLSelectElement).value).toBe("2");
+  expect((screen.getByLabelText(/^Spacing/) as HTMLSelectElement).value).toBe("large");
 });

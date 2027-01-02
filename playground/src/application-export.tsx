@@ -1,3 +1,5 @@
+import demos from "../../composer/demo-images.json";
+import { measurement } from "./tracking";
 import { useState } from "react";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { Checkbox } from "@/ui/checkbox/checkbox";
@@ -16,7 +18,7 @@ export function ApplicationExport({spec,project,disabled,files}:{spec:Spec;proje
   const [target,choose]=useState("react");
   const [full,setFull]=useState(false);
   const [error,showError]=useState("");
-  const save=()=>{
+  const save=async()=>{
     try {
       const native=target==="vue"||target==="nuxt";
       let source=files;
@@ -27,7 +29,15 @@ export function ApplicationExport({spec,project,disabled,files}:{spec:Spec;proje
         const bundle=platformBundle(catalog,target,ids,target==="nuxt"?"app/":"src/");
         source={...bundle.files,"nowhere-plan.json":JSON.stringify({target,entries:bundle.entries,dependencies:bundle.dependencies,guidance:bundle.guidance},null,2)};
       }
-      download(native?{...source,"nowhere.json":JSON.stringify(spec,null,2)}:packed(spec,source,project.assumed));
+      if (project.tracking && Object.values(project.tracking).some(Boolean)) source={...source,"tracking-plan.json":JSON.stringify(measurement(spec,project.tracking),null,2)};
+      const assets:Record<string,Uint8Array>={};
+      const json=JSON.stringify(spec,null,2);
+      for(const demo of demos.filter(d=>json.includes(JSON.stringify(d.src)))){
+        const res=await fetch("."+demo.src);
+        if(!res.ok||!res.headers.get("content-type")?.includes("image/webp")) throw Error(demo.src);
+        assets[(target==="html"?"":"public")+demo.src.replace(/^\//,target==="html"?"":"/")]=new Uint8Array(await res.arrayBuffer());
+      }
+      download(packed(spec,{...source,"nowhere.json":json},project.assumed),assets);
       showError("");
       notify(t("Project ZIP ready"));
     } catch (e) { showError(String(e)); }

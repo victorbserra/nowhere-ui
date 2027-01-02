@@ -1,6 +1,6 @@
 {
   "name": "nowhere-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Open library of React parts made for AI agents and people. Describe a site or an app in one file, or start from a CSV, and get a project with only the code it uses.",
   "license": "MIT",
   "keywords": [
@@ -150,6 +150,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",

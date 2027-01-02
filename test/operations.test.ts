@@ -1,3 +1,4 @@
+import addFormats from "ajv-formats";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -29,7 +30,7 @@ test("everything that goes in a screen has an example that comes from a kit", ()
 });
 
 describe("schema", () => {
-  const check = new Ajv2020({ strict: true, strictTypes: false, strictRequired: false }).compile(schema(catalog));
+  const check = addFormats(new Ajv2020({ strict: true, strictTypes: false, strictRequired: false }), ["uri"]).compile(schema(catalog));
   test("accepts the kits and every starter", () => {
     for (const id of kits()) expect(check(kit(id)), JSON.stringify(check.errors)).toBe(true);
     let spec = { ...kit("customers"), $schema: "./nowhere.schema.json" };

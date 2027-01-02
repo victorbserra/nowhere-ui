@@ -9,6 +9,7 @@ export interface Project {
   text: string;
   sketch?: boolean;
   draftId?: string;
+  tracking?: Record<string,string>;
   /** What it was at the beginning, so a screen that was turned off can come back. */
   base: Spec;
   /** An example keeps its invented records. A project of the person never gets them. */
@@ -60,9 +61,9 @@ export function forPreview(spec: Spec, files: Record<string, string>) {
 /** Everything that goes in the zip, with what is still open for the AI that goes on from here. */
 export const packed = (spec: Spec, files: Record<string, string>, assumed: Assumed[]): Record<string, string> => ({ ...files, "AI-BRIEF.md": handoff(spec, files), "NEXT-STEPS.md": nextSteps({ spec, assumed }, catalog) });
 
-export function download(files: Record<string, string>) {
+export function download(files: Record<string, string>, assets:Record<string,Uint8Array>={}) {
   const { name } = JSON.parse(files["package.json"] ?? "{}") as { name?: string };
-  const url = URL.createObjectURL(new Blob([zipSync(Object.fromEntries(Object.entries(files).map(([path, text]) => [path, strToU8(text)]))) as BlobPart], { type: "application/zip" }));
+  const url = URL.createObjectURL(new Blob([zipSync({...Object.fromEntries(Object.entries(files).map(([path, text]) => [path, strToU8(text)])), ...assets}) as BlobPart], { type: "application/zip" }));
   Object.assign(document.createElement("a"), { href: url, download: `${name ?? "nowhere-ui"}.zip` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

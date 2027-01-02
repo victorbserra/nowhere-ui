@@ -1,3 +1,4 @@
+import demos from "../../composer/demo-images.json";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import * as jsxRuntime from "react/jsx-runtime";
@@ -79,6 +80,9 @@ window.addEventListener("message", async ({ data: message, origin, source }: Mes
   if (origin !== window.location.origin || source !== window.parent || !message?.files) return;
   const run = ++latest;
   try {
+    for(const path of Object.keys(message.files)) if(path.startsWith("src/") && /\.(tsx|json)$/.test(path)){
+      for(const demo of demos) message.files[path]=message.files[path].replaceAll(JSON.stringify(demo.src),JSON.stringify("."+demo.src));
+    }
     const { App, load: open } = await load(message.files);
     if (run !== latest) return;
     data = Object.fromEntries(Object.entries(message.files).filter(([path]) => path.startsWith("public/")).map(([path, text]) => [path.slice("public/".length), text]));

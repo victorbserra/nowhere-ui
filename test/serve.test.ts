@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterAll, beforeAll, expect, test } from "vitest";
@@ -23,7 +24,7 @@ test("from a situation to the files, by the API", async () => {
   expect(tuned.data.spec.performance).toEqual({ readAttempts: 1, prefetch: false });
   expect((await ask("configure_performance", { spec: model, options: { readAttempts: 9 } })).status).toBe(400);
   const checked = await ask("check_spec", { spec: model });
-  expect(checked).toMatchObject({ status: 200, version: "0.1.0", data: { valid: true } });
+  expect(checked).toMatchObject({ status: 200, version: JSON.parse(readFileSync("package.json","utf8")).version, data: { valid: true } });
   const made = await ask("make_project", { spec: model });
   expect(made.data.files["src/screens/orders.tsx"]).toContain("useServerRecords");
   expect((await ask("preview_file", { spec: model, path: "../../secret" })).status).toBe(400);
@@ -84,4 +85,11 @@ test("reviews use observed evidence, identify regressions and report incomplete 
   expect(await compare([{...frame,image:undefined}])).toBe("incomplete");
   expect(await compare([])).toBe("incomplete");
   expect((await ask("visual_parity",{before:[frame,frame],after:[]})).status).toBe(400);
+});
+
+test("stateless sample links are size limited and decoded without fetching",async()=>{
+ const spec=JSON.parse(readFileSync("catalog/kits/company-site/nowhere.json","utf8"));
+ const link="nowhere-ui://draft/v1/"+Buffer.from(JSON.stringify(spec)).toString("base64url");
+ expect((await ask("read_draft_link",{link})).data.spec).toEqual(spec);
+ expect((await ask("read_draft_link",{link:link+"a".repeat(32769)})).status).toBe(400);
 });

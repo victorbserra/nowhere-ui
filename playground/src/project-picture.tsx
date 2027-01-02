@@ -2,7 +2,7 @@
 export function ProjectPicture({ kind }: { kind: string }) {
   const line = (x: number, y: number, width: number, opacity = .26, height = 3) =>
     <rect x={x} y={y} width={width} height={height} rx={height / 2} fill="currentColor" opacity={opacity} />;
-  return <svg viewBox="0 0 180 90" aria-hidden className="h-24 w-full rounded-lg bg-subtle text-primary">
+  return <svg viewBox="0 0 180 90" aria-hidden className="h-16 w-full rounded-lg bg-subtle sm:h-24 text-primary">
     <rect x="16" y="9" width="148" height="73" rx="5" className="fill-card stroke-border" />
     {[23, 28, 33].map(x => <circle key={x} cx={x} cy="15" r="1.4" fill="currentColor" opacity=".65" />)}
     <path d="M16 21H164" className="stroke-border" />

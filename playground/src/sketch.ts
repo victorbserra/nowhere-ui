@@ -25,6 +25,11 @@ export function parts(t: Translate) {
   const card = { use: "card", title: t("Details"), children: [text] };
   return {
     heading, text, button, badge,
+    tools: { use: "grid", columns: 3, children: [1,2,3].map(n => ({
+      use: "card", title: t("Tool {n}").replace("{n}", String(n)),
+      children: [{ ...text }, { ...button, text: t("Open tool") }],
+    })) },
+    section: {use: "section", title: t("Section title"), children: [{ ...text }]},
     link: { use: "link", text: t("Details"), href: "#" },
     divider: { use: "divider" },
     image: { use: "image", alt: t("Image"), ratio: "wide" },

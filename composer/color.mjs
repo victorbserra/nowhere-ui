@@ -40,8 +40,13 @@ function mix(a, b, share) {
   return `#${x.map((c, i) => Math.round(c * share + y[i] * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 }
 /** Background and text are enough: the other colors of the page come from them, always readable. */
-export function surfaces({ background, foreground, card, subtle, muted, border }) {
-  const over = card ?? (luminance(background) > luminance(foreground) ? mix("#ffffff", background, 0.7) : mix(foreground, background, 0.05));
+export function surfaces({ background, foreground, card, subtle, muted, border }, { repair = true } = {}) {
+  if (repair && contrast(background, foreground) < 4.5) foreground = readable(background);
+  if (repair && card && contrast(card, foreground) < 4.5) card = background;
+  if (repair && subtle && contrast(subtle, foreground) < 4.5) subtle = background;
+  let over = card ?? (luminance(background) > luminance(foreground) ? mix("#ffffff", background, 0.7) : mix(foreground, background, 0.05));
+  if (repair && contrast(over, foreground) < 4.5) over = background;
+  if (repair && muted && [background, over].some(bg => contrast(muted,bg) < 4.5)) muted = undefined;
   const until = (goal, from) => {
     let share = from;
     while (share < 1 && [background, over].some((under) => contrast(mix(foreground, background, share), under) < goal)) share += 0.04;

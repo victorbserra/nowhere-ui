@@ -1,3 +1,4 @@
+import {discoveryProblems} from "./discovery.mjs";
 import { settings } from "./performance.mjs";
 import { contrast, surfaces } from "./color.mjs";
 import { checkContent, checkProps, isPublic, areaOf, pathsOf, rootOf, withParts } from "./page.mjs";
@@ -76,7 +77,7 @@ export function validate(spec, library) {
       for (const [name] of wrong) fail(`${at}.${name}`, "Must be a color like #1F6C9F");
       if (wrong.length || !given.background || !given.foreground) continue;
       // Asked here, because nobody checks a palette they pasted.
-      const { background, foreground, card, muted } = surfaces(given);
+      const { background, foreground, card, muted } = surfaces(given, { repair: false });
       for (const [name, text, goal] of [["foreground", foreground, 7], ["muted", muted, 4.5]]) for (const under of [background, card]) {
         const found = contrast(text, under);
         if (found < goal) { fail(`${at}.${name}`, `${text} is hard to read over ${under}: the contrast is ${found.toFixed(1)}`, `Aim for ${goal} or more`); break; }
@@ -315,7 +316,8 @@ export function validate(spec, library) {
   const siteLinks = (links, path) => { if (list(links, path)) links.forEach((entry, i) => { if (object(entry, `${path}[${i}]`, ["text", "href"], ["text", "href"])) content([{ use: "link", ...entry }], `${path}[${i}]`); }); };
   if (own(spec, "site")) {
     if (!isSite) fail("spec.site", 'Only for "kind": "site"', "Remove it, or change the kind");
-    else if (object(spec.site, "spec.site", ["url", "description", "logo", "image", "action", "footer", "note", "themeToggle"])) {
+    else if (object(spec.site, "spec.site", ["url", "description", "logo", "image", "action", "footer", "note", "themeToggle", "discovery"])) {
+      if (own(spec.site,"discovery")) for(const key of discoveryProblems(spec.site.discovery)) fail("spec.site.discovery."+key,"Invalid public service metadata. Check HTTPS URLs, required fields and credentials.");
       const { url, description, logo, image, action, footer, note, themeToggle } = spec.site;
       if (themeToggle !== undefined && typeof themeToggle !== "boolean") fail("spec.site.themeToggle", "Must be true or false");
       if (url !== undefined && !(typeof url === "string" && /^https?:\/\/[^\s/?#@"<>]+\/?$/.test(url) && URL.canParse(url))) fail("spec.site.url", "Must be the address of the site", '"https://example.com"');

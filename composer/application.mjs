@@ -50,7 +50,7 @@ writeFileSync("app/assets.json",JSON.stringify({script,css}));
       files["app/layout.jsx"]=`import assets from "./assets.json";
 export const metadata = {title:${title}};
 export default function Layout({children}){
-  return <html lang={${lang}}><head>{assets.css.map(href=><link key={href} rel="stylesheet" href={href}/>)}</head><body>{children}</body></html>;
+  return <html lang={${lang}}><head>${spec.site?.discovery?.webmcp ? '<script defer src="/agent-pages.js"></script>' : ""}{assets.css.map(href=><link key={href} rel="stylesheet" href={href}/>)}</head><body>{children}</body></html>;
 }
 `;
       files["app/[[...path]]/page.jsx"]=`import Script from "next/script";

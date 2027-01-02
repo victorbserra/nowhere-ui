@@ -1,0 +1,42 @@
+[
+  {
+    "id": "outdoor",
+    "src": "/demo-ui/outdoor.webp",
+    "alt": {
+      "pt": "Mochila na montanha",
+      "en": "Backpack in the mountains",
+      "it": "Zaino in montagna",
+      "es": "Mochila en la montaña"
+    }
+  },
+  {
+    "id": "finance",
+    "src": "/demo-ui/finance.webp",
+    "alt": {
+      "pt": "Gráfico em um caderno",
+      "en": "Chart in a notebook",
+      "it": "Grafico su un quaderno",
+      "es": "Gráfico en un cuaderno"
+    }
+  },
+  {
+    "id": "architecture",
+    "src": "/demo-ui/architecture.webp",
+    "alt": {
+      "pt": "Casa com jardim tropical",
+      "en": "House with tropical garden",
+      "it": "Casa con giardino tropicale",
+      "es": "Casa con jardín tropical"
+    }
+  },
+  {
+    "id": "food",
+    "src": "/demo-ui/food.webp",
+    "alt": {
+      "pt": "Pão e frutas cítricas",
+      "en": "Bread and citrus fruit",
+      "it": "Pane e agrumi",
+      "es": "Pan y cítricos"
+    }
+  }
+]

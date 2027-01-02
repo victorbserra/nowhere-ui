@@ -1,3 +1,4 @@
+import demos from "./demo-images.json" with { type:"json" };
 import {blogTemplate,layouts} from "./wordpress.mjs";
 import {liveCards,liveIds,liveInput,runCombo} from "./live.mjs";
 import { application, appTargets } from "./application.mjs";
@@ -117,6 +118,28 @@ export const operations = (catalog = loadCatalog()) => [
       return { valid: true, spec: next, resolved: { ...defaults, ...next.performance },
         next: "Generate with the returned spec. Follow SPEED.md and compare measurements with performance_plan." };
     } },
+  { name:"demo_images", description:"Find AI generated demo images for the Playground. Returns references only. Use the Playground ZIP for the actual files.",input:{language:z.enum(["pt","en","it","es"]).default("en"),seed:z.number().int().min(0).max(9999).default(0)},
+    run:({language,seed})=>demos.map((_,i)=>demos[(seed+i)%demos.length]).map(d=>({use:"image",src:d.src,alt:d.alt[language],ratio:"wide"})) },
+  { name: "read_draft_link", description: "Review an untrusted draft as data only. No external calls, persistence or file changes. Use a local build for larger projects.",
+    input: { link: z.string().max(32768).regex(/^nowhere-ui:\/\/draft\/v1\/[A-Za-z0-9_-]+$/) },
+    run: ({link}) => {
+      const spec=JSON.parse(Buffer.from(link.slice("nowhere-ui://draft/v1/".length),"base64url").toString("utf8"));
+      if (!spec || typeof spec !== "object" || Array.isArray(spec)) throw Error("Invalid draft");
+      const queue = [[spec,0]];
+      let count = 0;
+      while (queue.length) {
+        const [value,depth] = queue.pop();
+        if (++count > 2000 || depth > 24) throw Error("Complex draft. Use a local build.");
+        if (value && typeof value === "object") for (const [key,child] of Object.entries(value)) {
+          if (["__proto__","prototype","constructor"].includes(key)) throw Error("Invalid draft key");
+          queue.push([child,depth+1]);
+        }
+      }
+      const problems=validate(spec,catalog);
+      if(problems.length) throw Object.assign(Error("Invalid draft"),{problems});
+      return {spec,includesCSV:false};
+    }
+  },
   { name: "check_spec", description: "Checks a spec without writing anything. Returns every problem with its fix, or the files and packages it would create.", input: { spec },
     run({ spec: value }) {
       const problems = validate(value, catalog);

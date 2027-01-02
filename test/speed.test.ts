@@ -1,3 +1,4 @@
+import addFormats from "ajv-formats";
 import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -14,7 +15,7 @@ const catalog = loadCatalog();
 const site = kit("company-site");
 
 test("performance validation agrees with the published schema and the generated code", () => {
-  const accepts = new Ajv({ strict: false }).compile(schema(catalog));
+  const accepts = addFormats(new Ajv({ strict: false }), ["uri"]).compile(schema(catalog));
   for (const performance of [{ timeoutMs: 499 }, { readAttempts: 5 }, { serverTiming: "yes" }, { unknown: true }]) {
     const spec = { ...site, performance };
     expect(accepts(spec)).toBe(false);

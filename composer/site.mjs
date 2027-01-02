@@ -1,3 +1,4 @@
+import {discoveryFiles} from "./discovery.mjs";
 import { attr, html, Imports, js, pascal } from "./code.mjs";
 import { LAYOUT } from "./validate.mjs";
 import { areaOf, each, isPublic, pathsOf, rootOf } from "./page.mjs";
@@ -144,11 +145,46 @@ export function publicFiles(spec, catalog) {
   const pages = publicPages(spec);
   const at = (path) => (site.url ? new URL(path, site.url).href : path);
   const files = {
+    "AGENT-READINESS.md": [
+      "# Agent readiness",
+      "",
+      "Review this file with your coding agent before release. Keep it outside the public directory.",
+      "Record a URL, HTTP status and evidence for each check. Mark unsupported services as not applicable.",
+      "Never include tokens, account data or private pages in public discovery files.",
+      "",
+      "## Quick wins",
+      "- [ ] robots.txt — inspect /robots.txt after hosting rules are applied.",
+      site.url ? "- [ ] Sitemap — compare /sitemap.xml with canonical public URLs." : "- [ ] Sitemap — set site.url to the HTTPS origin, regenerate and verify /sitemap.xml.",
+      "- [ ] AI crawler rules — agree on permitted uses with the site owner before configuring individual agents.",
+      "- [ ] Content Signals — check the policy actually served at the edge.",
+      "- [ ] Markdown negotiation — with discovery configured see agent-edge.mjs for optional static hosting middleware. On the deployed site request the same URL as text/html and text/markdown. Verify Content-Type, Vary: Accept and cache separation.",
+      "",
+      "## Technical groundwork",
+      "- [ ] API catalog — list only deployed public services and validate the linked descriptions.",
+      "- [ ] Link headers — validate the HTTP Link relations for this origin.",
+      "- [ ] Auth.md — document the actual login and authorization flow for agents.",
+      "",
+      "## Advanced integration",
+      "- [ ] OAuth discovery — verify the issuer and authorization metadata.",
+      "- [ ] OAuth Protected Resource — verify the resource identifier and scopes.",
+      "- [ ] A2A Agent Card — test the advertised agent endpoint with a harmless request.",
+      "- [ ] Skills Index — resolve each published skill and check access rules.",
+      "- [ ] MCP Server Card — verify the transport and actual tools exposed to each role.",
+      "- [ ] Web Bot Auth — verify signed requests at the hosting layer.",
+      "- [ ] WebMCP — test the registered tools in the browser and require confirmation for writes.",
+      "- [ ] Review additional checks shown for your site type at https://isitagentready.com/.",
+      "",
+      "## Generated content",
+      "Compare public/llms.txt and the Markdown files with the visible site. Confirm private routes are absent.",
+      "Test missing pages, canonical redirects, languages, and query parameters on the live domain.",
+      ""
+    ].join("\n"),
     "public/llms.txt": `# ${spec.name}\n\n${site.description ? `> ${site.description}\n\n` : ""}## Pages\n\n${pages.map(({ screen, path }) => `- [${screen.title}](${at(`/${fileOf(path)}.md`)})${screen.description ? `: ${screen.description}` : ""}`).join("\n")}\n`,
     "public/robots.txt": `User-agent: *\nAllow: /\n${site.url ? `\nSitemap: ${at("/sitemap.xml")}\n` : ""}`,
   };
   for (const { screen, path } of pages) files[`public/${fileOf(path)}.md`] = toMarkdown(screen, catalog);
   if (site.url) files["public/sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(({ path }) => `  <url><loc>${xml(at(path))}</loc></url>`).join("\n")}\n</urlset>\n`;
+  discoveryFiles(site.discovery,files,pages.map(({path,screen})=>({path,title:screen.title})));
   return files;
 }
 

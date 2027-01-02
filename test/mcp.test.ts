@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { loadCatalog } from "../composer/catalog.mjs";
+import { kit, loadCatalog } from "../composer/catalog.mjs";
 import orders from "../examples/orders.json";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
@@ -166,4 +166,11 @@ test("interactive combos preserve scenarios over MCP", async () => {
   const next = await call("run_combo", {id:"lab", state:first.data.state, action:"capture"});
   expect(next.data.state.history).toEqual([60]);
   expect((await call("run_combo", {id:"lab", action:"solve"})).error).toBe(true);
+});
+
+test("draft links preserve the layout without network access",async()=>{
+ const orders=kit("company-site");
+ const link="nowhere-ui://draft/v1/"+Buffer.from(JSON.stringify(orders)).toString("base64url");
+ expect((await call("read_draft_link",{link})).data).toEqual({spec:orders,includesCSV:false});
+ expect((await call("read_draft_link",{link:"https://example.org"})).error).toBe(true);
 });

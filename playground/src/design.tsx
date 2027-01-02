@@ -19,6 +19,7 @@ import { catalog, type Spec } from "./catalog";
 import { HarmonyPanel, wheelIcon } from "./harmony-picker";
 import { Tabs } from "@/ui/tabs/tabs";
 import { ThemeFields } from "./controls";
+import { NavigationEffects } from "./navigation";
 import { useWords } from "./i18n";
 
 /** What each choice is called. The ids are the ones of nowhere.json. */
@@ -108,9 +109,9 @@ export function DesignTiles({ design, site, hideLegend, onChange, className }: {
 }
 
 /** Basic colors, and the ones of the page for who has them. */
-export function SchemeTiles({ design, onChange, className }: { design: Design; onChange: (design: Design) => void; className?: string }) {
+export function SchemeTiles({ design, onChange, className, hideLegend }: { hideLegend?: boolean; design: Design; onChange: (design: Design) => void; className?: string }) {
   const { t } = useWords();
-  return <Tiles legend={t("Color schemes")} className={className} value={Object.keys(SCHEMES).find((id) => SCHEMES[id].primary === design.theme?.primary && same(SCHEMES[id].colors, design.theme?.colors))}
+  return <Tiles hideLegend={hideLegend} legend={t("Color schemes")} className={className} value={Object.keys(SCHEMES).find((id) => SCHEMES[id].primary === design.theme?.primary && same(SCHEMES[id].colors, design.theme?.colors))}
     // Without colors of its own, a scheme takes away the ones that were there.
     onChange={(id) => onChange({ theme: SCHEMES[id] })}
     options={Object.entries(SCHEMES).map(([id, { primary, colors }]) => ({ value: id, label: t(LABELS.scheme[id]), picture: <span aria-hidden className="flex h-6 overflow-hidden rounded-sm border border-border"><i className="flex-[2]" style={{ background: primary }} /><i className="flex-1" style={{ background: colors?.light?.background ?? "#ffffff" }} /><i className="flex-1" style={{ background: colors?.light?.foreground ?? "#1b2330" }} /><i className="flex-1" style={{ background: colors?.dark?.background ?? "#16191d" }} /></span> }))} />;
@@ -180,7 +181,7 @@ export function DesignFile({ design, onApply }: { design: Design; onApply: (desi
 }
 
 function Part({ name, children, className }: { name: string; children: ReactNode; className?: string }) {
-  return <Popover label={name} className={cn("w-[34rem] p-4", className)} trigger={<Button size="sm" tone="quiet" className="pointer-coarse:min-h-11">{name}<CaretDownIcon aria-hidden /></Button>}><div className="flex flex-col gap-5">{children}</div></Popover>;
+  return <Popover label={name} className={cn("w-[34rem] p-4", className)} trigger={<Button size="sm">{name}<CaretDownIcon aria-hidden /></Button>}><div className="flex flex-col gap-5">{children}</div></Popover>;
 }
 
 const LiveCombos = lazy(() => import("./live-combos"));
@@ -283,9 +284,10 @@ function FrameworkExport({title, accent}: {title:string; accent?:string}) {
 }
 
 /** The second menu: how the project looks, seen at once in the preview. */
-export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spec) => void }) {
+export function DesignBar({ spec, onChange, before, after }: { spec: Spec; onChange: (spec: Spec) => void; before?: ReactNode; after?: ReactNode }) {
   const { t } = useWords();
-  if (spec.kind === "components") return null;
+  const bar = "surface slide-row shrink-0 gap-2 border-b border-border bg-card px-4";
+  if (spec.kind === "components") return <div role="toolbar" aria-label={t("Appearance")} className={bar}>{before}{after}</div>;
   const site = spec.kind === "site";
   const speed = { ...defaults, ...spec.performance };
   const patch = (values: Spec["performance"]) => onChange({ ...spec, performance: { ...spec.performance, ...values } });
@@ -306,9 +308,11 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
   const options = (group: "backdrop" | "tone", legend: string) => <Tiles legend={t(legend)} className="grid-cols-3 sm:grid-cols-5" value={opening?.[group]} onChange={(value) => set({ opening: { [group]: value } })} options={OPENING[group].map((value) => ({ value, label: t(LABELS[group][value]), picture: null }))} />;
   const home = site ? homeOf(spec) : undefined;
   return (
-    <div role="toolbar" aria-label={t("Appearance")} className="flex flex-wrap items-center gap-1 border-b border-border bg-card px-4 py-1.5">
+    <div role="toolbar" aria-label={t("Appearance")} className={bar}>
+      {before}
+      {before && <span aria-hidden className="h-6 border-s border-border" />}
       <Part name={t("Layouts")}><DesignTiles design={design} site={site} onChange={set} className="grid-cols-2 sm:grid-cols-3" /></Part>
-      <Part name={t("Menu")}>{site && tiles("menu", "Menu of the site")}{inside && tiles("app", site ? "Menu of the screens of the team" : "Menu")}</Part>
+      <Part name={t("Menu")}>{site && tiles("menu", "Menu of the site")}{inside && tiles("app", site ? "Menu of the screens of the team" : "Menu")}<NavigationEffects spec={spec} change={onChange} /></Part>
       {home && opening && (
         <Part name={t("Opening")}>
           <Tiles legend={t("First band of the home page")} className="grid-cols-2 sm:grid-cols-4" value={opening.look} onChange={(value) => set({ opening: { look: value } })} options={OPENING.look.map((value) => ({ value, label: t(LABELS.look[value]), picture: <Wire menu={layout?.menu} footer={layout?.footer} look={value} color={color} /> }))} />
@@ -317,10 +321,11 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
       )}
       {site && <Part name={t("Footer")}>{tiles("footer", "Footer")}</Part>}
       <Popover label={t("Colors")} className="w-[32rem] p-4" trigger={
-        <Button size="sm" tone="quiet"><span aria-hidden className="size-4 rounded-full" style={{ background: wheelIcon }} />{t("Colors")}<CaretDownIcon aria-hidden /></Button>
+        <Button size="sm"><span aria-hidden className="size-4 rounded-full" style={{ background: wheelIcon }} />{t("Colors")}<CaretDownIcon aria-hidden /></Button>
       }>
         <Tabs label={t("Colors")} look="pills" items={[
           { title: t("Color harmony"), content: <HarmonyPanel theme={theme} apply={theme => onChange({ ...spec, theme })} /> },
+          { title: t("Style"), content: <div className="grid gap-3 sm:grid-cols-2"><ThemeFields theme={theme} onChange={(next) => onChange({ ...spec, theme: next })} /></div> },
           { title: t("Color schemes"), content: <><SchemeTiles design={design} onChange={set} className="grid-cols-3 sm:grid-cols-4" /><PageColors design={design} onChange={set} /></> },
         ]} />
       </Popover>
@@ -344,9 +349,10 @@ export function DesignBar({ spec, onChange }: { spec: Spec; onChange: (spec: Spe
           <Button tone="quiet" onClick={() => onChange({ ...spec, performance: {} })}>{t("Reset performance settings")}</Button>
         </div>
       </Part>
-      <Part name={t("Style")} className="w-80"><ThemeFields theme={theme} onChange={(next) => onChange({ ...spec, theme: next })} /></Part>
+
       <DesignFile design={design} onApply={set} />
-      <p className="ms-auto text-xs text-muted-foreground max-xl:w-full">{t("A starting point for your AI, not a finished site.")}</p>
+      <p className="text-xs text-muted-foreground max-2xl:hidden">{t("A starting point for your AI, not a finished site.")}</p>
+      {after}
     </div>
   );
 }

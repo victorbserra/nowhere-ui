@@ -1,3 +1,5 @@
+import {publicFiles} from "./site.mjs";
+import {pathsOf} from "./page.mjs";
 import {vueBundle,vueName} from "./vue-parts.mjs";
 const json=value=>JSON.stringify(value,null,2)+"\n";
 
@@ -100,6 +102,11 @@ export function vueApplication(target,spec,catalog,result,full,data){
     return {id,title:s.title,file:dir+"screens/"+id+".vue"};
   });
   const {files,entries,dependencies}=vueBundle([...ids],dir);
+  if (spec.kind === "site") {
+    // Keep discovery assets generated from public screens only. Never copy public/data here.
+    Object.assign(files,publicFiles(spec,catalog));
+    files[dir+"paths.json"] = json(pathsOf(spec));
+  }
   const extensions={
     chart:"column bar line area", form:"choice date long toggle radio search", input:"mask", message:"markdown",
     table:"sort filter paginate select drag virtualize export columns expand group summary resize pin stack",
@@ -165,15 +172,16 @@ const emit=defineEmits(["action"])
 const shellView=ref(null)
 const routes={${routes}}
 const first=Object.keys(routes)[0]
+${spec.kind==="site"?'import paths from "./paths.json"':'const paths=Object.fromEntries(Object.keys(routes).map(id=>[id,id===first?"/":"/"+id]))'}
 const path=${nuxt?'useRoute()':'computed(()=>window.location.pathname)'}
 const current=computed(()=>${nuxt?"path.path":"path.value"})
-const active=computed(()=>{const key=current.value.split("/").filter(Boolean).pop();return key&&Object.hasOwn(routes,key)?key:first})
-const links=Object.entries(project.screens).filter(([,s])=>s.menu!==false).map(([id,s])=>({href:id===first?"/":"/"+id,text:s.menu||s.title}))
+const active=computed(()=>Object.keys(routes).find(id=>paths[id]===(current.value.replace(/[/]+$/,"")||"/")) ?? first)
+const links=Object.entries(project.screens).filter(([,s])=>s.menu!==false).map(([id,s])=>({href:paths[id],text:s.menu||s.title}))
 const title=computed(()=>project.screens[active.value].title+" · "+project.name)
 ${nuxt?'useHead({title,htmlAttrs:{lang:project.format?.locale||"en"}})':'watchEffect(()=>{document.title=title.value;document.documentElement.lang=project.format?.locale||"en"})'}
 </script>
 <template>
-  <Shell ref="shellView" :config="{...project.site,name:project.name,items:links,current,features:project.features??project.components?.["app-shell"],locale:project.format?.locale,mode:project.theme?.mode}">
+  <Shell ref="shellView" :config="{...project.site,name:project.name,items:links,current,features:project.features??project.components?.['app-shell'],locale:project.format?.locale,mode:project.theme?.mode}">
     <component :is="routes[active]" :key="active" @action="$event.message && shellView?.notify?.($event.message);emit('action',$event)"/>
   </Shell>
 </template>
@@ -184,6 +192,10 @@ ${nuxt?'useHead({title,htmlAttrs:{lang:project.format?.locale||"en"}})':'watchEf
     files["vite.config.js"]='import vue from "@vitejs/plugin-vue"\nimport tailwindcss from "@tailwindcss/vite"\nexport default {plugins:[vue(),tailwindcss()]}\n';
     files["src/main.js"]='import {createApp} from "vue"\nimport App from "./App.vue"\ncreateApp(App).mount("#app")\n';
     files["index.html"]='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="app"></div><script type="module" src="/src/main.js"></script></body></html>';
+  }
+  if(spec.site?.discovery?.webmcp){
+    if(nuxt) files["nuxt.config.ts"]=files["nuxt.config.ts"].replace("ssr:true",'ssr:true,app:{head:{script:[{src:"/agent-pages.js",defer:true}]}}');
+    else files["index.html"]=files["index.html"].replace("<head>",'<head><script defer src="/agent-pages.js"></script>');
   }
   const manifest={target,runtime:nuxt?"Nuxt SSR with Vue single-file components":"Vue single-file components with Vite",full,items,screens,owned:[],warnings:[...result.warnings,"Preview adapter. Extensions are embedded in the SFCs. Verify behavior with your data. Connect action events to your own backend. Data included in the project is public."]};
   files["application.json"]=json(manifest);
